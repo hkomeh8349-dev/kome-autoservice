@@ -5,6 +5,16 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <meta name="enamad" content="71752877" />
     <title>اتوسرویس کومه | Kome Auto Service</title>
+
+    <!-- PWA Meta Tags -->
+    <link rel="manifest" href="/manifest.json">
+    <meta name="theme-color" content="#030508">
+    <link rel="icon" type="image/png" href="/favicon.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="اتو سرویس کومه">
     
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -1798,6 +1808,139 @@
         }
 
         init();
+    </script>
+
+    <!-- بنر نصب وب‌اپلیکیشن (PWA) -->
+    <div id="pwa-install-banner" class="hidden fixed bottom-24 inset-x-4 z-50 max-w-md mx-auto">
+        <div class="bg-[#080d1a]/95 backdrop-blur-xl border border-amber-500/35 rounded-2xl p-3 shadow-[0_12px_36px_rgba(0,0,0,0.75)] flex items-center gap-3">
+            <img src="/icon-192.png" alt="کومه" class="w-11 h-11 rounded-xl border border-amber-500/30 shrink-0 object-cover">
+            <div class="flex-1 min-w-0">
+                <div class="text-xs font-black text-white truncate">نصب اپلیکیشن اتو سرویس کومه</div>
+                <div class="text-[10px] text-slate-400 truncate">دسترسی سریع به پرونده خودرو بدون مرورگر</div>
+            </div>
+            <button id="pwa-install-btn" onclick="triggerPwaInstall()" class="bg-amber-500 hover:bg-amber-400 active:scale-95 text-slate-950 font-black text-[11px] px-3.5 py-2 rounded-xl shrink-0 transition-all shadow-md">
+                نصب
+            </button>
+            <button onclick="dismissPwaBanner()" aria-label="بستن" class="text-slate-500 hover:text-white p-1 shrink-0 transition-colors">
+                <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- راهنمای نصب در آیفون (iOS Safari) -->
+    <div id="ios-install-modal" class="hidden fixed inset-0 z-[60] bg-black/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-4" onclick="if(event.target===this) closeIosInstallModal()">
+        <div class="bg-[#080d1a] border border-amber-500/35 rounded-3xl p-5 max-w-sm w-full space-y-3 shadow-2xl">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-2">
+                <div class="flex items-center gap-2">
+                    <img src="/icon-192.png" alt="کومه" class="w-8 h-8 rounded-lg border border-amber-500/30">
+                    <span class="text-xs font-black text-white">نصب روی آیفون (Safari)</span>
+                </div>
+                <button onclick="closeIosInstallModal()" class="text-slate-500 hover:text-white">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+            <ol class="text-xs text-slate-300 space-y-2.5 leading-relaxed pr-1">
+                <li class="flex items-center gap-2">
+                    <span class="w-5 h-5 rounded-full bg-amber-500/15 border border-amber-500/40 text-amber-400 text-[10px] font-black flex items-center justify-center shrink-0">۱</span>
+                    <span>دکمه <strong class="text-white">Share</strong> (آیکون مربع با فلش به بالا) را در پایین سافاری بزنید.</span>
+                </li>
+                <li class="flex items-center gap-2">
+                    <span class="w-5 h-5 rounded-full bg-amber-500/15 border border-amber-500/40 text-amber-400 text-[10px] font-black flex items-center justify-center shrink-0">۲</span>
+                    <span>گزینه <strong class="text-amber-300">Add to Home Screen</strong> را انتخاب کنید.</span>
+                </li>
+                <li class="flex items-center gap-2">
+                    <span class="w-5 h-5 rounded-full bg-amber-500/15 border border-amber-500/40 text-amber-400 text-[10px] font-black flex items-center justify-center shrink-0">۳</span>
+                    <span>در بالا سمت راست روی <strong class="text-white">Add</strong> بزنید تا آیکون کومه روی گوشی قرار بگیرد.</span>
+                </li>
+            </ol>
+            <button onclick="closeIosInstallModal()" class="w-full bg-amber-500 hover:bg-amber-400 text-slate-950 font-black py-2.5 rounded-xl text-xs">
+                متوجه شدم
+            </button>
+        </div>
+    </div>
+
+    <script>
+        (function(){
+            let deferredInstallPrompt = null;
+            const DISMISS_KEY = 'kome_pwa_dismissed_at';
+            const DISMISS_TTL = 3 * 24 * 60 * 60 * 1000; // 3 days
+
+            const isStandalone = () =>
+                window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+
+            const isIos = () =>
+                /iphone|ipad|ipod/i.test(navigator.userAgent) && !window.MSStream;
+
+            const wasRecentlyDismissed = () => {
+                try {
+                    const ts = parseInt(localStorage.getItem(DISMISS_KEY) || '0', 10);
+                    return ts && (Date.now() - ts) < DISMISS_TTL;
+                } catch(e){ return false; }
+            };
+
+            const showBanner = () => {
+                if (isStandalone() || wasRecentlyDismissed()) return;
+                const el = document.getElementById('pwa-install-banner');
+                if (el) {
+                    el.classList.remove('hidden');
+                    if (window.lucide && typeof lucide.createIcons === 'function') lucide.createIcons();
+                }
+            };
+
+            window.dismissPwaBanner = function(){
+                const el = document.getElementById('pwa-install-banner');
+                if (el) el.classList.add('hidden');
+                try { localStorage.setItem(DISMISS_KEY, String(Date.now())); } catch(e){}
+            };
+
+            window.closeIosInstallModal = function(){
+                const m = document.getElementById('ios-install-modal');
+                if (m) m.classList.add('hidden');
+            };
+
+            window.triggerPwaInstall = async function(){
+                if (deferredInstallPrompt) {
+                    deferredInstallPrompt.prompt();
+                    try {
+                        const { outcome } = await deferredInstallPrompt.userChoice;
+                        if (outcome === 'accepted') {
+                            const el = document.getElementById('pwa-install-banner');
+                            if (el) el.classList.add('hidden');
+                        }
+                    } catch(e){}
+                    deferredInstallPrompt = null;
+                } else if (isIos()) {
+                    const m = document.getElementById('ios-install-modal');
+                    if (m) {
+                        m.classList.remove('hidden');
+                        if (window.lucide && typeof lucide.createIcons === 'function') lucide.createIcons();
+                    }
+                }
+            };
+
+            window.addEventListener('beforeinstallprompt', (e) => {
+                e.preventDefault();
+                deferredInstallPrompt = e;
+                setTimeout(showBanner, 1200);
+            });
+
+            window.addEventListener('appinstalled', () => {
+                deferredInstallPrompt = null;
+                const el = document.getElementById('pwa-install-banner');
+                if (el) el.classList.add('hidden');
+                try { localStorage.removeItem(DISMISS_KEY); } catch(e){}
+            });
+
+            if (isIos() && !isStandalone()) {
+                setTimeout(showBanner, 2500);
+            }
+
+            if ('serviceWorker' in navigator) {
+                window.addEventListener('load', () => {
+                    navigator.serviceWorker.register('/sw.js').catch(() => {});
+                });
+            }
+        })();
     </script>
 </body>
 </html>
