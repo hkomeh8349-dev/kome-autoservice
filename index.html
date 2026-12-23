@@ -172,11 +172,16 @@
 </head>
 <body class="text-slate-100 antialiased selection:bg-amber-500/30 pb-28">
 
-    <!-- منوی بالایی (نوار هدر اصلاح‌شده) -->
+    <!-- منوی بالایی (نوار هدر: همبرگری راست، دکمه‌ها چپ) -->
     <nav class="absolute top-0 inset-x-0 z-50 py-2.5 px-4">
-        <div class="max-w-md mx-auto flex items-center justify-between">
-            <!-- سمت راست: دکمه‌های ورود، ثبت‌نام و سوئیچ خودرو -->
-            <div class="flex items-center gap-2">
+        <div class="max-w-md mx-auto flex items-center justify-between gap-2">
+            <!-- سمت راست: دکمه منوی همبرگری -->
+            <button type="button" onclick="openHamburgerMenu()" aria-label="منو" class="w-9 h-9 rounded-full bg-slate-900/90 border border-slate-700/80 text-amber-400 hover:bg-slate-800 hover:border-amber-500/50 flex items-center justify-center shadow-md active:scale-95 transition-all shrink-0">
+                <i data-lucide="menu" class="w-4 h-4"></i>
+            </button>
+
+            <!-- سمت چپ: دکمه‌های ورود، ثبت‌نام و سوئیچ خودرو -->
+            <div class="flex items-center gap-1.5">
                 <!-- دکمه ورود با شماره -->
                 <button id="nav-login-btn" onclick="openLoginModal()" class="flex items-center gap-1.5 bg-slate-900 border border-slate-700 text-slate-300 hover:text-white px-3 py-1.5 rounded-full text-[11px] font-bold transition-all shadow-md active:scale-95">
                     <i data-lucide="log-in" class="w-3.5 h-3.5"></i>
@@ -195,15 +200,65 @@
                     <span>سوئیچ خودرو</span>
                 </button>
             </div>
-
-            <!-- سمت چپ: لوگوی گرافیکی KOME -->
-            <div class="flex items-center">
-                <img src="/kome-logo.png" 
-                     alt="لوگو اتوسرویس کومه" 
-                     class="h-12 w-auto shrink-0 object-contain select-none -my-2 drop-shadow-[0_2px_10px_rgba(245,158,11,0.3)]">
-            </div>
         </div>
     </nav>
+
+    <!-- منوی کشویی همبرگری -->
+    <div id="hamburger-backdrop" class="hidden fixed inset-0 z-[70] bg-black/70 backdrop-blur-sm" onclick="closeHamburgerMenu()"></div>
+    <aside id="hamburger-drawer" class="fixed top-0 right-0 bottom-0 w-72 max-w-[82vw] z-[75] bg-[#080d1a]/98 backdrop-blur-xl border-l border-amber-500/25 shadow-2xl translate-x-full transition-transform duration-300 ease-out flex flex-col">
+        <div class="flex items-center justify-between px-4 py-4 border-b border-slate-800/80">
+            <div class="flex items-center gap-2.5">
+                <img src="/icon-192.png" alt="اتو سرویس کومه" class="w-9 h-9 rounded-xl border border-amber-500/30 object-cover">
+                <div>
+                    <div class="text-sm font-black text-white leading-tight">اتو سرویس کومه</div>
+                    <div class="text-[10px] text-amber-400/90 font-medium">منوی دسترسی سریع</div>
+                </div>
+            </div>
+            <button type="button" onclick="closeHamburgerMenu()" aria-label="بستن منو" class="w-8 h-8 rounded-full bg-slate-900 border border-slate-800 text-slate-400 hover:text-white flex items-center justify-center">
+                <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
+        </div>
+
+        <nav class="flex-1 overflow-y-auto p-3 space-y-1.5">
+            <button type="button" onclick="navigateFromMenu('main')" class="w-full flex items-center gap-3 px-3.5 py-3 rounded-2xl text-right text-xs font-bold text-slate-200 hover:bg-amber-500/10 hover:text-amber-400 border border-transparent hover:border-amber-500/25 transition-all">
+                <span class="w-8 h-8 rounded-xl bg-slate-900 border border-slate-800 flex items-center justify-center text-amber-400 shrink-0"><i data-lucide="home" class="w-4 h-4"></i></span>
+                <span class="flex-1">صفحه اصلی</span>
+                <i data-lucide="chevron-left" class="w-3.5 h-3.5 text-slate-600"></i>
+            </button>
+
+            <button type="button" onclick="navigateFromMenu('products')" class="w-full flex items-center gap-3 px-3.5 py-3 rounded-2xl text-right text-xs font-bold text-slate-200 hover:bg-amber-500/10 hover:text-amber-400 border border-transparent hover:border-amber-500/25 transition-all">
+                <span class="w-8 h-8 rounded-xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-amber-400 shrink-0"><i data-lucide="package" class="w-4 h-4"></i></span>
+                <span class="flex-1">محصولات</span>
+                <span id="drawer-products-count" class="text-[10px] bg-amber-500/15 text-amber-300 border border-amber-500/30 px-2 py-0.5 rounded-full font-black">۱۰۵</span>
+            </button>
+
+            <button type="button" onclick="navigateFromMenu('categories')" class="w-full flex items-center gap-3 px-3.5 py-3 rounded-2xl text-right text-xs font-bold text-slate-200 hover:bg-amber-500/10 hover:text-amber-400 border border-transparent hover:border-amber-500/25 transition-all">
+                <span class="w-8 h-8 rounded-xl bg-slate-900 border border-slate-800 flex items-center justify-center text-amber-400 shrink-0"><i data-lucide="layout-grid" class="w-4 h-4"></i></span>
+                <span class="flex-1">دسته‌بندی محصولات</span>
+                <i data-lucide="chevron-left" class="w-3.5 h-3.5 text-slate-600"></i>
+            </button>
+
+            <button type="button" onclick="navigateFromMenu('articles')" class="w-full flex items-center gap-3 px-3.5 py-3 rounded-2xl text-right text-xs font-bold text-slate-200 hover:bg-amber-500/10 hover:text-amber-400 border border-transparent hover:border-amber-500/25 transition-all">
+                <span class="w-8 h-8 rounded-xl bg-slate-900 border border-slate-800 flex items-center justify-center text-amber-400 shrink-0"><i data-lucide="book-open-text" class="w-4 h-4"></i></span>
+                <span class="flex-1">مقالات و راهنما</span>
+                <i data-lucide="chevron-left" class="w-3.5 h-3.5 text-slate-600"></i>
+            </button>
+
+            <button type="button" onclick="navigateFromMenu('notebook')" class="w-full flex items-center gap-3 px-3.5 py-3 rounded-2xl text-right text-xs font-bold text-slate-200 hover:bg-amber-500/10 hover:text-amber-400 border border-transparent hover:border-amber-500/25 transition-all">
+                <span class="w-8 h-8 rounded-xl bg-slate-900 border border-slate-800 flex items-center justify-center text-amber-400 shrink-0"><i data-lucide="notebook-pen" class="w-4 h-4"></i></span>
+                <span class="flex-1">دفترچه شخصی خودرو</span>
+                <i data-lucide="chevron-left" class="w-3.5 h-3.5 text-slate-600"></i>
+            </button>
+        </nav>
+
+        <div class="p-3 border-t border-slate-800/80 space-y-2">
+            <button type="button" onclick="closeHamburgerMenu(); if(window.triggerPwaInstall) triggerPwaInstall();" class="w-full flex items-center justify-center gap-2 bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xs py-2.5 rounded-xl transition-all active:scale-95">
+                <i data-lucide="download" class="w-4 h-4"></i>
+                نصب اپلیکیشن کومه
+            </button>
+            <div class="text-[10px] text-center text-slate-500">komeauto.ir</div>
+        </div>
+    </aside>
 
     <!-- تصویر پس‌زمینه -->
     <div id="hero-bg-container" class="fixed inset-0 w-full h-full z-10 pointer-events-none overflow-hidden" style="transform:translateZ(0); backface-visibility:hidden;">
@@ -558,6 +613,149 @@
     </div>
 
     <!-- نوار ابزار متحرک و شناور پایین صفحه -->
+    <!-- ==================== صفحه محصولات (۱۰۵ محصول اتوسرویس کومه) ==================== -->
+    <div id="tab-products" class="tab-content relative z-20 w-full max-w-md mx-auto px-4 pt-20 pb-8 space-y-3">
+        <div class="flex items-center justify-between">
+            <div>
+                <h2 class="text-lg font-black text-white flex items-center gap-2">
+                    <i data-lucide="package" class="w-5 h-5 text-amber-400"></i>
+                    فروشگاه و کاتالوگ محصولات
+                </h2>
+                <p id="products-subtitle" class="text-[11px] text-slate-400 mt-0.5">در حال بارگذاری محصولات...</p>
+            </div>
+            <button type="button" onclick="switchTab('categories')" class="flex items-center gap-1 bg-amber-500/10 border border-amber-500/35 text-amber-300 px-3 py-1.5 rounded-xl text-[11px] font-bold hover:bg-amber-500/20 transition-all">
+                <i data-lucide="layout-grid" class="w-3.5 h-3.5"></i>
+                دسته‌بندی
+            </button>
+        </div>
+
+        <!-- جستجو -->
+        <div class="relative">
+            <i data-lucide="search" class="w-4 h-4 text-slate-500 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+            <input id="catalog-search-input" type="search" oninput="renderCatalogProducts()" placeholder="جستجو بر اساس نام، برند، گرانروی (مثلاً 10W-40) یا API..." class="w-full bg-slate-950/90 border border-slate-800 rounded-2xl py-2.5 pr-9 pl-3 text-xs text-white placeholder-slate-500 focus:border-amber-500 focus:outline-none">
+        </div>
+
+        <!-- فیلتر فعال -->
+        <div id="catalog-active-filter" class="hidden items-center justify-between bg-amber-500/10 border border-amber-500/30 rounded-xl px-3 py-2 text-[11px]">
+            <span class="text-amber-300 font-bold" id="catalog-active-filter-text"></span>
+            <button type="button" onclick="clearCatalogFilter()" class="text-slate-300 hover:text-white flex items-center gap-1 text-[10px] font-bold">
+                <i data-lucide="x" class="w-3 h-3"></i> حذف فیلتر
+            </button>
+        </div>
+
+        <!-- فیلتر سریع کاربرد -->
+        <div id="catalog-quick-pills" class="flex gap-1.5 overflow-x-auto pb-1 no-scrollbar"></div>
+
+        <!-- لیست کارت‌های محصول -->
+        <div id="catalog-products-grid" class="grid grid-cols-2 gap-2.5"></div>
+    </div>
+
+    <!-- ==================== صفحه دسته‌بندی محصولات ==================== -->
+    <div id="tab-categories" class="tab-content relative z-20 w-full max-w-md mx-auto px-4 pt-20 pb-8 space-y-4">
+        <div class="flex items-center justify-between">
+            <div>
+                <h2 class="text-lg font-black text-white flex items-center gap-2">
+                    <i data-lucide="layout-grid" class="w-5 h-5 text-amber-400"></i>
+                    دسته‌بندی جامع محصولات
+                </h2>
+                <p class="text-[11px] text-slate-400 mt-0.5">فیلتر سریع تمام محصولات از زوایای مختلف</p>
+            </div>
+            <button type="button" onclick="clearCatalogFilter(); switchTab('products')" class="text-[11px] font-bold text-amber-400 hover:text-amber-300">همه محصولات</button>
+        </div>
+
+        <div id="categories-sections-container" class="space-y-4"></div>
+    </div>
+
+    <!-- ==================== صفحه مقالات و راهنما ==================== -->
+    <div id="tab-articles" class="tab-content relative z-20 w-full max-w-md mx-auto px-4 pt-20 pb-8 space-y-3">
+        <div>
+            <h2 class="text-lg font-black text-white flex items-center gap-2">
+                <i data-lucide="book-open-text" class="w-5 h-5 text-amber-400"></i>
+                مقالات و راهنمای تخصصی
+            </h2>
+            <p class="text-[11px] text-slate-400 mt-0.5">نکات کاربردی انتخاب روغن موتور و نگهداری خودرو</p>
+        </div>
+        <div id="site-articles-list" class="space-y-2.5"></div>
+    </div>
+
+    <!-- ==================== مودال جزئیات محصول (گالری چند زاویه با پس‌زمینه سفید) ==================== -->
+    <div id="product-detail-modal" class="hidden fixed inset-0 z-[80] bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-3" onclick="if(event.target===this) closeProductDetailModal()">
+        <div class="bg-[#080d1a] border border-amber-500/35 rounded-3xl max-w-md w-full max-h-[92vh] overflow-y-auto shadow-2xl">
+            <div class="sticky top-0 z-10 flex items-center justify-between px-4 py-3 bg-[#080d1a]/95 backdrop-blur-md border-b border-slate-800/80">
+                <span id="pd-brand-badge" class="text-[10px] font-black text-amber-300 bg-amber-500/15 border border-amber-500/30 px-2.5 py-1 rounded-full"></span>
+                <button type="button" onclick="closeProductDetailModal()" class="w-8 h-8 rounded-full bg-slate-900 border border-slate-800 text-slate-400 hover:text-white flex items-center justify-center">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+
+            <div class="p-4 space-y-3.5">
+                <!-- گالری سفید رنگ -->
+                <div class="bg-white rounded-2xl p-3 flex items-center justify-center min-h-[210px] relative overflow-hidden">
+                    <div id="pd-main-image" class="w-full flex items-center justify-center"></div>
+                    <span id="pd-angle-label" class="absolute bottom-2 left-2 text-[9px] font-bold bg-slate-900/80 text-white px-2 py-0.5 rounded-full">نمای روبه‌رو</span>
+                </div>
+                <div id="pd-thumbs-row" class="flex gap-2 overflow-x-auto pb-1"></div>
+
+                <!-- عنوان و توضیح کوتاه -->
+                <div>
+                    <h3 id="pd-title" class="text-sm font-black text-white leading-snug"></h3>
+                    <p id="pd-short-desc" class="text-[11px] text-amber-200/90 mt-1 leading-relaxed"></p>
+                </div>
+
+                <!-- قیمت -->
+                <div class="flex items-center justify-between bg-slate-900/80 border border-slate-800 rounded-xl px-3 py-2.5">
+                    <span class="text-[11px] text-slate-400 font-bold">قیمت:</span>
+                    <span id="pd-price" class="text-xs font-black text-emerald-400"></span>
+                </div>
+
+                <!-- جدول مشخصات فنی -->
+                <div class="grid grid-cols-2 gap-1.5 text-[10px]">
+                    <div class="bg-slate-950 border border-slate-800/80 rounded-xl p-2">
+                        <span class="text-slate-500 block">گرانروی (SAE)</span>
+                        <strong id="pd-sae" class="text-white font-black" dir="ltr"></strong>
+                    </div>
+                    <div class="bg-slate-950 border border-slate-800/80 rounded-xl p-2">
+                        <span class="text-slate-500 block">سطح کیفیت (API)</span>
+                        <strong id="pd-api" class="text-amber-400 font-black" dir="ltr"></strong>
+                    </div>
+                    <div class="bg-slate-950 border border-slate-800/80 rounded-xl p-2">
+                        <span class="text-slate-500 block">نوع پایه / کاربرد</span>
+                        <strong id="pd-base" class="text-slate-200 font-bold"></strong>
+                    </div>
+                    <div class="bg-slate-950 border border-slate-800/80 rounded-xl p-2">
+                        <span class="text-slate-500 block">بسته‌بندی و حجم</span>
+                        <strong id="pd-pack" class="text-slate-200 font-bold"></strong>
+                    </div>
+                </div>
+
+                <!-- توضیحات بلند -->
+                <div class="bg-slate-950/70 border border-slate-800/80 rounded-2xl p-3 space-y-1">
+                    <div class="text-[10px] font-black text-amber-400">توضیحات تکمیلی</div>
+                    <p id="pd-long-desc" class="text-[11px] text-slate-300 leading-relaxed"></p>
+                </div>
+
+                <a href="tel:09120000000" onclick="closeProductDetailModal()" class="w-full bg-amber-500 hover:bg-amber-400 text-slate-950 font-black py-2.5 rounded-xl text-xs flex items-center justify-center gap-1.5">
+                    <i data-lucide="phone-call" class="w-4 h-4"></i>
+                    استعلام قیمت و موجودی از اتو سرویس کومه
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== مودال مطالعه مقاله ==================== -->
+    <div id="article-detail-modal" class="hidden fixed inset-0 z-[80] bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-3" onclick="if(event.target===this) closeArticleDetailModal()">
+        <div class="bg-[#080d1a] border border-amber-500/35 rounded-3xl max-w-md w-full max-h-[90vh] overflow-y-auto p-5 space-y-3 shadow-2xl">
+            <div class="flex items-start justify-between gap-2 border-b border-slate-800 pb-2.5">
+                <div>
+                    <span id="ad-category" class="text-[10px] text-amber-400 font-bold"></span>
+                    <h3 id="ad-title" class="text-sm font-black text-white mt-0.5 leading-snug"></h3>
+                </div>
+                <button type="button" onclick="closeArticleDetailModal()" class="text-slate-400 hover:text-white shrink-0"><i data-lucide="x" class="w-4 h-4"></i></button>
+            </div>
+            <div id="ad-content" class="text-xs text-slate-300 leading-7 whitespace-pre-line"></div>
+        </div>
+    </div>
+
     <div class="fixed bottom-4 inset-x-3 z-40 max-w-md mx-auto">
         <div class="glass-card rounded-2xl p-2 border-amber-500/30 flex items-center justify-between shadow-2xl backdrop-blur-xl bg-[#0a0e17]/95">
 
@@ -1392,18 +1590,34 @@
 
         function switchTab(tabName) {
             document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
+            const target = document.getElementById('tab-' + tabName);
+            if (target) target.classList.add('active');
+
             const btnMain = document.getElementById('nav-btn-main');
             const btnNotebook = document.getElementById('nav-btn-notebook');
-            if (tabName === 'main') {
-                document.getElementById('tab-main').classList.add('active');
-                btnMain.className = "flex flex-col items-center justify-center py-1.5 px-2.5 text-amber-500 transition-colors";
-                btnNotebook.className = "flex flex-col items-center justify-center py-1.5 px-2.5 text-slate-400 hover:text-amber-400 transition-colors relative";
-            } else {
-                document.getElementById('tab-notebook').classList.add('active');
-                btnNotebook.className = "flex flex-col items-center justify-center py-1.5 px-2.5 text-amber-500 transition-colors relative";
-                btnMain.className = "flex flex-col items-center justify-center py-1.5 px-2.5 text-slate-400 hover:text-amber-400 transition-colors";
+            if (btnMain && btnNotebook) {
+                if (tabName === 'main') {
+                    btnMain.className = "flex flex-col items-center justify-center py-1.5 px-2.5 text-amber-500 transition-colors";
+                    btnNotebook.className = "flex flex-col items-center justify-center py-1.5 px-2.5 text-slate-400 hover:text-amber-400 transition-colors relative";
+                } else if (tabName === 'notebook') {
+                    btnNotebook.className = "flex flex-col items-center justify-center py-1.5 px-2.5 text-amber-500 transition-colors relative";
+                    btnMain.className = "flex flex-col items-center justify-center py-1.5 px-2.5 text-slate-400 hover:text-amber-400 transition-colors";
+                } else {
+                    btnMain.className = "flex flex-col items-center justify-center py-1.5 px-2.5 text-slate-400 hover:text-amber-400 transition-colors";
+                    btnNotebook.className = "flex flex-col items-center justify-center py-1.5 px-2.5 text-slate-400 hover:text-amber-400 transition-colors relative";
+                }
             }
+
+            if (tabName === 'products' && typeof ensureCatalogLoaded === 'function') {
+                ensureCatalogLoaded().then(() => renderCatalogProducts());
+            } else if (tabName === 'categories' && typeof ensureCatalogLoaded === 'function') {
+                ensureCatalogLoaded().then(() => renderCategoriesPage());
+            } else if (tabName === 'articles' && typeof renderSiteArticles === 'function') {
+                renderSiteArticles();
+            }
+
             window.scrollTo({ top: 0, behavior: 'smooth' });
+            if (window.lucide && typeof lucide.createIcons === 'function') lucide.createIcons();
         }
 
         async function callAI(mode, question) {
@@ -1941,6 +2155,434 @@
                 });
             }
         })();
+    </script>
+
+    <!-- منطق منوی همبرگری، محصولات (۱۰۵ کالا)، دسته‌بندی چندوجهی و مقالات -->
+    <script>
+        let catalogProducts = [];
+        let catalogLoaded = false;
+        let activeCatalogFilter = { key: null, value: null, label: null };
+
+        const DEFAULT_ARTICLES = [
+            {
+                category: 'راهنمای انتخاب روغن',
+                title: 'تفاوت روغن 10W-40 و 20W-50 چیست؟ کدام برای خودروی شما مناسب است؟',
+                summary: 'بررسی ساده گرانروی (SAE) و تأثیر آن بر استارت سرد و محافظت در گرمای تابستان.',
+                content: 'عدد قبل از حرف W نشان‌دهنده روانی روغن در سرمای زمستان و عدد دوم نشان‌دهنده پایداری روغن در دمای کاری موتور است.\n\n• روغن 10W-40 برای خودروهای مدرن‌تر، آب‌وهوای معتدل تا سرد و استارت‌های نرم‌تر توصیه می‌شود.\n• روغن 20W-50 معمولاً برای خودروهای با کارکرد بالاتر یا مناطق گرمسیر و موتورهای قدیمی‌تر کاربرد دارد.\n\nهمیشه پیش از انتخاب نهایی، گرانروی توصیه‌شده در دفترچه راهنمای خودرو را ملاک قرار دهید.'
+            },
+            {
+                category: 'استانداردهای کیفی',
+                title: 'معنی حروف API روی قوطی روغن موتور (SL، SM، SN و SN PLUS)',
+                summary: 'با شناخت سطح کیفیت API بهترین محافظت را برای پیشرانه خودرو انتخاب کنید.',
+                content: 'مؤسسه نفت آمریکا (API) کیفیت روغن‌های بنزینی را با دو حرف شروع‌شونده با S نمایش می‌دهد. هرچه حرف دوم در الفبای انگلیسی بالاتر باشد، روغن جدیدتر و مقاوم‌تر در برابر رسوب، اکسیداسیون و سایش است.\n\n• SG / SJ: مناسب موتورهای قدیمی‌تر.\n• SL: رایج و مناسب بسیاری از خودروهای داخلی (پژو، سمند، پراید، تیبا).\n• SM / SN: مناسب موتورهای جدیدتر با نیاز به پاک‌کنندگی بالاتر.\n• SN PLUS: فرمولاسیون پیشرفته مخصوص موتورهای مدرن و توربوشارژ برای جلوگیری از احتراق پیش از موعد (LSPI).'
+            },
+            {
+                category: 'سرویس دوره‌ای',
+                title: 'زمان مناسب تعویض روغن و فیلترها در خودروهای شهری',
+                summary: 'تفاوت تعویض روغن در رانندگی پرترافیک شهری با جاده.',
+                content: 'در رانندگی‌های کوتاه و پرترافیک شهری، موتور زمان زیادی درجا کار می‌کند و روغن سریع‌تر خاصیت خود را از دست می‌دهد.\n\n• روغن‌های مینرال و پایه معمولی: حدود ۴٬۰۰۰ تا ۵٬۰۰۰ کیلومتر.\n• روغن‌های نیمه‌سنتتیک: حدود ۵٬۰۰۰ تا ۷٬۰۰۰ کیلومتر.\n• روغن‌های تمام سنتتیک: حدود ۷٬۰۰۰ تا ۱۰٬۰۰۰ کیلومتر.\n\nبهتر است همزمان با تعویض روغن، فیلتر روغن هم تعویض شود و وضعیت فیلتر هوا و کابین بررسی گردد.'
+            },
+            {
+                category: 'خودروهای دوگانه‌سوز',
+                title: 'چرا خودروهای دوگانه‌سوز (CNG) به روغن مخصوص نیاز دارند؟',
+                summary: 'تأثیر دمای بالاتر احتراق گاز بر استهلاک سوپاپ‌ها و روغن موتور.',
+                content: 'دمای احتراق در موتورهای گازسوز (CNG) بالاتر از بنزین است. این حرارت بیشتر باعث اکسیداسیون سریع‌تر روغن و کاهش عمر آن می‌شود.\n\nاستفاده از روغن‌های ویژه دوگانه‌سوز با پایداری حرارتی بالاتر و تعویض به‌موقع فیلتر هوا و شمع‌ها نقش بسیار مهمی در سلامت سوپاپ‌ها و سرسیلندر دارد.'
+            }
+        ];
+
+        function openHamburgerMenu() {
+            const backdrop = document.getElementById('hamburger-backdrop');
+            const drawer = document.getElementById('hamburger-drawer');
+            if (backdrop) backdrop.classList.remove('hidden');
+            if (drawer) {
+                drawer.classList.remove('translate-x-full');
+                drawer.classList.add('translate-x-0');
+            }
+            if (window.lucide) lucide.createIcons();
+        }
+
+        function closeHamburgerMenu() {
+            const backdrop = document.getElementById('hamburger-backdrop');
+            const drawer = document.getElementById('hamburger-drawer');
+            if (drawer) {
+                drawer.classList.add('translate-x-full');
+                drawer.classList.remove('translate-x-0');
+            }
+            if (backdrop) backdrop.classList.add('hidden');
+        }
+
+        function navigateFromMenu(tabName) {
+            closeHamburgerMenu();
+            switchTab(tabName);
+        }
+
+        async function ensureCatalogLoaded() {
+            if (catalogLoaded && catalogProducts.length > 0) return catalogProducts;
+            try {
+                // ابتدا از فایل کاتالوگ محلی (تمام ۱۰۵ محصول) بارگذاری می‌کنیم
+                const res = await fetch('/products-catalog.json');
+                if (res.ok) {
+                    const data = await res.json();
+                    if (Array.isArray(data) && data.length > 0) {
+                        catalogProducts = data;
+                    }
+                }
+            } catch (e) {}
+
+            // اگر در Supabase محصولات با قیمت یا عکس واقعی ثبت شده باشد، روی کاتالوگ ادغام می‌شود
+            try {
+                if (typeof SUPABASE_URL !== 'undefined' && typeof SUPABASE_ANON_KEY !== 'undefined') {
+                    const sr = await fetch(SUPABASE_URL + '/rest/v1/products?select=*', {
+                        headers: {
+                            'apikey': SUPABASE_ANON_KEY,
+                            'Authorization': 'Bearer ' + SUPABASE_ANON_KEY
+                        }
+                    });
+                    if (sr.ok) {
+                        const rows = await sr.json();
+                        if (Array.isArray(rows) && rows.length > 0) {
+                            const map = new Map(catalogProducts.map(p => [p.id, p]));
+                            rows.forEach(r => {
+                                const prev = map.get(r.id) || {};
+                                map.set(r.id, { ...prev, ...r });
+                            });
+                            catalogProducts = Array.from(map.values());
+                        }
+                    }
+                }
+            } catch (e) {}
+
+            catalogLoaded = true;
+            const badge = document.getElementById('drawer-products-count');
+            if (badge) badge.innerText = toFaDigits(catalogProducts.length);
+            return catalogProducts;
+        }
+
+        function toFaDigits(n) {
+            return String(n ?? 0).replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[d]);
+        }
+
+        function escHtml(s) {
+            return String(s ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        // ساخت تصویر استودیویی تمیز با پس‌زمینه سفید و بدون لوگوی سایت‌های دیگر در چند زاویه
+        function buildStudioBottleSvg(p, angleIdx) {
+            const color = p.color || '#d97706';
+            const sae = (p.sae && p.sae !== '—' && !p.sae.includes('نامشخص')) ? p.sae : 'OIL';
+            const api = (p.api && !p.api.includes('نامشخص')) ? p.api.split(' ')[0] : '';
+            const brandShort = (p.brand || 'KOME').split('(')[0].trim();
+            const isDrum = (p.pack_type || '').includes('بشکه');
+            const isBucket = (p.pack_type || '').includes('سطل');
+            const isCan = (p.pack_type || '').includes('قوطی');
+
+            const skew = angleIdx === 1 ? 'skewY(-3) translate(6, 2)' : (angleIdx === 2 ? 'skewY(3) translate(-6, 2)' : '');
+
+            if (angleIdx === 3) {
+                return `
+                <svg viewBox="0 0 240 200" class="w-full h-44 select-none" xmlns="http://www.w3.org/2000/svg">
+                  <rect width="240" height="200" fill="#ffffff"/>
+                  <rect x="20" y="18" width="200" height="164" rx="16" fill="#f8fafc" stroke="#e2e8f0" stroke-width="2"/>
+                  <rect x="20" y="18" width="200" height="34" rx="16" fill="${color}"/>
+                  <rect x="20" y="38" width="200" height="14" fill="${color}"/>
+                  <text x="120" y="40" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="800" font-family="Vazirmatn,sans-serif">${escHtml(brandShort)}</text>
+                  <text x="120" y="88" text-anchor="middle" fill="#0f172a" font-size="28" font-weight="900" font-family="sans-serif">${escHtml(sae)}</text>
+                  <text x="120" y="114" text-anchor="middle" fill="#d97706" font-size="14" font-weight="800" font-family="sans-serif">${api ? 'API ' + escHtml(api) : 'SPEC'}</text>
+                  <line x1="45" y1="130" x2="195" y2="130" stroke="#cbd5e1" stroke-width="1"/>
+                  <text x="120" y="152" text-anchor="middle" fill="#475569" font-size="11" font-weight="700" font-family="Vazirmatn,sans-serif">${escHtml(p.volume || '')}</text>
+                  <text x="120" y="170" text-anchor="middle" fill="#94a3b8" font-size="9" font-weight="600" font-family="Vazirmatn,sans-serif">${escHtml(p.usage_group || '')}</text>
+                </svg>`;
+            }
+
+            let bodySvg = '';
+            if (isDrum) {
+                bodySvg = `
+                  <rect x="74" y="28" width="92" height="142" rx="10" fill="${color}" stroke="#0f172a" stroke-opacity="0.18" stroke-width="2"/>
+                  <line x1="74" y1="68" x2="166" y2="68" stroke="#ffffff" stroke-opacity="0.35" stroke-width="4"/>
+                  <line x1="74" y1="132" x2="166" y2="132" stroke="#ffffff" stroke-opacity="0.35" stroke-width="4"/>
+                  <rect x="82" y="78" width="76" height="44" rx="6" fill="#ffffff"/>
+                  <text x="120" y="96" text-anchor="middle" fill="#0f172a" font-size="10" font-weight="800" font-family="Vazirmatn,sans-serif">${escHtml(brandShort)}</text>
+                  <text x="120" y="114" text-anchor="middle" fill="${color}" font-size="14" font-weight="900" font-family="sans-serif">${escHtml(sae)}</text>`;
+            } else if (isBucket) {
+                bodySvg = `
+                  <rect x="66" y="42" width="108" height="12" rx="5" fill="#0f172a" fill-opacity="0.85"/>
+                  <polygon points="72,54 168,54 158,166 82,166" fill="${color}" stroke="#0f172a" stroke-opacity="0.18" stroke-width="2"/>
+                  <rect x="82" y="78" width="76" height="62" rx="8" fill="#ffffff"/>
+                  <text x="120" y="97" text-anchor="middle" fill="#0f172a" font-size="10" font-weight="800" font-family="Vazirmatn,sans-serif">${escHtml(brandShort)}</text>
+                  <text x="120" y="117" text-anchor="middle" fill="#0f172a" font-size="16" font-weight="900" font-family="sans-serif">${escHtml(sae)}</text>
+                  <text x="120" y="132" text-anchor="middle" fill="${color}" font-size="9" font-weight="800" font-family="sans-serif">${escHtml(api)}</text>`;
+            } else if (isCan) {
+                bodySvg = `
+                  <rect x="108" y="22" width="24" height="12" rx="3" fill="#334155"/>
+                  <rect x="78" y="34" width="84" height="134" rx="10" fill="${color}" stroke="#0f172a" stroke-opacity="0.18" stroke-width="2"/>
+                  <rect x="84" y="40" width="12" height="122" rx="4" fill="#ffffff" fill-opacity="0.18"/>
+                  <rect x="88" y="64" width="64" height="82" rx="8" fill="#ffffff"/>
+                  <text x="120" y="85" text-anchor="middle" fill="#0f172a" font-size="10" font-weight="800" font-family="Vazirmatn,sans-serif">${escHtml(brandShort)}</text>
+                  <text x="120" y="110" text-anchor="middle" fill="#0f172a" font-size="16" font-weight="900" font-family="sans-serif">${escHtml(sae)}</text>
+                  <text x="120" y="128" text-anchor="middle" fill="#d97706" font-size="9" font-weight="800" font-family="sans-serif">${escHtml(api)}</text>
+                  <text x="120" y="140" text-anchor="middle" fill="#64748b" font-size="7" font-weight="700" font-family="Vazirmatn,sans-serif">${escHtml((p.volume||'').split('(')[0].trim())}</text>`;
+            } else {
+                bodySvg = `
+                  <rect x="102" y="18" width="22" height="14" rx="3" fill="#0f172a"/>
+                  <path d="M98,32 L128,32 L156,56 C163,62 166,70 166,80 L166,158 C166,166 160,172 152,172 L86,172 C78,172 72,166 72,158 L72,82 C72,62 84,48 98,32 Z" fill="${color}" stroke="#0f172a" stroke-opacity="0.18" stroke-width="2"/>
+                  <rect x="142" y="68" width="12" height="50" rx="6" fill="#ffffff" fill-opacity="0.9"/>
+                  <rect x="82" y="72" width="54" height="78" rx="8" fill="#ffffff"/>
+                  <text x="109" y="91" text-anchor="middle" fill="#0f172a" font-size="9" font-weight="800" font-family="Vazirmatn,sans-serif">${escHtml(brandShort)}</text>
+                  <text x="109" y="114" text-anchor="middle" fill="#0f172a" font-size="14" font-weight="900" font-family="sans-serif">${escHtml(sae)}</text>
+                  <text x="109" y="130" text-anchor="middle" fill="#d97706" font-size="8" font-weight="800" font-family="sans-serif">${escHtml(api)}</text>
+                  <text x="109" y="143" text-anchor="middle" fill="#64748b" font-size="7" font-weight="700" font-family="Vazirmatn,sans-serif">${escHtml((p.volume||'').split('(')[0].trim())}</text>`;
+            }
+
+            return `
+            <svg viewBox="0 0 240 200" class="w-full h-36 select-none" xmlns="http://www.w3.org/2000/svg">
+              <rect width="240" height="200" fill="#ffffff"/>
+              <ellipse cx="120" cy="180" rx="54" ry="8" fill="#0f172a" fill-opacity="0.09"/>
+              <g transform="${skew}">
+                ${bodySvg}
+              </g>
+            </svg>`;
+        }
+
+        function getProductMediaList(p) {
+            const realImgs = [];
+            if (Array.isArray(p.images)) {
+                p.images.filter(Boolean).forEach((url, i) => realImgs.push({ type: 'url', src: url, label: `تصویر ${toFaDigits(i + 1)}` }));
+            }
+            if (p.image_url && !realImgs.some(m => m.src === p.image_url)) {
+                realImgs.unshift({ type: 'url', src: p.image_url, label: 'تصویر اصلی' });
+            }
+            if (realImgs.length > 0) return realImgs.slice(0, 6);
+            return [
+                { type: 'svg', angle: 0, label: 'نمای روبه‌رو' },
+                { type: 'svg', angle: 1, label: 'زاویه سه‌رخ راست' },
+                { type: 'svg', angle: 2, label: 'زاویه سه‌رخ چپ' },
+                { type: 'svg', angle: 3, label: 'برچسب مشخصات فنی' }
+            ];
+        }
+
+        function applyCatalogFilter(key, value, label) {
+            activeCatalogFilter = { key, value, label };
+            const searchEl = document.getElementById('catalog-search-input');
+            if (searchEl) searchEl.value = '';
+            switchTab('products');
+        }
+
+        function clearCatalogFilter() {
+            activeCatalogFilter = { key: null, value: null, label: null };
+            const searchEl = document.getElementById('catalog-search-input');
+            if (searchEl) searchEl.value = '';
+            renderCatalogProducts();
+        }
+
+        function renderCatalogQuickPills() {
+            const box = document.getElementById('catalog-quick-pills');
+            if (!box) return;
+            const groups = Array.from(new Set(catalogProducts.map(p => p.usage_group).filter(Boolean)));
+            const isAll = !activeCatalogFilter.key;
+            box.innerHTML = `<button type="button" onclick="clearCatalogFilter()" class="shrink-0 px-3 py-1.5 rounded-full text-[10px] font-bold border transition-all ${isAll ? 'bg-amber-500 text-slate-950 border-amber-500' : 'bg-slate-900/90 text-slate-300 border-slate-800 hover:border-amber-500/40'}">همه (${toFaDigits(catalogProducts.length)})</button>` +
+                groups.map(g => {
+                    const active = activeCatalogFilter.key === 'usage_group' && activeCatalogFilter.value === g;
+                    const cnt = catalogProducts.filter(p => p.usage_group === g).length;
+                    return `<button type="button" onclick="applyCatalogFilter('usage_group', ${JSON.stringify(g).replace(/"/g, '&quot;')}, 'کاربرد: ' + ${JSON.stringify(g).replace(/"/g, '&quot;')})" class="shrink-0 px-3 py-1.5 rounded-full text-[10px] font-bold border transition-all ${active ? 'bg-amber-500 text-slate-950 border-amber-500' : 'bg-slate-900/90 text-slate-300 border-slate-800 hover:border-amber-500/40'}">${escHtml(g)} (${toFaDigits(cnt)})</button>`;
+                }).join('');
+        }
+
+        function renderCatalogProducts() {
+            const grid = document.getElementById('catalog-products-grid');
+            const sub = document.getElementById('products-subtitle');
+            const filterBar = document.getElementById('catalog-active-filter');
+            const filterText = document.getElementById('catalog-active-filter-text');
+            if (!grid) return;
+
+            renderCatalogQuickPills();
+
+            const q = (document.getElementById('catalog-search-input')?.value || '').trim().toLowerCase();
+            let list = catalogProducts.slice();
+
+            if (activeCatalogFilter.key && activeCatalogFilter.value) {
+                list = list.filter(p => String(p[activeCatalogFilter.key] || '') === String(activeCatalogFilter.value));
+                if (filterBar && filterText) {
+                    filterText.innerText = activeCatalogFilter.label || `${activeCatalogFilter.value}`;
+                    filterBar.classList.remove('hidden');
+                    filterBar.classList.add('flex');
+                }
+            } else if (filterBar) {
+                filterBar.classList.add('hidden');
+                filterBar.classList.remove('flex');
+            }
+
+            if (q) {
+                list = list.filter(p =>
+                    (p.name || '').toLowerCase().includes(q) ||
+                    (p.brand || '').toLowerCase().includes(q) ||
+                    (p.sae || '').toLowerCase().includes(q) ||
+                    (p.api || '').toLowerCase().includes(q) ||
+                    (p.base_type || '').toLowerCase().includes(q) ||
+                    (p.volume || '').toLowerCase().includes(q)
+                );
+            }
+
+            if (sub) sub.innerText = `${toFaDigits(list.length)} محصول نمایش داده می‌شود`;
+
+            if (list.length === 0) {
+                grid.innerHTML = `<div class="col-span-2 text-center py-12 text-xs text-slate-400 glass-card rounded-2xl">محصولی با این مشخصات پیدا نشد.</div>`;
+                return;
+            }
+
+            grid.innerHTML = list.map(p => {
+                const hasRealImg = p.image_url || (Array.isArray(p.images) && p.images[0]);
+                const mediaHtml = hasRealImg
+                    ? `<img src="${escHtml(p.image_url || p.images[0])}" alt="${escHtml(p.name)}" class="w-full h-32 object-contain" loading="lazy">`
+                    : buildStudioBottleSvg(p, 0);
+                const priceText = (p.sell_price && Number(p.sell_price) > 0)
+                    ? `${toFaDigits(Number(p.sell_price).toLocaleString('fa-IR'))} تومان`
+                    : 'استعلام قیمت';
+                return `
+                <article onclick="openProductDetailModal('${escHtml(p.id)}')" class="bg-[#080d1a]/95 border border-slate-800/90 hover:border-amber-500/45 rounded-2xl overflow-hidden cursor-pointer active:scale-[0.98] transition-all flex flex-col shadow-lg">
+                    <div class="bg-white p-1.5 flex items-center justify-center relative">
+                        ${mediaHtml}
+                        ${p.sae && p.sae !== '—' && !p.sae.includes('نامشخص') ? `<span class="absolute top-1.5 right-1.5 bg-slate-900/90 text-amber-300 text-[9px] font-black px-1.5 py-0.5 rounded-md" dir="ltr">${escHtml(p.sae)}</span>` : ''}
+                    </div>
+                    <div class="p-2.5 flex flex-col flex-1 gap-1">
+                        <span class="text-[9px] text-amber-400 font-bold truncate">${escHtml(p.brand)}</span>
+                        <h3 class="text-[11px] font-black text-white leading-snug line-clamp-2">${escHtml(p.name)}</h3>
+                        <p class="text-[9px] text-slate-400 line-clamp-2 leading-relaxed">${escHtml(p.short_description || p.base_type || '')}</p>
+                        <div class="mt-auto pt-1.5 border-t border-slate-800/80 flex items-center justify-between gap-1">
+                            <span class="text-[9px] text-slate-400 truncate">${escHtml((p.volume || '').split('(')[0].trim())}</span>
+                            <span class="text-[10px] font-black ${p.sell_price ? 'text-emerald-400' : 'text-amber-300'} shrink-0">${priceText}</span>
+                        </div>
+                    </div>
+                </article>`;
+            }).join('');
+        }
+
+        function openProductDetailModal(productId) {
+            const p = catalogProducts.find(x => x.id === productId);
+            if (!p) return;
+
+            document.getElementById('pd-brand-badge').innerText = p.brand || 'اتو سرویس کومه';
+            document.getElementById('pd-title').innerText = p.name || '';
+            document.getElementById('pd-short-desc').innerText = p.short_description || '';
+            document.getElementById('pd-sae').innerText = p.sae || '—';
+            document.getElementById('pd-api').innerText = p.api || '—';
+            document.getElementById('pd-base').innerText = p.base_type || p.series || '—';
+            document.getElementById('pd-pack').innerText = p.packaging || p.volume || '—';
+            document.getElementById('pd-long-desc').innerText = p.description || '';
+            document.getElementById('pd-price').innerText = (p.sell_price && Number(p.sell_price) > 0)
+                ? `${toFaDigits(Number(p.sell_price).toLocaleString('fa-IR'))} تومان`
+                : 'به‌زودی / تماس بگیرید';
+
+            const mediaList = getProductMediaList(p);
+            const mainBox = document.getElementById('pd-main-image');
+            const angleLabel = document.getElementById('pd-angle-label');
+            const thumbsRow = document.getElementById('pd-thumbs-row');
+
+            const showMedia = (idx) => {
+                const m = mediaList[idx];
+                if (!m) return;
+                mainBox.innerHTML = m.type === 'url'
+                    ? `<img src="${escHtml(m.src)}" alt="${escHtml(p.name)}" class="max-h-52 w-auto object-contain mx-auto">`
+                    : buildStudioBottleSvg(p, m.angle);
+                if (angleLabel) angleLabel.innerText = m.label;
+                thumbsRow.querySelectorAll('button').forEach((b, bi) => {
+                    b.className = bi === idx
+                        ? 'bg-white border-2 border-amber-500 rounded-xl p-1 w-16 h-14 shrink-0 flex items-center justify-center overflow-hidden'
+                        : 'bg-white/90 border border-slate-700 rounded-xl p-1 w-16 h-14 shrink-0 flex items-center justify-center overflow-hidden opacity-75 hover:opacity-100';
+                });
+            };
+
+            thumbsRow.innerHTML = mediaList.map((m, idx) =>
+                `<button type="button" data-idx="${idx}">${m.type === 'url' ? `<img src="${escHtml(m.src)}" class="w-full h-full object-contain">` : buildStudioBottleSvg(p, m.angle)}</button>`
+            ).join('');
+            thumbsRow.querySelectorAll('button').forEach((b, idx) => b.addEventListener('click', () => showMedia(idx)));
+            showMedia(0);
+
+            document.getElementById('product-detail-modal').classList.remove('hidden');
+            if (window.lucide) lucide.createIcons();
+        }
+
+        function closeProductDetailModal() {
+            document.getElementById('product-detail-modal').classList.add('hidden');
+        }
+
+        function renderCategoriesPage() {
+            const container = document.getElementById('categories-sections-container');
+            if (!container) return;
+
+            const facets = [
+                { key: 'usage_group', title: 'بر اساس نوع کاربرد و پایه روغن', icon: 'layers' },
+                { key: 'brand', title: 'بر اساس برند سازنده', icon: 'award' },
+                { key: 'sae', title: 'بر اساس گرانروی (SAE)', icon: 'gauge' },
+                { key: 'api_group', title: 'بر اساس سطح کیفیت (API)', icon: 'shield-check' },
+                { key: 'volume_group', title: 'بر اساس حجم و بسته‌بندی', icon: 'box' }
+            ];
+
+            container.innerHTML = facets.map(f => {
+                const counts = {};
+                catalogProducts.forEach(p => {
+                    const val = p[f.key];
+                    if (!val) return;
+                    counts[val] = (counts[val] || 0) + 1;
+                });
+                const entries = Object.entries(counts).sort((a, b) => b[1] - a[1]);
+                return `
+                <section class="glass-card rounded-2xl p-3.5 space-y-2.5">
+                    <h3 class="text-xs font-black text-amber-400 flex items-center gap-1.5">
+                        <i data-lucide="${f.icon}" class="w-4 h-4"></i>
+                        ${f.title}
+                    </h3>
+                    <div class="flex flex-wrap gap-1.5">
+                        ${entries.map(([val, cnt]) => `
+                            <button type="button" onclick="applyCatalogFilter('${f.key}', ${JSON.stringify(val).replace(/"/g, '&quot;')}, ${JSON.stringify(f.title.replace('بر اساس ', '') + ': ' + val).replace(/"/g, '&quot;')})" class="bg-slate-950/90 hover:bg-amber-500/15 border border-slate-800 hover:border-amber-500/45 text-slate-200 hover:text-amber-300 rounded-xl px-2.5 py-1.5 text-[11px] font-bold flex items-center gap-1.5 transition-all">
+                                <span>${escHtml(val)}</span>
+                                <span class="text-[9px] bg-slate-800 text-amber-400 px-1.5 py-0.5 rounded-full font-black">${toFaDigits(cnt)}</span>
+                            </button>
+                        `).join('')}
+                    </div>
+                </section>`;
+            }).join('');
+
+            if (window.lucide) lucide.createIcons();
+        }
+
+        function renderSiteArticles() {
+            const list = document.getElementById('site-articles-list');
+            if (!list) return;
+            list.innerHTML = DEFAULT_ARTICLES.map((a, idx) => `
+                <article onclick="openArticleDetailModal(${idx})" class="glass-card rounded-2xl p-3.5 cursor-pointer hover:border-amber-500/45 active:scale-[0.99] transition-all space-y-1.5">
+                    <span class="inline-block text-[9px] font-black text-amber-400 bg-amber-500/10 border border-amber-500/25 px-2 py-0.5 rounded-full">${escHtml(a.category)}</span>
+                    <h3 class="text-xs font-black text-white leading-snug">${escHtml(a.title)}</h3>
+                    <p class="text-[11px] text-slate-400 leading-relaxed">${escHtml(a.summary)}</p>
+                    <div class="text-[10px] font-bold text-amber-400 flex items-center gap-1 pt-0.5">
+                        مطالعه کامل <i data-lucide="chevron-left" class="w-3.5 h-3.5"></i>
+                    </div>
+                </article>
+            `).join('');
+            if (window.lucide) lucide.createIcons();
+        }
+
+        function openArticleDetailModal(idx) {
+            const a = DEFAULT_ARTICLES[idx];
+            if (!a) return;
+            document.getElementById('ad-category').innerText = a.category;
+            document.getElementById('ad-title').innerText = a.title;
+            document.getElementById('ad-content').innerText = a.content;
+            document.getElementById('article-detail-modal').classList.remove('hidden');
+            if (window.lucide) lucide.createIcons();
+        }
+
+        function closeArticleDetailModal() {
+            document.getElementById('article-detail-modal').classList.add('hidden');
+        }
+
+        // پیش‌بارگذاری سبک تعداد محصولات برای نمایش در منوی همبرگری
+        window.addEventListener('load', () => {
+            setTimeout(() => { ensureCatalogLoaded(); }, 800);
+        });
     </script>
 </body>
 </html>

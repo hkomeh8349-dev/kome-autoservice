@@ -1,8 +1,9 @@
-const CACHE_NAME = 'kome-pwa-v1';
+const CACHE_NAME = 'kome-pwa-v2';
 const STATIC_ASSETS = [
   '/',
   '/index.html',
   '/manifest.json',
+  '/products-catalog.json',
   '/kome-logo.png',
   '/icon-192.png',
   '/icon-512.png',
