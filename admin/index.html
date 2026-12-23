@@ -74,6 +74,14 @@
     .img-upload-box { border:1.5px dashed rgba(245,158,11,0.3); border-radius:14px; padding:12px; text-align:center; cursor:pointer; transition:all .2s; }
     .img-upload-box:hover { border-color:#f59e0b; background:rgba(245,158,11,0.05); }
     .badge-tag { display: inline-flex; align-items: center; padding: 2px 6px; border-radius: 6px; font-size: 9px; font-weight: 700; }
+    .plate-box { display:flex; align-items:stretch; background:#020617; border:1px solid #1e293b; border-radius:12px; overflow:hidden; direction:ltr; transition:border-color .15s; height:36px; }
+    .plate-box:focus-within { border-color:#f59e0b; box-shadow:0 0 0 2px rgba(245,158,11,0.12); }
+    .plate-ir-strip { background:#1d4ed8; color:#fff; width:14px; flex-shrink:0; display:flex; flex-direction:column; align-items:center; justify-content:center; font-size:6px; font-weight:900; line-height:1.1; letter-spacing:0.2px; }
+    .plate-part { background:transparent; color:#f8fafc; font-size:11px; font-weight:800; text-align:center; outline:none; border:none; min-width:0; }
+    .plate-part::placeholder { color:#475569; font-weight:600; }
+    .plate-select { background:#020617; color:#fbbf24; font-size:11px; font-weight:800; text-align:center; outline:none; border:none; border-left:1px solid rgba(255,255,255,0.08); border-right:1px solid rgba(255,255,255,0.08); padding:0 1px; cursor:pointer; appearance:none; -webkit-appearance:none; width:34px; flex-shrink:0; }
+    .plate-iran { border-left:1px solid rgba(255,255,255,0.12); display:flex; flex-direction:column; align-items:center; justify-content:center; width:38px; flex-shrink:0; background:rgba(255,255,255,0.02); }
+    .plate-iran span { font-size:6px; color:#94a3b8; font-weight:700; line-height:1; margin-top:2px; }
 </style>
 </head>
 <body class="text-slate-100 antialiased selection:bg-amber-500/30">
@@ -332,11 +340,78 @@
             <button onclick="closeModal('quick-service-modal')" class="text-slate-500 hover:text-white"><i data-lucide="x" class="w-4 h-4"></i></button>
         </div>
 
-        <!-- جستجو خودرو و مشتری -->
-        <div class="relative">
-            <input id="qs-phone" oninput="searchQuickServiceCustomer()" placeholder="جستجوی شماره همراه یا نام مشتری..." class="w-full bg-slate-950 border border-slate-800 text-[11px] rounded-xl p-2 text-slate-100 focus:border-amber-500 focus:outline-none">
-            <div id="qs-ac-list" class="ac-list"></div>
-            <div id="qs-found-tag" class="hidden text-[9px] text-emerald-400 mt-1 flex items-center gap-1"><i data-lucide="check-circle-2" class="w-3 h-3"></i> <span id="qs-found-text"></span></div>
+        <!-- بخش اول: شماره همراه (جدید یا دارای پرونده) و ثبت شماره پلاک -->
+        <div class="space-y-1.5">
+            <div class="grid grid-cols-12 gap-1.5">
+                <!-- کادر اول: شماره مشتری جدید یا دارای پرونده -->
+                <div class="relative col-span-5">
+                    <label class="block text-[8px] text-slate-400 mb-0.5 flex items-center gap-1 whitespace-nowrap overflow-hidden">
+                        <i data-lucide="phone" class="w-2.5 h-2.5 text-amber-400 shrink-0"></i> شماره مشتری
+                    </label>
+                    <input id="qs-phone" type="tel" inputmode="numeric" dir="ltr" oninput="searchQuickServiceCustomer()" placeholder="09..." class="w-full bg-slate-950 border border-slate-800 text-[11px] rounded-xl px-1.5 text-slate-100 font-bold text-center focus:border-amber-500 focus:outline-none h-[36px]">
+                    <div id="qs-ac-list" class="ac-list" style="min-width:260px; right:0; left:auto;"></div>
+                </div>
+
+                <!-- کادر روبه‌رویی: ثبت شماره پلاک -->
+                <div class="col-span-7">
+                    <label class="block text-[8px] text-slate-400 mb-0.5 flex items-center gap-1">
+                        <i data-lucide="car" class="w-2.5 h-2.5 text-amber-400 shrink-0"></i> شماره پلاک خودرو
+                    </label>
+                    <div class="plate-box">
+                        <div class="plate-ir-strip">I<br>R</div>
+                        <input id="qs-plate-p1" type="text" inputmode="numeric" maxlength="2" placeholder="12" oninput="qsPlateAutoTab(this, 'qs-plate-letter', 2)" class="plate-part w-[34px]">
+                        <select id="qs-plate-letter" onchange="qsPlateLetterChanged()" class="plate-select">
+                            <option value="ب">ب</option>
+                            <option value="ج">ج</option>
+                            <option value="د">د</option>
+                            <option value="س">س</option>
+                            <option value="ص">ص</option>
+                            <option value="ط">ط</option>
+                            <option value="ق">ق</option>
+                            <option value="ل">ل</option>
+                            <option value="م">م</option>
+                            <option value="ن">ن</option>
+                            <option value="و">و</option>
+                            <option value="ه">ه</option>
+                            <option value="ی">ی</option>
+                            <option value="الف">الف</option>
+                            <option value="پ">پ</option>
+                            <option value="ت">ت</option>
+                            <option value="ث">ث</option>
+                            <option value="ز">ز</option>
+                            <option value="ش">ش</option>
+                            <option value="ع">ع</option>
+                            <option value="ف">ف</option>
+                            <option value="ک">ک</option>
+                            <option value="گ">گ</option>
+                            <option value="D">D</option>
+                            <option value="S">S</option>
+                        </select>
+                        <input id="qs-plate-p2" type="text" inputmode="numeric" maxlength="3" placeholder="345" oninput="qsPlateAutoTab(this, 'qs-plate-ir', 3)" class="plate-part flex-1">
+                        <div class="plate-iran">
+                            <span>ایران</span>
+                            <input id="qs-plate-ir" type="text" inputmode="numeric" maxlength="2" placeholder="11" oninput="qsPlateAutoTab(this, 'qs-km', 2)" class="plate-part w-full text-[10px]">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- نمایش پرونده یافت‌شده -->
+            <div id="qs-found-tag" class="hidden text-[9px] text-emerald-400 bg-emerald-500/10 border border-emerald-500/25 rounded-lg px-2 py-1 flex items-center gap-1">
+                <i data-lucide="check-circle-2" class="w-3 h-3 shrink-0"></i>
+                <span id="qs-found-text"></span>
+            </div>
+
+            <!-- نمایش فرم کوتاه مشتری جدید (فقط وقتی شماره در پرونده‌ها نباشد) -->
+            <div id="qs-new-customer-fields" class="hidden bg-amber-500/5 border border-amber-500/25 rounded-xl p-2 space-y-1.5">
+                <div class="text-[9px] text-amber-300 font-bold flex items-center gap-1">
+                    <i data-lucide="user-plus" class="w-3 h-3 shrink-0"></i> مشتری جدید — با ثبت سرویس، پرونده ایجاد می‌شود
+                </div>
+                <div class="grid grid-cols-2 gap-1.5">
+                    <input id="qs-new-name" placeholder="نام مشتری (اختیاری)" class="w-full bg-slate-950 border border-slate-800 text-[10px] rounded-lg p-1.5 text-slate-100 focus:border-amber-500 focus:outline-none">
+                    <input id="qs-new-model" placeholder="مدل خودرو (اختیاری)" class="w-full bg-slate-950 border border-slate-800 text-[10px] rounded-lg p-1.5 text-slate-100 focus:border-amber-500 focus:outline-none">
+                </div>
+            </div>
         </div>
 
         <!-- بند ۱: کیلومتر فعلی و بعدی (+5000) -->
@@ -1040,12 +1115,17 @@ function qsAutoNextKm(){
 
 function openQuickServiceModal(){
     document.getElementById('qs-phone').value = '';
+    clearQsPlate();
     document.getElementById('qs-km').value = '';
     document.getElementById('qs-next-km').value = '';
     document.getElementById('qs-notes').value = '';
     document.getElementById('qs-total').value = '';
     document.getElementById('qs-discount').value = '';
+    document.getElementById('qs-new-name').value = '';
+    document.getElementById('qs-new-model').value = '';
     document.getElementById('qs-found-tag').classList.add('hidden');
+    document.getElementById('qs-new-customer-fields').classList.add('hidden');
+    document.getElementById('qs-ac-list').classList.remove('show');
     document.getElementById('qs-date').value = faToday();
     qsSelectedCarId = null;
     qsSelectedOilProduct = null;
@@ -1126,19 +1206,117 @@ function setQsGearboxStatus(status, el){
     el.classList.add('sel');
 }
 
+function normalizeDigits(str){
+    return String(str || '')
+        .replace(/[۰-۹]/g, d => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d)))
+        .replace(/[٠-٩]/g, d => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)));
+}
+
+function getPlateCache(){
+    try { return JSON.parse(localStorage.getItem('kome_plate_cache') || '{}'); }
+    catch(e){ return {}; }
+}
+
+function savePlateToCache(carId, plateStr){
+    if(!carId || !plateStr) return;
+    const cache = getPlateCache();
+    cache[carId] = plateStr;
+    try { localStorage.setItem('kome_plate_cache', JSON.stringify(cache)); } catch(e){}
+}
+
+function getCarPlate(car){
+    if(!car) return '';
+    return car.plate_number || getPlateCache()[car.id] || '';
+}
+
+function clearQsPlate(){
+    const p1 = document.getElementById('qs-plate-p1');
+    const lt = document.getElementById('qs-plate-letter');
+    const p2 = document.getElementById('qs-plate-p2');
+    const ir = document.getElementById('qs-plate-ir');
+    if(p1) p1.value = '';
+    if(lt) lt.value = 'ب';
+    if(p2) p2.value = '';
+    if(ir) ir.value = '';
+}
+
+function getQsPlateValue(){
+    const p1 = normalizeDigits(document.getElementById('qs-plate-p1')?.value || '').replace(/\D/g, '');
+    const lt = document.getElementById('qs-plate-letter')?.value || '';
+    const p2 = normalizeDigits(document.getElementById('qs-plate-p2')?.value || '').replace(/\D/g, '');
+    const ir = normalizeDigits(document.getElementById('qs-plate-ir')?.value || '').replace(/\D/g, '');
+    if(!p1 && !p2 && !ir) return '';
+    return `${p1} ${lt} ${p2}${ir ? ' - ایران ' + ir : ''}`.trim();
+}
+
+function setQsPlateValue(plateStr){
+    clearQsPlate();
+    if(!plateStr) return;
+    const normalized = normalizeDigits(plateStr).replace(/\s+/g, ' ').trim();
+    const m = normalized.match(/^(\d{1,2})\s+([^\s\d-]+)\s+(\d{1,3})(?:\s*[-–]?\s*(?:ایران\s*)?(\d{1,2}))?$/);
+    if(m){
+        document.getElementById('qs-plate-p1').value = m[1];
+        document.getElementById('qs-plate-letter').value = m[2];
+        document.getElementById('qs-plate-p2').value = m[3];
+        document.getElementById('qs-plate-ir').value = m[4] || '';
+    }
+}
+
+function qsPlateAutoTab(el, nextId, maxLen){
+    el.value = normalizeDigits(el.value).replace(/\D/g, '').slice(0, maxLen);
+    if(el.value.length >= maxLen && nextId){
+        const nextEl = document.getElementById(nextId);
+        if(nextEl) nextEl.focus();
+    }
+}
+
+function qsPlateLetterChanged(){
+    const p2 = document.getElementById('qs-plate-p2');
+    if(p2) p2.focus();
+}
+
 function searchQuickServiceCustomer(){
     clearTimeout(qsSearchTimer);
-    const val = document.getElementById('qs-phone').value.trim();
+    const rawVal = document.getElementById('qs-phone').value.trim();
+    const val = normalizeDigits(rawVal);
     const list = document.getElementById('qs-ac-list');
+    const foundTag = document.getElementById('qs-found-tag');
+    const newBox = document.getElementById('qs-new-customer-fields');
     qsSelectedCarId = null;
-    document.getElementById('qs-found-tag').classList.add('hidden');
+    foundTag.classList.add('hidden');
+    newBox.classList.add('hidden');
     if(val.length < 2){ list.classList.remove('show'); return; }
 
     qsSearchTimer = setTimeout(()=>{
-        const matches = allCars.filter(c => (c.customer?.phone||'').includes(val) || (c.customer?.full_name||'').includes(val) || (c.model||'').includes(val));
-        if(matches.length === 0){ list.classList.remove('show'); return; }
-        list.innerHTML = matches.map(c => `<div class="ac-item" onclick='selectQuickCustomer("${c.id}")'><strong>${c.customer?.full_name}</strong> (${c.model}) — ${c.customer?.phone}</div>`).join('');
-        list.classList.add('show');
+        const matches = allCars.filter(c => {
+            const ph = normalizeDigits(c.customer?.phone || '');
+            const nm = (c.customer?.full_name || '');
+            const md = (c.model || '');
+            const pl = normalizeDigits(getCarPlate(c));
+            return ph.includes(val) || nm.includes(rawVal) || md.includes(rawVal) || pl.includes(val);
+        });
+
+        if(matches.length > 0){
+            list.innerHTML = matches.map(c => {
+                const pl = getCarPlate(c);
+                return `<div class="ac-item" onclick='selectQuickCustomer("${c.id}")'><strong>${c.customer?.full_name || 'مشتری'}</strong> (${c.model || 'خودرو'}) — <span dir="ltr">${c.customer?.phone || ''}</span>${pl ? ` <span class="text-amber-400 text-[10px]">• ${pl}</span>` : ''}</div>`;
+            }).join('');
+            list.classList.add('show');
+
+            // اگر شماره کامل با یک پرونده دقیقاً یکی بود، مستقیم پر شود
+            const digitsOnly = val.replace(/\D/g, '');
+            const exact = matches.filter(c => normalizeDigits(c.customer?.phone || '').replace(/\D/g, '') === digitsOnly);
+            if(digitsOnly.length >= 10 && exact.length === 1){
+                selectQuickCustomer(exact[0].id);
+            }
+        } else {
+            list.classList.remove('show');
+            const digitsOnly = val.replace(/\D/g, '');
+            if(digitsOnly.length >= 10){
+                newBox.classList.remove('hidden');
+                lucide.createIcons();
+            }
+        }
     }, 150);
 }
 
@@ -1146,19 +1324,31 @@ function selectQuickCustomer(carId){
     const car = allCars.find(c => c.id === carId);
     if(!car) return;
     qsSelectedCarId = carId;
-    document.getElementById('qs-phone').value = car.customer?.phone;
+    document.getElementById('qs-phone').value = car.customer?.phone || '';
+    const existingPlate = getCarPlate(car);
+    if(existingPlate){
+        setQsPlateValue(existingPlate);
+    }
     document.getElementById('qs-km').value = car.current_km || '';
     qsAutoNextKm();
     document.getElementById('qs-ac-list').classList.remove('show');
+    document.getElementById('qs-new-customer-fields').classList.add('hidden');
     document.getElementById('qs-found-tag').classList.remove('hidden');
-    document.getElementById('qs-found-text').innerText = `${car.customer?.full_name} — خودرو: ${car.model}`;
+    document.getElementById('qs-found-text').innerText = `${car.customer?.full_name || 'مشتری'} — خودرو: ${car.model || 'نامشخص'}${existingPlate ? ' • پلاک: ' + existingPlate : ''}`;
+    lucide.createIcons();
 }
 
 async function saveQuickService(){
-    if(!qsSelectedCarId){ showToast('⚠️ لطفاً ابتدا خودروی مشتری را جستجو و انتخاب کنید.', 'error'); return; }
-    const km = parseInt(document.getElementById('qs-km').value) || 0;
+    const phoneInput = normalizeDigits(document.getElementById('qs-phone').value.trim()).replace(/\s+/g, '');
+    const plateVal = getQsPlateValue();
+    const km = parseInt(normalizeDigits(document.getElementById('qs-km').value)) || 0;
     if(!km){ showToast('⚠️ وارد کردن کیلومتر فعلی الزامی است.', 'error'); return; }
-    const nextKm = parseInt(document.getElementById('qs-next-km').value) || (km + 5000);
+    const nextKm = parseInt(normalizeDigits(document.getElementById('qs-next-km').value)) || (km + 5000);
+
+    if(!qsSelectedCarId && phoneInput.replace(/\D/g, '').length < 10){
+        showToast('⚠️ لطفاً شماره مشتری را وارد یا از لیست انتخاب کنید.', 'error');
+        return;
+    }
 
     const filterList = [];
     document.querySelectorAll('.filter-toggle:checked').forEach(cb => {
@@ -1172,27 +1362,68 @@ async function saveQuickService(){
     const btn = document.getElementById('btn-save-quick-service');
     btn.disabled = true; btn.innerHTML = '<span class="spinner-ring"></span> در حال ذخیره و ارسال فاکتور...';
 
+    let targetCarId = qsSelectedCarId;
+
+    // اگر شماره جدید بود، ابتدا پرونده مشتری و خودرو را ایجاد کن
+    if(!targetCarId){
+        const newName = (document.getElementById('qs-new-name')?.value || '').trim() || `مشتری ${phoneInput}`;
+        const newModel = (document.getElementById('qs-new-model')?.value || '').trim() || (plateVal ? `خودرو (${plateVal})` : 'خودرو ثبت‌نشده');
+
+        const custRes = await sb('customers', {
+            method: 'POST',
+            body: { full_name: newName, phone: phoneInput, created_by: currentAdmin ? currentAdmin.id : 'ADMIN' }
+        });
+        if(custRes && custRes[0]){
+            const carRes = await sb('cars', {
+                method: 'POST',
+                body: { customer_id: custRes[0].id, model: newModel, current_km: km, next_service_km: nextKm, created_by: currentAdmin ? currentAdmin.id : 'ADMIN' }
+            });
+            if(carRes && carRes[0]){
+                targetCarId = carRes[0].id;
+            }
+        }
+        if(!targetCarId){
+            showToast('⚠️ خطا در ایجاد پرونده مشتری جدید. لطفاً دوباره تلاش کنید.', 'error');
+            btn.disabled = false;
+            btn.innerHTML = '<i data-lucide="send" class="w-3.5 h-3.5"></i> ثبت و ارسال آنی فاکتور سرویس به همراه لینک سوابق';
+            lucide.createIcons();
+            return;
+        }
+    }
+
+    // ذخیره پلاک در کش محلی + تلاش برای ذخیره در دیتابیس (اگر ستون plate_number موجود باشد)
+    if(plateVal){
+        savePlateToCache(targetCarId, plateVal);
+        await sb('cars', { method:'PATCH', query:`?id=eq.${targetCarId}`, body:{ plate_number: plateVal } });
+    }
+
+    const technicalParts = [];
+    if(plateVal) technicalParts.push(`پلاک: ${plateVal}`);
+    const userNote = document.getElementById('qs-notes').value.trim();
+    if(userNote) technicalParts.push(userNote);
+
     await sb('official_services', {method:'POST', body:{
-        car_id: qsSelectedCarId,
+        car_id: targetCarId,
         service_date: document.getElementById('qs-date').value,
         km_at_service: km,
         oil_used: oilText,
         gearbox_note: qsGearboxStatus,
         filters: filterList,
-        technical_summary: document.getElementById('qs-notes').value.trim() || null,
+        technical_summary: technicalParts.length ? technicalParts.join(' | ') : null,
         final_amount: parseInt(document.getElementById('qs-total').value) || null,
         discount_amount: parseInt(document.getElementById('qs-discount').value) || null,
         is_featured: true,
         created_by: currentAdmin ? currentAdmin.id : 'ADMIN'
     }});
 
-    await sb('cars', {method:'PATCH', query:`?id=eq.${qsSelectedCarId}`, body:{ current_km: km, next_service_km: nextKm }});
+    await sb('cars', {method:'PATCH', query:`?id=eq.${targetCarId}`, body:{ current_km: km, next_service_km: nextKm }});
 
-    showToast('فاکتور سرویس با موفقیت ثبت شد.');
+    showToast(qsSelectedCarId ? 'فاکتور سرویس با موفقیت ثبت شد.' : 'پرونده مشتری جدید ایجاد و سرویس ثبت شد.');
     closeModal('quick-service-modal');
     loadAllData();
     btn.disabled = false;
     btn.innerHTML = '<i data-lucide="send" class="w-3.5 h-3.5"></i> ثبت و ارسال آنی فاکتور سرویس به همراه لینک سوابق';
+    lucide.createIcons();
 }
 
 function startProductCreationFlow(){
