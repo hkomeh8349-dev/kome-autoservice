@@ -1,6 +1,32 @@
 -- فایل آماده برای ایمپورت تمام ۱۰۵ محصول اتوسرویس کومه در Supabase (همراه با لینک تصاویر واقعی دیجی‌کالا)
 -- نحوه اجرا: Supabase Dashboard -> SQL Editor -> Paste & Run
 
+CREATE TABLE IF NOT EXISTS products (
+  id text PRIMARY KEY,
+  sku text,
+  name text NOT NULL,
+  brand text,
+  category text,
+  series text,
+  base_type text,
+  volume text,
+  volume_group text,
+  packaging text,
+  usage_group text,
+  sae text,
+  api text,
+  api_group text,
+  short_description text,
+  description text,
+  buy_price numeric,
+  sell_price numeric,
+  stock integer DEFAULT 0,
+  image_url text,
+  images jsonb DEFAULT '[]'::jsonb,
+  created_by text,
+  created_at timestamptz DEFAULT now()
+);
+
 ALTER TABLE products ADD COLUMN IF NOT EXISTS short_description text;
 ALTER TABLE products ADD COLUMN IF NOT EXISTS base_type text;
 ALTER TABLE products ADD COLUMN IF NOT EXISTS packaging text;
@@ -8,6 +34,17 @@ ALTER TABLE products ADD COLUMN IF NOT EXISTS usage_group text;
 ALTER TABLE products ADD COLUMN IF NOT EXISTS volume_group text;
 ALTER TABLE products ADD COLUMN IF NOT EXISTS api_group text;
 ALTER TABLE products ADD COLUMN IF NOT EXISTS images jsonb DEFAULT '[]'::jsonb;
+ALTER TABLE products ADD COLUMN IF NOT EXISTS created_at timestamptz DEFAULT now();
+
+ALTER TABLE products ENABLE ROW LEVEL SECURITY;
+
+DROP POLICY IF EXISTS "Public read products" ON products;
+CREATE POLICY "Public read products" ON products
+  FOR SELECT USING (true);
+
+DROP POLICY IF EXISTS "Authenticated manage products" ON products;
+CREATE POLICY "Authenticated manage products" ON products
+  FOR ALL TO authenticated USING (true) WITH CHECK (true);
 
 INSERT INTO products (id, sku, name, brand, category, series, base_type, volume, volume_group, packaging, usage_group, sae, api, api_group, short_description, description, buy_price, sell_price, stock, image_url, images, created_by)
 VALUES
