@@ -79,7 +79,11 @@
     .plate-ir-strip { background:#1d4ed8; color:#fff; width:14px; flex-shrink:0; display:flex; flex-direction:column; align-items:center; justify-content:center; font-size:6px; font-weight:900; line-height:1.1; letter-spacing:0.2px; }
     .plate-part { background:transparent; color:#f8fafc; font-size:11px; font-weight:800; text-align:center; outline:none; border:none; min-width:0; }
     .plate-part::placeholder { color:#475569; font-weight:600; }
-    .plate-select { background:#020617; color:#fbbf24; font-size:11px; font-weight:800; text-align:center; outline:none; border:none; border-left:1px solid rgba(255,255,255,0.08); border-right:1px solid rgba(255,255,255,0.08); padding:0 1px; cursor:pointer; appearance:none; -webkit-appearance:none; width:34px; flex-shrink:0; }
+    .plate-letter-btn { background:#0b111e; color:#fbbf24; font-size:12px; font-weight:900; text-align:center; outline:none; border:none; border-left:1px solid rgba(255,255,255,0.08); border-right:1px solid rgba(255,255,255,0.08); padding:0 2px; cursor:pointer; width:36px; flex-shrink:0; display:flex; align-items:center; justify-content:center; transition:all .15s; }
+    .plate-letter-btn:hover, .plate-letter-btn:active { background:rgba(245,158,11,0.18); color:#fde68a; }
+    .plate-letter-chip { background:#0b111e; border:1px solid #1e293b; color:#e2e8f0; border-radius:12px; padding:10px 4px; font-size:13px; font-weight:800; text-align:center; cursor:pointer; transition:all .15s; }
+    .plate-letter-chip:hover { border-color:rgba(245,158,11,0.5); color:#fbbf24; background:rgba(245,158,11,0.08); }
+    .plate-letter-chip.active { background:linear-gradient(135deg, rgba(245,158,11,0.28), rgba(217,119,6,0.18)); border-color:#f59e0b; color:#fde68a; box-shadow:0 0 12px rgba(245,158,11,0.2); }
     .plate-iran { border-left:1px solid rgba(255,255,255,0.12); display:flex; flex-direction:column; align-items:center; justify-content:center; width:38px; flex-shrink:0; background:rgba(255,255,255,0.02); }
     .plate-iran span { font-size:6px; color:#94a3b8; font-weight:700; line-height:1; margin-top:2px; }
 </style>
@@ -359,38 +363,13 @@
                     </label>
                     <div class="plate-box">
                         <div class="plate-ir-strip">I<br>R</div>
-                        <input id="qs-plate-p1" type="text" inputmode="numeric" maxlength="2" placeholder="12" oninput="qsPlateAutoTab(this, 'qs-plate-letter', 2)" class="plate-part w-[34px]">
-                        <select id="qs-plate-letter" onchange="qsPlateLetterChanged()" class="plate-select">
-                            <option value="ب">ب</option>
-                            <option value="ج">ج</option>
-                            <option value="د">د</option>
-                            <option value="س">س</option>
-                            <option value="ص">ص</option>
-                            <option value="ط">ط</option>
-                            <option value="ق">ق</option>
-                            <option value="ل">ل</option>
-                            <option value="م">م</option>
-                            <option value="ن">ن</option>
-                            <option value="و">و</option>
-                            <option value="ه">ه</option>
-                            <option value="ی">ی</option>
-                            <option value="الف">الف</option>
-                            <option value="پ">پ</option>
-                            <option value="ت">ت</option>
-                            <option value="ث">ث</option>
-                            <option value="ز">ز</option>
-                            <option value="ش">ش</option>
-                            <option value="ع">ع</option>
-                            <option value="ف">ف</option>
-                            <option value="ک">ک</option>
-                            <option value="گ">گ</option>
-                            <option value="D">D</option>
-                            <option value="S">S</option>
-                        </select>
+                        <input id="qs-plate-p1" type="text" inputmode="numeric" maxlength="2" placeholder="12" oninput="qsPlateAutoTab(this, 'qs-plate-p2', 2)" class="plate-part w-[34px]">
+                        <button type="button" id="qs-plate-letter-btn" onclick="openPlateLetterPicker()" class="plate-letter-btn" title="انتخاب حرف پلاک">ب</button>
+                        <input type="hidden" id="qs-plate-letter" value="ب">
                         <input id="qs-plate-p2" type="text" inputmode="numeric" maxlength="3" placeholder="345" oninput="qsPlateAutoTab(this, 'qs-plate-ir', 3)" class="plate-part flex-1">
                         <div class="plate-iran">
                             <span>ایران</span>
-                            <input id="qs-plate-ir" type="text" inputmode="numeric" maxlength="2" placeholder="11" oninput="qsPlateAutoTab(this, 'qs-km', 2)" class="plate-part w-full text-[10px]">
+                            <input id="qs-plate-ir" type="text" inputmode="numeric" maxlength="2" placeholder="11" oninput="qsPlateAutoTab(this, 'OPEN_LETTER_PICKER', 2)" class="plate-part w-full text-[10px]">
                         </div>
                     </div>
                 </div>
@@ -525,6 +504,19 @@
 </div>
 
 <!-- ==================== بند ۷ و ۹. مودال ایجاد محصول جدید با فرم داینامیک بر اساس دسته‌بندی ==================== -->
+<!-- ==================== مودال انتخاب حرف پلاک (هماهنگ با تم سایت) ==================== -->
+<div id="plate-letter-modal" class="modal-backdrop hidden" style="z-index:60;" onclick="if(event.target===this) closePlateLetterPicker()">
+    <div class="bg-[#080d1a]/95 backdrop-blur-xl border border-amber-500/35 p-4 rounded-3xl max-w-xs w-full space-y-3 shadow-2xl">
+        <div class="flex items-center justify-between pb-1.5 border-b border-slate-800/80">
+            <h4 class="text-xs font-black text-amber-400 flex items-center gap-1.5">
+                <i data-lucide="car" class="w-3.5 h-3.5"></i> انتخاب حرف پلاک
+            </h4>
+            <button type="button" onclick="closePlateLetterPicker()" class="text-slate-500 hover:text-white"><i data-lucide="x" class="w-4 h-4"></i></button>
+        </div>
+        <div id="plate-letter-grid" class="grid grid-cols-5 gap-1.5"></div>
+    </div>
+</div>
+
 <div id="product-modal" class="modal-backdrop hidden">
     <div class="bg-slate-900 border border-amber-500/30 p-5 rounded-3xl max-w-md w-full space-y-3.5 max-h-[92vh] overflow-y-auto">
         <div class="flex items-center justify-between pb-2 border-b border-slate-800">
@@ -1229,13 +1221,46 @@ function getCarPlate(car){
     return car.plate_number || getPlateCache()[car.id] || '';
 }
 
+const PLATE_LETTERS = ['ب','ج','د','س','ص','ط','ق','ل','م','ن','و','ه','ی','الف','پ','ت','ث','ز','ش','ع','ف','ک','گ','D','S'];
+
+function updatePlateLetterUI(letter){
+    const val = PLATE_LETTERS.includes(letter) ? letter : 'ب';
+    const hidden = document.getElementById('qs-plate-letter');
+    const btn = document.getElementById('qs-plate-letter-btn');
+    if(hidden) hidden.value = val;
+    if(btn) btn.innerText = val;
+}
+
+function openPlateLetterPicker(){
+    const current = document.getElementById('qs-plate-letter')?.value || 'ب';
+    const grid = document.getElementById('plate-letter-grid');
+    if(grid){
+        grid.innerHTML = PLATE_LETTERS.map(l =>
+            `<button type="button" onclick="selectPlateLetter('${l}')" class="plate-letter-chip ${l === current ? 'active' : ''}">${l}</button>`
+        ).join('');
+    }
+    const active = document.activeElement;
+    if(active && typeof active.blur === 'function') active.blur();
+    openModal('plate-letter-modal');
+}
+
+function closePlateLetterPicker(){
+    closeModal('plate-letter-modal');
+}
+
+function selectPlateLetter(letter){
+    updatePlateLetterUI(letter);
+    closeModal('plate-letter-modal');
+    const kmEl = document.getElementById('qs-km');
+    if(kmEl) setTimeout(() => kmEl.focus(), 80);
+}
+
 function clearQsPlate(){
     const p1 = document.getElementById('qs-plate-p1');
-    const lt = document.getElementById('qs-plate-letter');
     const p2 = document.getElementById('qs-plate-p2');
     const ir = document.getElementById('qs-plate-ir');
     if(p1) p1.value = '';
-    if(lt) lt.value = 'ب';
+    updatePlateLetterUI('ب');
     if(p2) p2.value = '';
     if(ir) ir.value = '';
 }
@@ -1256,7 +1281,7 @@ function setQsPlateValue(plateStr){
     const m = normalized.match(/^(\d{1,2})\s+([^\s\d-]+)\s+(\d{1,3})(?:\s*[-–]?\s*(?:ایران\s*)?(\d{1,2}))?$/);
     if(m){
         document.getElementById('qs-plate-p1').value = m[1];
-        document.getElementById('qs-plate-letter').value = m[2];
+        updatePlateLetterUI(m[2]);
         document.getElementById('qs-plate-p2').value = m[3];
         document.getElementById('qs-plate-ir').value = m[4] || '';
     }
@@ -1265,14 +1290,13 @@ function setQsPlateValue(plateStr){
 function qsPlateAutoTab(el, nextId, maxLen){
     el.value = normalizeDigits(el.value).replace(/\D/g, '').slice(0, maxLen);
     if(el.value.length >= maxLen && nextId){
-        const nextEl = document.getElementById(nextId);
-        if(nextEl) nextEl.focus();
+        if(nextId === 'OPEN_LETTER_PICKER'){
+            openPlateLetterPicker();
+        } else {
+            const nextEl = document.getElementById(nextId);
+            if(nextEl) nextEl.focus();
+        }
     }
-}
-
-function qsPlateLetterChanged(){
-    const p2 = document.getElementById('qs-plate-p2');
-    if(p2) p2.focus();
 }
 
 function searchQuickServiceCustomer(){
