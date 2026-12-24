@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#05080f">
 <title>پنل مدیریت | اتو سرویس کومه</title>
 <meta name="enamad" content="71752877" />
 <script src="https://cdn.tailwindcss.com"></script>
@@ -11,45 +12,47 @@
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;700;900&display=swap" rel="stylesheet">
 <script src="https://unpkg.com/lucide@latest"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<link rel="stylesheet" href="/liquid-glass.css">
+<script src="/liquid-glass.js"></script>
 <style>
     * { box-sizing: border-box; }
     body {
         font-family: 'Vazirmatn', sans-serif;
-        background-color: #030508;
+        background-color: var(--bg-canvas, #05080f);
         overflow-x: hidden;
     }
     .glass-card {
-        background: linear-gradient(135deg, rgba(15, 23, 42, 0.75) 0%, rgba(7, 11, 20, 0.9) 100%);
-        backdrop-filter: blur(28px);
-        -webkit-backdrop-filter: blur(28px);
-        border: 1px solid rgba(212, 165, 116, 0.18);
-        box-shadow: 0 25px 60px rgba(0, 0, 0, 0.9), inset 0 1px 0 rgba(255, 255, 255, 0.08);
-        transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+        background: var(--glass-bg);
+        backdrop-filter: blur(28px) saturate(180%);
+        -webkit-backdrop-filter: blur(28px) saturate(180%);
+        border: 1px solid var(--glass-border);
+        box-shadow: var(--glass-shadow-sm), inset 0 1px 0 var(--glass-specular);
+        transition: all 0.32s var(--spring-smooth);
     }
-    .glass-card:hover { border-color: rgba(212, 165, 116, 0.35); }
-    .page { display: none; }
-    .page.active { display: block; animation: fadein .25s ease; }
-    @keyframes fadein { from{opacity:0; transform:translateY(6px)} to{opacity:1; transform:translateY(0)} }
-    .modal-backdrop { position: fixed; inset: 0; background: rgba(2,4,8,0.85); backdrop-filter: blur(10px); z-index: 60; align-items: center; justify-content: center; padding: 0.75rem; }
+    .glass-card:hover { border-color: rgba(245, 158, 11, 0.32); }
+    .page { display: none; position: relative; z-index: 1; }
+    .page.active { display: block; animation: fadein .34s var(--spring-smooth); }
+    @keyframes fadein { from{opacity:0; transform:translateY(10px) scale(0.99)} to{opacity:1; transform:translateY(0) scale(1)} }
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(2,4,8,0.72); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); z-index: 90; align-items: center; justify-content: center; padding: 0.75rem; }
     .spinner-ring { border: 2px solid rgba(245,158,11,0.2); border-left-color: #f59e0b; border-radius: 50%; width: 15px; height: 15px; animation: spin 0.8s linear infinite; display:inline-block; }
     @keyframes spin { to { transform: rotate(360deg); } }
-    ::-webkit-scrollbar { width: 4px; } ::-webkit-scrollbar-thumb { background: rgba(245,158,11,0.3); border-radius: 10px; }
-    .nav-item { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; padding:6px 4px; color:#64748b; transition: color .15s; position:relative; }
-    .nav-item.active { color:#f59e0b; }
+    ::-webkit-scrollbar { width: 5px; height: 5px; } ::-webkit-scrollbar-thumb { background: rgba(245,158,11,0.32); border-radius: 10px; }
+    .nav-item { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; padding:7px 4px; color:var(--text-muted); transition: color .2s, transform .25s var(--spring-snappy); position:relative; z-index:1; border-radius:16px; }
+    .nav-item.active { color:var(--accent); transform: translateY(-1px); }
     .toast { animation: toast-in .25s ease-out; }
     @keyframes toast-in { from{opacity:0; transform:translateY(10px)} to{opacity:1; transform:translateY(0)} }
     input, select, textarea { color-scheme: dark; }
     .custom-select {
-        background-color: #050811;
-        border: 1px solid rgba(212, 165, 116, 0.25);
-        color: #f1f5f9;
+        background-color: var(--input-bg);
+        border: 1px solid rgba(245, 158, 11, 0.25);
+        color: var(--text-primary);
         border-radius: 12px;
         padding: 9px 12px;
         font-size: 11px;
         outline: none;
         transition: all 0.2s;
         appearance: none;
-        background-image: url("data:image/svg2+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23f59e0b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><polyline points='6 9 12 15 18 9'></polyline></svg>");
+        background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23f59e0b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><polyline points='6 9 12 15 18 9'></polyline></svg>");
         background-repeat: no-repeat;
         background-position: left 10px center;
     }
@@ -86,123 +89,353 @@
     .plate-letter-chip.active { background:linear-gradient(135deg, rgba(245,158,11,0.28), rgba(217,119,6,0.18)); border-color:#f59e0b; color:#fde68a; box-shadow:0 0 12px rgba(245,158,11,0.2); }
     .plate-iran { border-left:1px solid rgba(255,255,255,0.12); display:flex; flex-direction:column; align-items:center; justify-content:center; width:38px; flex-shrink:0; background:rgba(255,255,255,0.02); }
     .plate-iran span { font-size:6px; color:#94a3b8; font-weight:700; line-height:1; margin-top:2px; }
+    .admin-top-capsule {
+        background: var(--glass-bg-strong);
+        backdrop-filter: blur(28px) saturate(190%);
+        -webkit-backdrop-filter: blur(28px) saturate(190%);
+        border: 1px solid var(--glass-border-strong);
+        box-shadow: var(--glass-shadow-sm), inset 0 1px 0 var(--glass-specular);
+    }
+    .lg-task-item.done .lg-task-text { text-decoration: line-through; opacity: 0.52; }
+    .lg-inbox-item.unread { border-color: rgba(245, 158, 11, 0.42) !important; background: rgba(245, 158, 11, 0.08) !important; }
+    .lg-stage-btn {
+        width: 24px; height: 24px; border-radius: 8px;
+        background: var(--glass-bg-subtle); border: 1px solid var(--glass-border);
+        color: var(--text-secondary); display: inline-flex; align-items: center; justify-content: center;
+        transition: all 0.2s var(--spring-snappy);
+    }
+    .lg-stage-btn:hover { border-color: var(--accent); color: var(--accent); transform: scale(1.06); }
+    .lg-chart-svg text { fill: var(--text-muted); font-family: 'Vazirmatn', sans-serif; font-size: 9px; font-weight: 700; }
 </style>
 </head>
-<body class="text-slate-100 antialiased selection:bg-amber-500/30">
+<body class="lg-has-rail text-slate-100 antialiased selection:bg-amber-500/30">
+
+<!-- پس‌زمینه مش نوری شیشه‌ای -->
+<div class="lg-ambient-bg" aria-hidden="true">
+    <div class="lg-ambient-orb orb-1"></div>
+    <div class="lg-ambient-orb orb-2"></div>
+    <div class="lg-ambient-orb orb-3"></div>
+</div>
 
 <!-- ==================== صفحه ورود ==================== -->
 <div id="login-gate" class="modal-backdrop flex">
-    <div class="glass-card rounded-3xl p-6 max-w-xs w-full">
-        <div class="flex flex-col items-center mb-5">
-            <div class="w-12 h-12 bg-gradient-to-br from-amber-500/20 to-amber-600/10 rounded-full flex items-center justify-center border border-amber-500/30 mb-2">
-                <i data-lucide="wrench" class="w-5 h-5 text-amber-500"></i>
-            </div>
-            <h1 class="text-sm font-black text-white">پنل مدیریت اتو سرویس کومه</h1>
-            <p class="text-[9px] text-slate-500 mt-0.5">سیستم مدیریت سرویس، کاتالوگ و امور فنی</p>
+    <div class="lg-surface-elevated rounded-[30px] p-6 max-w-sm w-full relative overflow-hidden">
+        <div class="absolute -top-12 -left-12 w-32 h-32 rounded-full bg-amber-500/15 blur-2xl pointer-events-none"></div>
+        <div class="flex flex-col items-center mb-5 relative z-10">
+            <img src="/kome-logo.png" alt="اتو سرویس کومه" class="h-14 w-auto object-contain mb-3 drop-shadow-[0_10px_24px_rgba(245,158,11,0.3)]" onerror="this.style.display='none'">
+            <h1 class="text-base font-black text-white">پنل مدیریت اتو سرویس کومه</h1>
+            <p class="text-[10px] text-slate-400 mt-0.5">داشبورد هوشمند CRM، نوبت‌دهی و انبار</p>
         </div>
-        <div id="login-error" class="hidden mb-3 bg-rose-500/10 border border-rose-500/40 text-rose-400 text-[10px] p-2 rounded-xl"></div>
-        <div class="space-y-2.5">
-            <input id="login-email" type="email" placeholder="ایمیل کاربری ادمین" value="admin@komeauto.ir" class="w-full bg-slate-950 border border-slate-800 text-xs rounded-xl p-2.5 text-slate-100 focus:border-amber-500 focus:outline-none">
-            <input id="login-password" type="password" placeholder="رمز عبور" value="123456" class="w-full bg-slate-950 border border-slate-800 text-xs rounded-xl p-2.5 text-slate-100 focus:border-amber-500 focus:outline-none">
-            <button id="login-btn" onclick="handleLogin()" class="w-full bg-amber-500 hover:bg-amber-400 text-slate-950 font-black py-2.5 rounded-xl text-xs transition-all flex items-center justify-center gap-2">ورود به پنل</button>
-            <button onclick="enterDemoMode()" type="button" class="w-full bg-slate-900 hover:bg-slate-800 border border-amber-500/30 text-amber-400 font-bold py-2 rounded-xl text-[11px] transition-all flex items-center justify-center gap-1.5 shadow-sm">
+        <div id="login-error" class="hidden mb-3 bg-rose-500/10 border border-rose-500/40 text-rose-400 text-[10px] p-2.5 rounded-2xl"></div>
+        <div class="space-y-2.5 relative z-10">
+            <input id="login-email" type="email" placeholder="ایمیل کاربری ادمین" value="admin@komeauto.ir" class="w-full bg-slate-950/70 border border-slate-800 text-xs rounded-2xl p-3 text-slate-100 focus:border-amber-500 focus:outline-none">
+            <input id="login-password" type="password" placeholder="رمز عبور" value="123456" class="w-full bg-slate-950/70 border border-slate-800 text-xs rounded-2xl p-3 text-slate-100 focus:border-amber-500 focus:outline-none">
+            <button id="login-btn" onclick="handleLogin()" class="lg-btn-liquid lg-keep-dark w-full bg-amber-500 hover:bg-amber-400 text-slate-950 font-black py-3 rounded-2xl text-xs transition-all flex items-center justify-center gap-2 shadow-lg shadow-amber-500/20">ورود به پنل</button>
+            <button onclick="enterDemoMode()" type="button" class="lg-btn-liquid w-full bg-slate-900/70 hover:bg-slate-800/80 border border-amber-500/30 text-amber-400 font-bold py-2.5 rounded-2xl text-[11px] transition-all flex items-center justify-center gap-1.5">
                 <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> ورود به حالت پیش‌نمایش زنده (دمو)
+            </button>
+        </div>
+        <div class="flex items-center justify-center gap-2 mt-4 pt-3 border-t border-white/10 relative z-10">
+            <button type="button" data-theme-toggle onclick="KomeTheme.toggle()" class="lg-icon-pill" title="تغییر حالت شب/روز">
+                <span data-theme-icon><i data-lucide="sun" class="w-3.5 h-3.5"></i></span>
+                <span data-theme-label class="text-[10px]">حالت روز</span>
+            </button>
+            <button type="button" data-sound-toggle onclick="KomeSound.toggle()" class="lg-icon-pill" title="قطع/وصل صدا">
+                <span data-sound-icon><i data-lucide="volume-2" class="w-3.5 h-3.5"></i></span>
+                <span data-sound-label class="text-[10px]">صدا: وصل</span>
             </button>
         </div>
     </div>
 </div>
 
 <!-- ==================== شل اصلی پنل ==================== -->
-<div id="app-shell" class="hidden">
+<div id="app-shell" class="hidden relative z-10">
 
-    <!-- هدر بالا: تغییر شماره ۸ (رزروها در هدر بالا قرار دارد) -->
-    <nav class="fixed top-0 inset-x-0 z-40 bg-[#030508]/90 backdrop-blur-md border-b border-white/5 py-2.5 px-4">
-        <div class="max-w-xl mx-auto flex items-center justify-between">
-            <div class="flex items-center gap-2">
-                <div class="w-7 h-7 bg-amber-500/15 rounded-full flex items-center justify-center border border-amber-500/30">
-                    <i data-lucide="wrench" class="w-3.5 h-3.5 text-amber-500"></i>
+    <!-- پس‌زمینه تیره موبایل برای سایدبار -->
+    <div id="admin-sidebar-backdrop" class="lg-sidebar-backdrop" onclick="closeAdminSidebar()"></div>
+
+    <!-- سایدبار شیشه‌ای شناور (Glassy Floating Collapsible Sidebar) -->
+    <aside id="admin-sidebar" class="lg-sidebar" aria-label="منوی مدیریت">
+        <button type="button" class="lg-sidebar-toggle" onclick="toggleAdminSidebarExpand()" title="باز و بسته کردن منو">
+            <i data-lucide="chevron-left" class="w-4 h-4"></i>
+        </button>
+
+        <div class="lg-sb-header">
+            <img src="/kome-logo.png" alt="کومه" class="w-10 h-10 object-contain shrink-0" onerror="this.style.display='none'">
+            <div class="lg-sb-brand-meta min-w-0">
+                <div class="text-xs font-black text-white leading-tight truncate">اتو سرویس کومه</div>
+                <div class="text-[9px] text-amber-400 font-bold truncate">مرکز فرماندهی CRM</div>
+            </div>
+            <button type="button" onclick="closeAdminSidebar()" class="lg:hidden mr-auto w-7 h-7 rounded-xl bg-white/5 flex items-center justify-center text-slate-400 hover:text-white" title="بستن منو">
+                <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
+        </div>
+
+        <button type="button" class="lg-sb-search" onclick="KomeCmdK.open(); closeAdminSidebar();" title="جستجوی سریع (⌘K)">
+            <i data-lucide="search" class="w-4 h-4 shrink-0 text-amber-400"></i>
+            <span class="lg-sb-search-text">جستجوی سریع...</span>
+            <kbd class="lg-sb-kbd">⌘K</kbd>
+        </button>
+
+        <nav class="lg-sb-nav" data-lg-sidebar-nav>
+            <div class="lg-active-capsule"></div>
+
+            <div class="lg-sb-group-title">مدیریت و عملیات</div>
+            <button type="button" class="lg-sb-item active" data-sb-page="dashboard" data-tooltip="داشبورد" onclick="switchPage('dashboard'); closeAdminSidebar();">
+                <span class="lg-sb-icon"><i data-lucide="layout-dashboard" class="w-4 h-4"></i></span>
+                <span class="lg-sb-label">داشبورد و آمار</span>
+            </button>
+            <button type="button" class="lg-sb-item" data-sb-page="bookings" data-tooltip="نوبت‌دهی و کانبان" onclick="switchPage('bookings'); closeAdminSidebar();">
+                <span class="lg-sb-icon"><i data-lucide="calendar-check" class="w-4 h-4"></i></span>
+                <span class="lg-sb-label">نوبت‌دهی و کانبان</span>
+                <span id="sb-bookings-badge" class="lg-sb-badge hidden">0</span>
+            </button>
+            <button type="button" class="lg-sb-item" data-sb-page="cars" data-tooltip="مشتریان و خودروها" onclick="switchPage('cars'); closeAdminSidebar();">
+                <span class="lg-sb-icon"><i data-lucide="users" class="w-4 h-4"></i></span>
+                <span class="lg-sb-label">مشتریان و خودروها</span>
+            </button>
+            <button type="button" class="lg-sb-item" data-tooltip="ثبت سرویس فوری" onclick="openQuickServiceModal(); closeAdminSidebar();">
+                <span class="lg-sb-icon"><i data-lucide="wrench" class="w-4 h-4 text-amber-400"></i></span>
+                <span class="lg-sb-label">خدمات / ثبت سرویس</span>
+            </button>
+
+            <div class="lg-sb-group-title">محتوا و مالی</div>
+            <button type="button" class="lg-sb-item" data-sb-page="products" data-tooltip="انبار و مالی" onclick="switchPage('products'); closeAdminSidebar();">
+                <span class="lg-sb-icon"><i data-lucide="package" class="w-4 h-4"></i></span>
+                <span class="lg-sb-label">انبار و محصولات</span>
+            </button>
+            <button type="button" class="lg-sb-item" data-sb-page="articles" data-tooltip="مقالات و سئو" onclick="switchPage('articles'); closeAdminSidebar();">
+                <span class="lg-sb-icon"><i data-lucide="book-open" class="w-4 h-4"></i></span>
+                <span class="lg-sb-label">مقالات و سئو</span>
+            </button>
+
+            <div class="lg-sb-group-title">ارتباطات و سیستم</div>
+            <button type="button" class="lg-sb-item" data-sb-page="inbox" data-tooltip="پیام‌ها و اعلان‌ها" onclick="switchPage('inbox'); closeAdminSidebar();">
+                <span class="lg-sb-icon"><i data-lucide="inbox" class="w-4 h-4"></i></span>
+                <span class="lg-sb-label">پیام‌ها و اعلان‌ها</span>
+                <span id="sb-inbox-badge" class="lg-sb-badge hidden">0</span>
+            </button>
+            <button type="button" class="lg-sb-item" data-sb-page="admins" data-tooltip="تیم ادمین‌ها" onclick="switchPage('admins'); closeAdminSidebar();">
+                <span class="lg-sb-icon"><i data-lucide="shield-check" class="w-4 h-4"></i></span>
+                <span class="lg-sb-label">تیم ادمین‌ها</span>
+            </button>
+            <button type="button" class="lg-sb-item" data-sb-page="settings" data-tooltip="تنظیمات" onclick="switchPage('settings'); closeAdminSidebar();">
+                <span class="lg-sb-icon"><i data-lucide="settings" class="w-4 h-4"></i></span>
+                <span class="lg-sb-label">تنظیمات ظاهر و صدا</span>
+            </button>
+        </nav>
+
+        <div class="lg-sb-footer">
+            <div class="lg-sb-controls">
+                <button type="button" data-theme-toggle onclick="KomeTheme.toggle()" class="lg-icon-pill flex-1" title="حالت شب/روز">
+                    <span data-theme-icon><i data-lucide="sun" class="w-4 h-4"></i></span>
+                    <span data-theme-label class="lg-sb-label text-[10px]">حالت روز</span>
+                </button>
+                <button type="button" data-sound-toggle onclick="KomeSound.toggle()" class="lg-icon-pill flex-1" title="قطع/وصل صدا">
+                    <span data-sound-icon><i data-lucide="volume-2" class="w-4 h-4"></i></span>
+                    <span data-sound-label class="lg-sb-label text-[10px]">صدا: وصل</span>
+                </button>
+            </div>
+
+            <div class="lg-sb-profile">
+                <div class="w-9 h-9 rounded-2xl bg-gradient-to-br from-amber-500/30 to-amber-600/10 border border-amber-500/35 flex items-center justify-center text-amber-400 shrink-0 font-black text-xs">
+                    <i data-lucide="user-check" class="w-4 h-4"></i>
                 </div>
-                <div class="flex flex-col">
-                    <span class="text-xs font-black text-white">اتو سرویس کومه</span>
-                    <span id="admin-name-label" class="text-[8px] text-amber-400/90 font-medium">ادمین ارشد کومه</span>
+                <div class="lg-sb-profile-meta min-w-0 flex-1">
+                    <div id="sb-admin-name" class="text-[11px] font-black text-white truncate">ادمین ارشد کومه</div>
+                    <div id="sb-admin-role" class="text-[9px] text-amber-400 truncate">مدیریت مرکزی</div>
                 </div>
             </div>
-            <div class="flex items-center gap-2">
-                <!-- انتقال آیکون رزروها به هدر بالا طبق بند ۸ -->
-                <button onclick="switchPage('bookings')" title="رزروهای نوبت آنلاین" class="relative w-8 h-8 rounded-xl bg-slate-900 border border-slate-800 flex items-center justify-center text-slate-300 hover:text-amber-400 transition-colors">
+        </div>
+    </aside>
+
+    <!-- هدر شناور کپسولی بالا -->
+    <header class="fixed top-3 inset-x-3 z-40 lg-desktop-shift pointer-events-none">
+        <div class="admin-top-capsule pointer-events-auto max-w-5xl mx-auto rounded-[24px] px-3 py-2 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2 min-w-0">
+                <button type="button" class="lg-mobile-menu-btn lg-icon-pill" onclick="openAdminSidebar()" title="باز کردن منو">
+                    <i data-lucide="menu" class="w-4 h-4"></i>
+                </button>
+                <div class="w-8 h-8 bg-amber-500/15 rounded-2xl flex items-center justify-center border border-amber-500/30 shrink-0">
+                    <i data-lucide="wrench" class="w-4 h-4 text-amber-500"></i>
+                </div>
+                <div class="flex flex-col min-w-0">
+                    <span class="text-xs font-black text-white truncate">اتو سرویس کومه</span>
+                    <span id="admin-name-label" class="text-[9px] text-amber-400/90 font-bold truncate">ادمین ارشد کومه</span>
+                </div>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+                <button type="button" onclick="KomeCmdK.open()" title="جستجوی سریع (⌘K)" class="lg-icon-pill hidden sm:inline-flex">
+                    <i data-lucide="search" class="w-3.5 h-3.5"></i>
+                    <span class="text-[10px] font-bold">⌘K</span>
+                </button>
+                <button type="button" data-sound-toggle onclick="KomeSound.toggle()" title="قطع/وصل افکت صوتی" class="lg-icon-pill">
+                    <span data-sound-icon><i data-lucide="volume-2" class="w-4 h-4"></i></span>
+                </button>
+                <button type="button" data-theme-toggle onclick="KomeTheme.toggle()" title="تغییر حالت شب/روز" class="lg-icon-pill">
+                    <span data-theme-icon><i data-lucide="sun" class="w-4 h-4"></i></span>
+                </button>
+                <button type="button" onclick="switchPage('bookings')" title="رزروهای نوبت آنلاین" class="relative lg-icon-pill">
                     <i data-lucide="calendar-check" class="w-4 h-4"></i>
                     <span id="bookings-badge" class="hidden absolute -top-1 -left-1 w-4 h-4 bg-amber-500 rounded-full text-[8px] font-black flex items-center justify-center text-slate-950">0</span>
                 </button>
-                <button onclick="openModal('alerts-modal')" title="هشدارها و اعلان‌ها" class="relative w-8 h-8 rounded-xl bg-slate-900 border border-slate-800 flex items-center justify-center text-slate-300 hover:text-amber-400 transition-colors">
+                <button type="button" onclick="switchPage('inbox')" title="پیام‌ها و اعلان‌ها" class="relative lg-icon-pill">
                     <i data-lucide="bell" class="w-4 h-4"></i>
                     <span id="alerts-badge" class="hidden absolute -top-1 -left-1 w-4 h-4 bg-rose-500 rounded-full text-[8px] font-black flex items-center justify-center text-white">0</span>
                 </button>
-                <button onclick="handleLogout()" title="خروج از حساب" class="w-8 h-8 rounded-xl bg-slate-900 border border-slate-800 flex items-center justify-center text-rose-400/80 hover:text-rose-400 transition-colors">
+                <button type="button" onclick="handleLogout()" title="خروج از حساب" class="lg-icon-pill text-rose-400/90 hover:text-rose-400">
                     <i data-lucide="power" class="w-3.5 h-3.5"></i>
                 </button>
             </div>
         </div>
-    </nav>
+    </header>
 
-    <main class="max-w-xl mx-auto px-3.5 pt-16 pb-24">
+    <main class="lg-desktop-shift px-3.5 pt-20 pb-28">
+        <div class="max-w-5xl mx-auto">
 
-        <!-- ---------- ۱. داشبورد و آمار ---------- -->
-        <section id="page-dashboard" class="page active space-y-3">
-            <div class="flex items-center justify-between">
-                <h2 class="text-base font-black text-white">میز کار و عملکرد</h2>
-                <span class="text-[9px] text-amber-400/90 bg-amber-500/10 px-2.5 py-1 rounded-lg border border-amber-500/20 font-bold">سیستم هوشمند کومه</span>
-            </div>
-
-            <div class="grid grid-cols-4 gap-2">
-                <div class="glass-card rounded-xl p-2.5 text-center">
-                    <span class="text-[9px] text-slate-400 block mb-0.5">مشتریان</span>
-                    <span id="stat-customers" class="text-base font-black text-white">—</span>
+        <!-- ---------- ۱. داشبورد و CRM ---------- -->
+        <section id="page-dashboard" class="page active space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                    <h2 class="text-lg font-black text-white">میز کار و عملکرد هوشمند</h2>
+                    <p class="text-[10px] text-slate-400">نمای کلی درآمد، پذیرش‌ها، کانبان نوبت‌ها و کارهای امروز</p>
                 </div>
-                <div class="glass-card rounded-xl p-2.5 text-center">
-                    <span class="text-[9px] text-slate-400 block mb-0.5">خودروها</span>
-                    <span id="stat-cars" class="text-base font-black text-white">—</span>
-                </div>
-                <div class="glass-card rounded-xl p-2.5 text-center">
-                    <span class="text-[9px] text-slate-400 block mb-0.5">سرویس ماه</span>
-                    <span id="stat-services" class="text-base font-black text-amber-400">—</span>
-                </div>
-                <div class="glass-card rounded-xl p-2.5 text-center">
-                    <span class="text-[9px] text-slate-400 block mb-0.5">رزرو در انتظار</span>
-                    <span id="stat-bookings" class="text-base font-black text-emerald-400">—</span>
+                <div class="flex items-center gap-2">
+                    <button type="button" onclick="exportDashboardCSV(this)" class="lg-btn-liquid lg-icon-pill text-[11px] font-black px-3">
+                        <i data-lucide="download" class="w-3.5 h-3.5"></i> خروجی CSV
+                    </button>
+                    <button type="button" onclick="openQuickServiceModal()" class="lg-btn-liquid lg-keep-dark bg-gradient-to-r from-amber-500 to-amber-400 hover:from-amber-400 text-slate-950 font-black px-3.5 py-2 rounded-full text-[11px] flex items-center gap-1.5 shadow-lg shadow-amber-500/20">
+                        <i data-lucide="plus" class="w-3.5 h-3.5"></i> ثبت سرویس سریع
+                    </button>
                 </div>
             </div>
 
-            <!-- دکمه ثبت فوری سرویس مشتری -->
-            <button onclick="openQuickServiceModal()" class="w-full bg-gradient-to-r from-amber-500 to-amber-400 hover:from-amber-400 text-slate-950 font-black py-3 rounded-2xl text-xs flex items-center justify-center gap-2 shadow-lg shadow-amber-500/20 active:scale-95 transition-all">
-                <i data-lucide="wrench" class="w-4 h-4"></i> ثبت سریع سرویس مشتری (فرم جدید با محاسبه هوشمند)
-            </button>
-
-            <!-- KPI مالی -->
-            <div class="glass-card rounded-2xl p-3.5">
-                <div class="flex items-center justify-between mb-2">
-                    <h3 class="text-xs font-bold text-slate-200 flex items-center gap-1.5"><i data-lucide="trending-up" class="w-3.5 h-3.5 text-amber-500"></i> فروش و فاکتورها</h3>
-                    <span id="kpi-revenue" class="text-xs font-black text-emerald-400">—</span>
+            <!-- کارت‌های KPI: یک کارت Hero با کنتراست بالا + کارت‌های شیشه‌ای مات -->
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+                <div class="lg-kpi-hero p-4 col-span-2 lg:col-span-2 flex flex-col justify-between min-h-[122px]">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="lg-kpi-muted text-[11px] font-bold flex items-center gap-1.5">
+                            <i data-lucide="trending-up" class="w-4 h-4"></i> فروش و فاکتورهای ثبت‌شده
+                        </span>
+                        <span class="text-[10px] font-black px-2.5 py-0.5 rounded-full bg-black/15">
+                            <span id="stat-services">—</span> سرویس
+                        </span>
+                    </div>
+                    <div class="mt-3 flex flex-wrap items-end justify-between gap-2">
+                        <div id="kpi-revenue" class="text-2xl font-black tracking-tight">—</div>
+                        <div class="text-[10px] font-bold lg-kpi-muted">
+                            میانگین فاکتور: <strong id="kpi-avg-invoice" class="font-black">—</strong>
+                        </div>
+                    </div>
                 </div>
-                <div class="grid grid-cols-3 gap-2">
-                    <div class="bg-slate-950/60 border border-slate-800 rounded-xl p-2 text-center">
-                        <div class="text-[8px] text-slate-500">میانگین فاکتور</div>
-                        <div id="kpi-avg-invoice" class="text-xs font-bold text-white mt-0.5">—</div>
+
+                <div class="glass-card rounded-[24px] p-4 flex flex-col justify-between min-h-[122px]">
+                    <div class="flex items-center justify-between">
+                        <span class="text-[10px] font-bold text-slate-400">مشتریان</span>
+                        <span class="w-8 h-8 rounded-2xl bg-sky-500/15 text-sky-400 flex items-center justify-center border border-sky-500/25">
+                            <i data-lucide="users" class="w-4 h-4"></i>
+                        </span>
                     </div>
-                    <div class="bg-slate-950/60 border border-slate-800 rounded-xl p-2 text-center">
-                        <div class="text-[8px] text-slate-500">مشتری جدید</div>
-                        <div id="kpi-new-customers" class="text-xs font-bold text-white mt-0.5">—</div>
+                    <div class="mt-2">
+                        <span id="stat-customers" class="text-2xl font-black text-white block">—</span>
+                        <span class="text-[9px] text-slate-400">جدید این ماه: <strong id="kpi-new-customers" class="text-emerald-400">—</strong></span>
                     </div>
-                    <div class="bg-slate-950/60 border border-slate-800 rounded-xl p-2 text-center">
-                        <div class="text-[8px] text-slate-500">هشدار موجودی انبار</div>
-                        <div id="kpi-low-stock" class="text-xs font-bold text-amber-400 mt-0.5">—</div>
+                </div>
+
+                <div class="glass-card rounded-[24px] p-4 flex flex-col justify-between min-h-[122px]">
+                    <div class="flex items-center justify-between">
+                        <span class="text-[10px] font-bold text-slate-400">خودروها و نوبت</span>
+                        <span class="w-8 h-8 rounded-2xl bg-emerald-500/15 text-emerald-400 flex items-center justify-center border border-emerald-500/25">
+                            <i data-lucide="car" class="w-4 h-4"></i>
+                        </span>
+                    </div>
+                    <div class="mt-2 flex items-end justify-between gap-2">
+                        <div>
+                            <span id="stat-cars" class="text-2xl font-black text-white block">—</span>
+                            <span class="text-[9px] text-slate-400">رزرو در انتظار: <strong id="stat-bookings" class="text-amber-400">—</strong></span>
+                        </div>
+                        <span class="text-[9px] text-rose-400 bg-rose-500/10 px-2 py-0.5 rounded-full border border-rose-500/20">
+                            کسری: <strong id="kpi-low-stock">—</strong>
+                        </span>
                     </div>
                 </div>
             </div>
 
-            <!-- آخرین سرویس‌ها -->
-            <div class="glass-card rounded-2xl p-3.5">
-                <h3 class="text-xs font-bold text-slate-200 mb-2 flex items-center gap-1.5"><i data-lucide="history" class="w-3.5 h-3.5 text-amber-500"></i> سوابق سرویس‌های اخیر</h3>
-                <div id="dashboard-recent" class="space-y-1.5 text-[11px] text-slate-400">در حال دریافت...</div>
+            <!-- نمودارهای تعاملی نرم: Line/Area + Bar Chart -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-3">
+                <div class="glass-card rounded-[26px] p-4 lg:col-span-7 relative">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                        <div>
+                            <h3 class="text-xs font-black text-white flex items-center gap-1.5">
+                                <i data-lucide="activity" class="w-4 h-4 text-amber-500"></i> روند پذیرش و درآمد
+                            </h3>
+                            <p class="text-[9px] text-slate-400">برای دیدن جزئیات روی نقاط نمودار بروید</p>
+                        </div>
+                        <div class="lg-liquid-tabs" data-lg-liquid-tabs id="chart-range-tabs">
+                            <div class="lg-liquid-tab-pill"></div>
+                            <button type="button" class="lg-liquid-tab active" data-range="weekly" onclick="setChartRange('weekly')">هفتگی</button>
+                            <button type="button" class="lg-liquid-tab" data-range="monthly" onclick="setChartRange('monthly')">ماهانه</button>
+                        </div>
+                    </div>
+                    <div class="relative w-full h-44">
+                        <div id="area-chart-tooltip" class="lg-chart-tooltip"></div>
+                        <div id="admin-area-chart" class="w-full h-full"></div>
+                    </div>
+                </div>
+
+                <div class="glass-card rounded-[26px] p-4 lg:col-span-5 relative">
+                    <div class="flex items-center justify-between mb-3">
+                        <div>
+                            <h3 class="text-xs font-black text-white flex items-center gap-1.5">
+                                <i data-lucide="bar-chart-3" class="w-4 h-4 text-sky-400"></i> توزیع وضعیت نوبت‌ها و سرویس
+                            </h3>
+                            <p class="text-[9px] text-slate-400">تفکیک زنده مراحل کاری</p>
+                        </div>
+                    </div>
+                    <div class="relative w-full h-44">
+                        <div id="bar-chart-tooltip" class="lg-chart-tooltip"></div>
+                        <div id="admin-bar-chart" class="w-full h-full"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- کارهای امروز + آخرین سرویس‌ها + پیش‌نمایش پیام‌ها -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-3">
+                <div class="glass-card rounded-[26px] p-4 lg:col-span-5 space-y-2.5">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-xs font-black text-white flex items-center gap-1.5">
+                            <i data-lucide="check-square" class="w-4 h-4 text-emerald-400"></i> کارهای امروز
+                        </h3>
+                        <span id="tasks-counter" class="text-[9px] font-bold text-slate-400 bg-white/5 px-2 py-0.5 rounded-full">۰/۰</span>
+                    </div>
+                    <div class="flex gap-1.5">
+                        <input id="new-task-input" type="text" onkeydown="if(event.key==='Enter')addAdminTask()" placeholder="کار جدید اضافه کنید..." class="flex-1 bg-slate-950/70 border border-slate-800 rounded-xl px-2.5 py-2 text-[11px] text-slate-100 focus:border-amber-500 focus:outline-none">
+                        <button type="button" onclick="addAdminTask()" class="lg-btn-liquid lg-keep-dark bg-amber-500 hover:bg-amber-400 text-slate-950 font-black px-3 rounded-xl text-xs">
+                            <i data-lucide="plus" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                    <div id="today-tasks-list" class="space-y-1.5 max-h-48 overflow-y-auto"></div>
+                </div>
+
+                <div class="glass-card rounded-[26px] p-4 lg:col-span-4 space-y-2">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-xs font-black text-white flex items-center gap-1.5">
+                            <i data-lucide="history" class="w-4 h-4 text-amber-500"></i> سوابق سرویس‌های اخیر
+                        </h3>
+                        <button type="button" onclick="switchPage('cars')" class="text-[10px] text-amber-400 font-bold hover:underline">همه</button>
+                    </div>
+                    <div id="dashboard-recent" class="space-y-1.5 text-[11px] text-slate-400">در حال دریافت...</div>
+                </div>
+
+                <div class="glass-card rounded-[26px] p-4 lg:col-span-3 space-y-2">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-xs font-black text-white flex items-center gap-1.5">
+                            <i data-lucide="inbox" class="w-4 h-4 text-rose-400"></i> اعلان‌های تازه
+                        </h3>
+                        <button type="button" onclick="switchPage('inbox')" class="text-[10px] text-amber-400 font-bold hover:underline">صندوق</button>
+                    </div>
+                    <div id="dashboard-inbox-preview" class="space-y-1.5 text-[10px] text-slate-400">اعلان جدیدی نیست.</div>
+                </div>
             </div>
         </section>
 
@@ -210,7 +443,7 @@
         <section id="page-cars" class="page space-y-3">
             <div class="flex items-center justify-between">
                 <h2 class="text-base font-black text-white">مدیریت مشتریان و خودروها</h2>
-                <button onclick="openCustomerModal()" class="bg-amber-500 text-slate-950 font-black px-3 py-1.5 rounded-xl text-[11px] flex items-center gap-1 shadow-md shadow-amber-500/10">
+                <button onclick="openCustomerModal()" class="lg-btn-liquid lg-keep-dark bg-amber-500 text-slate-950 font-black px-3 py-1.5 rounded-xl text-[11px] flex items-center gap-1 shadow-md shadow-amber-500/10">
                     <i data-lucide="plus" class="w-3.5 h-3.5"></i> مشتری جدید
                 </button>
             </div>
@@ -222,17 +455,17 @@
 
             <input id="car-search" oninput="renderCarsList()" placeholder="جستجوی نام مشتری، شماره تماس یا مدل خودرو..." class="w-full bg-slate-950 border border-slate-800 text-xs rounded-xl p-2.5 text-slate-100 focus:border-amber-500 focus:outline-none">
             
-            <div id="cars-list-container" class="space-y-2"></div>
+            <div id="cars-list-container" class="grid grid-cols-1 md:grid-cols-2 gap-2.5"></div>
         </section>
 
-        <!-- ---------- ۳. مقالات، سئو و دسته‌بندی‌ها (بند ۶) ---------- -->
+        <!-- ---------- ۳. مقالات، سئو و دسته‌بندی‌ها ---------- -->
         <section id="page-articles" class="page space-y-3">
             <div class="flex items-center justify-between">
                 <div>
                     <h2 class="text-base font-black text-white">مقالات و سئو</h2>
                     <p class="text-[9px] text-slate-500">تولید محتوا، اسلایدها و لینک‌سازی وبلاگ</p>
                 </div>
-                <button onclick="openArticleModal()" class="bg-amber-500 text-slate-950 font-black px-3 py-1.5 rounded-xl text-[11px] flex items-center gap-1 shadow-md">
+                <button onclick="openArticleModal()" class="lg-btn-liquid lg-keep-dark bg-amber-500 text-slate-950 font-black px-3 py-1.5 rounded-xl text-[11px] flex items-center gap-1 shadow-md">
                     <i data-lucide="file-plus" class="w-3.5 h-3.5"></i> مقاله جدید
                 </button>
             </div>
@@ -248,35 +481,40 @@
                 </div>
             </div>
 
-            <div id="articles-list-container" class="space-y-2"></div>
+            <div id="articles-list-container" class="grid grid-cols-1 md:grid-cols-2 gap-2"></div>
         </section>
 
-        <!-- ---------- ۴. محصولات و انبار پیشرفته (بند ۷ و ۹) ---------- -->
+        <!-- ---------- ۴. محصولات و انبار پیشرفته ---------- -->
         <section id="page-products" class="page space-y-3">
-            <div class="flex items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center justify-between gap-2">
                 <div>
                     <h2 class="text-base font-black text-white">محصولات و شیت انبار</h2>
                     <p class="text-[9px] text-slate-500">فیلدهای تخصصی (SAE، API، حجم، سود و اتصال به ترب)</p>
                 </div>
-                <button onclick="startProductCreationFlow()" class="bg-amber-500 text-slate-950 font-black px-3 py-1.5 rounded-xl text-[11px] flex items-center gap-1 shadow-md">
-                    <i data-lucide="plus" class="w-3.5 h-3.5"></i> ایجاد محصول جدید
-                </button>
+                <div class="flex items-center gap-1.5">
+                    <button type="button" onclick="exportProductsCSV(this)" class="lg-btn-liquid lg-icon-pill text-[10px] font-black px-3">
+                        <i data-lucide="download" class="w-3.5 h-3.5"></i> CSV
+                    </button>
+                    <button onclick="startProductCreationFlow()" class="lg-btn-liquid lg-keep-dark bg-amber-500 text-slate-950 font-black px-3 py-1.5 rounded-xl text-[11px] flex items-center gap-1 shadow-md">
+                        <i data-lucide="plus" class="w-3.5 h-3.5"></i> ایجاد محصول جدید
+                    </button>
+                </div>
             </div>
 
             <!-- فیلتر دسته‌بندی محصولات -->
-            <div class="flex items-center gap-2 overflow-x-auto pb-1" id="product-category-filters"></div>
+            <div class="flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar" id="product-category-filters"></div>
 
-            <div id="products-list-container" class="space-y-2"></div>
+            <div id="products-list-container" class="grid grid-cols-1 md:grid-cols-2 gap-2"></div>
         </section>
 
-        <!-- ---------- ۵. مدیریت تیم ادمین (بند ۸: صفحه جدید و حرفه‌ای ادمین‌ها) ---------- -->
+        <!-- ---------- ۵. مدیریت تیم ادمین ---------- -->
         <section id="page-admins" class="page space-y-3">
             <div class="flex items-center justify-between gap-2">
                 <div>
                     <h2 class="text-base font-black text-white">تیم ادمین و متصدیان سرویس</h2>
                     <p class="text-[9px] text-slate-500">سطوح دسترسی، فعالیت‌ها و کارشناسان فنی</p>
                 </div>
-                <button onclick="openAdminModal()" class="bg-amber-500 text-slate-950 font-black px-3 py-1.5 rounded-xl text-[11px] flex items-center gap-1 shadow-md">
+                <button onclick="openAdminModal()" class="lg-btn-liquid lg-keep-dark bg-amber-500 text-slate-950 font-black px-3 py-1.5 rounded-xl text-[11px] flex items-center gap-1 shadow-md">
                     <i data-lucide="user-plus" class="w-3.5 h-3.5"></i> ادمین جدید
                 </button>
             </div>
@@ -296,39 +534,136 @@
                 </div>
             </div>
 
-            <div id="admins-list-container" class="space-y-2.5"></div>
+            <div id="admins-list-container" class="grid grid-cols-1 md:grid-cols-2 gap-2.5"></div>
         </section>
 
-        <!-- ---------- ۶. رزرو نوبت‌ها (انتقال‌یافته از ناوبری پایین) ---------- -->
+        <!-- ---------- ۶. نوبت‌دهی: برد کانبان + تقویم هفتگی + لیست ---------- -->
         <section id="page-bookings" class="page space-y-3">
-            <div class="flex items-center justify-between">
-                <h2 class="text-base font-black text-white">رزرو نوبت‌های آنلاین اتو سرویس</h2>
-                <button onclick="switchPage('dashboard')" class="text-slate-400 text-xs flex items-center gap-1 hover:text-white">
-                    <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i> بازگشت به میزکار
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                    <h2 class="text-base font-black text-white">نوبت‌دهی و پایپ‌لاین کانبان</h2>
+                    <p class="text-[10px] text-slate-400">کارت‌ها را بین ستون‌ها بکشید یا با دکمه مرحله تغییر وضعیت دهید</p>
+                </div>
+                <div class="flex items-center gap-2">
+                    <div class="lg-liquid-tabs" data-lg-liquid-tabs id="bookings-view-tabs">
+                        <div class="lg-liquid-tab-pill"></div>
+                        <button type="button" class="lg-liquid-tab active" data-bview="kanban" onclick="setBookingsView('kanban')">برد کانبان</button>
+                        <button type="button" class="lg-liquid-tab" data-bview="calendar" onclick="setBookingsView('calendar')">تقویم هفتگی</button>
+                        <button type="button" class="lg-liquid-tab" data-bview="list" onclick="setBookingsView('list')">لیست</button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="bookings-kanban-container" class="lg-kanban-grid"></div>
+            <div id="bookings-calendar-container" class="hidden lg-week-grid"></div>
+            <div id="bookings-list-container" class="hidden grid grid-cols-1 md:grid-cols-2 gap-2"></div>
+        </section>
+
+        <!-- ---------- ۷. صندوق پیام‌ها و اعلان‌ها (Inbox) ---------- -->
+        <section id="page-inbox" class="page space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                    <h2 class="text-base font-black text-white">صندوق پیام‌ها و اعلان‌ها</h2>
+                    <p class="text-[10px] text-slate-400">اعلان‌های سیستمی و درخواست‌های نوبت آنلاین</p>
+                </div>
+                <button type="button" onclick="markAllInboxRead()" class="lg-btn-liquid lg-icon-pill text-[11px] font-bold px-3">
+                    <i data-lucide="check-check" class="w-3.5 h-3.5"></i> خوانده شدن همه
                 </button>
             </div>
-            <div id="bookings-list-container" class="space-y-2"></div>
+            <div id="inbox-list-container" class="space-y-2"></div>
         </section>
 
+        <!-- ---------- ۸. تنظیمات ظاهر، صدا و ابزارها ---------- -->
+        <section id="page-settings" class="page space-y-3">
+            <div>
+                <h2 class="text-base font-black text-white">تنظیمات رابط کاربری و صدا</h2>
+                <p class="text-[10px] text-slate-400">کنترل تم شب/روز، افکت‌های صوتی Web Audio و مدیریت حافظه محلی</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                <div class="glass-card rounded-[24px] p-4 space-y-3">
+                    <h3 class="text-xs font-black text-white flex items-center gap-1.5">
+                        <i data-lucide="palette" class="w-4 h-4 text-amber-400"></i> تم و نمایش
+                    </h3>
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-xs text-slate-300">حالت روشنایی پنل</span>
+                        <button type="button" data-theme-toggle onclick="KomeTheme.toggle()" class="lg-icon-pill px-3">
+                            <span data-theme-icon><i data-lucide="sun" class="w-4 h-4"></i></span>
+                            <span data-theme-label class="text-[11px]">حالت روز</span>
+                        </button>
+                    </div>
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-xs text-slate-300">مشاهده صفحه اصلی سایت</span>
+                        <a href="/" class="lg-icon-pill px-3 text-[11px] font-bold text-amber-400">
+                            <i data-lucide="external-link" class="w-3.5 h-3.5"></i> فروشگاه
+                        </a>
+                    </div>
+                </div>
+
+                <div class="glass-card rounded-[24px] p-4 space-y-3">
+                    <h3 class="text-xs font-black text-white flex items-center gap-1.5">
+                        <i data-lucide="volume-2" class="w-4 h-4 text-emerald-400"></i> افکت‌های صوتی UI
+                    </h3>
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-xs text-slate-300">وضعیت صدا</span>
+                        <button type="button" data-sound-toggle onclick="KomeSound.toggle()" class="lg-icon-pill px-3">
+                            <span data-sound-icon><i data-lucide="volume-2" class="w-4 h-4"></i></span>
+                            <span data-sound-label class="text-[11px]">صدا: وصل</span>
+                        </button>
+                    </div>
+                    <div class="flex flex-wrap gap-1.5">
+                        <button type="button" onclick="KomeSound.tab()" class="chip">تست تغییر تب</button>
+                        <button type="button" onclick="KomeSound.otpVerified()" class="chip">تست تأیید OTP</button>
+                        <button type="button" onclick="KomeSound.error()" class="chip">تست خطا</button>
+                    </div>
+                </div>
+
+                <div class="glass-card rounded-[24px] p-4 space-y-3 md:col-span-2">
+                    <h3 class="text-xs font-black text-white flex items-center gap-1.5">
+                        <i data-lucide="database" class="w-4 h-4 text-sky-400"></i> خروجی اطلاعات و نگهداری
+                    </h3>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button type="button" onclick="exportDashboardCSV(this)" class="lg-btn-liquid lg-icon-pill px-3.5 text-[11px] font-bold">
+                            <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5"></i> خروجی CSV گزارش عملکرد
+                        </button>
+                        <button type="button" onclick="exportProductsCSV(this)" class="lg-btn-liquid lg-icon-pill px-3.5 text-[11px] font-bold">
+                            <i data-lucide="package-check" class="w-3.5 h-3.5"></i> خروجی CSV محصولات
+                        </button>
+                        <div id="reset-tasks-split" class="lg-split-confirm">
+                            <button type="button" onclick="armSplitConfirm(this.parentElement)" class="lg-split-trigger lg-icon-pill px-3.5 text-[11px] font-bold text-rose-400 border-rose-500/30">
+                                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> پاک‌سازی کارهای امروز
+                            </button>
+                            <div class="lg-split-actions">
+                                <button type="button" onclick="clearAllAdminTasks(); cancelSplitConfirm(this.closest('.lg-split-confirm'));" class="px-3 py-1.5 rounded-full bg-rose-500 text-white text-[10px] font-black">تایید حذف</button>
+                                <button type="button" onclick="cancelSplitConfirm(this.closest('.lg-split-confirm'))" class="px-2.5 py-1.5 rounded-full bg-white/10 text-slate-300 text-[10px] font-bold">لغو</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        </div>
     </main>
 
-    <!-- نوار ناوبری پایین صفحه (بند ۸: قرار گرفتن ادمین‌ها در نوار پایین به جای رزروها) -->
-    <div class="fixed bottom-3 inset-x-3 z-40 max-w-xl mx-auto">
-        <div class="glass-card rounded-2xl p-1 flex items-center justify-between shadow-2xl backdrop-blur-xl bg-[#0a0e17]/95 border border-amber-500/20">
+    <!-- نوار ناوبری کپسولی شناور پایین صفحه (موبایل/تبلت) -->
+    <div class="lg:hidden fixed bottom-3 inset-x-3 z-40 max-w-xl mx-auto">
+        <div class="lg-float-nav p-1.5 flex items-center justify-between" data-lg-float-nav>
+            <div class="lg-nav-pill-bg"></div>
             <button class="nav-item active flex-1" data-page="dashboard" onclick="switchPage('dashboard')">
                 <i data-lucide="layout-dashboard" class="w-4 h-4"></i><span class="text-[9px] font-bold">میزکار</span>
+            </button>
+            <button class="nav-item flex-1" data-page="bookings" onclick="switchPage('bookings')">
+                <i data-lucide="calendar-check" class="w-4 h-4"></i><span class="text-[9px] font-bold">کانبان</span>
             </button>
             <button class="nav-item flex-1" data-page="cars" onclick="switchPage('cars')">
                 <i data-lucide="car" class="w-4 h-4"></i><span class="text-[9px] font-bold">خودروها</span>
             </button>
-            <button class="nav-item flex-1" data-page="articles" onclick="switchPage('articles')">
-                <i data-lucide="book-open" class="w-4 h-4"></i><span class="text-[9px] font-bold">مقالات</span>
-            </button>
             <button class="nav-item flex-1" data-page="products" onclick="switchPage('products')">
-                <i data-lucide="package" class="w-4 h-4"></i><span class="text-[9px] font-bold">محصولات</span>
+                <i data-lucide="package" class="w-4 h-4"></i><span class="text-[9px] font-bold">انبار</span>
             </button>
-            <button class="nav-item flex-1" data-page="admins" onclick="switchPage('admins')">
-                <i data-lucide="shield-check" class="w-4 h-4"></i><span class="text-[9px] font-bold">ادمین‌ها</span>
+            <button class="nav-item flex-1" data-page="inbox" onclick="switchPage('inbox')">
+                <i data-lucide="inbox" class="w-4 h-4"></i><span class="text-[9px] font-bold">پیام‌ها</span>
             </button>
         </div>
     </div>
@@ -717,9 +1052,15 @@
         </div>
         <h4 class="text-xs font-bold text-white">تایید حذف دسته‌بندی</h4>
         <p id="delete-category-msg" class="text-[11px] text-slate-400 leading-relaxed"></p>
-        <div class="grid grid-cols-2 gap-2 pt-1">
-            <button onclick="executeDeleteCategory()" class="bg-rose-500 hover:bg-rose-600 text-white font-black py-2 rounded-xl text-xs">بله، حذف کن</button>
-            <button onclick="closeModal('delete-category-dialog')" class="bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold py-2 rounded-xl text-xs">انصراف</button>
+        <div class="flex items-center justify-center gap-2 pt-1">
+            <div id="delete-cat-split" class="lg-split-confirm">
+                <button type="button" onclick="armSplitConfirm(this.parentElement)" class="lg-split-trigger lg-btn-liquid bg-rose-500 hover:bg-rose-600 text-white font-black px-4 py-2 rounded-xl text-xs">حذف دسته‌بندی</button>
+                <div class="lg-split-actions">
+                    <button type="button" onclick="executeDeleteCategory(); cancelSplitConfirm(this.closest('.lg-split-confirm'));" class="lg-btn-liquid bg-rose-600 hover:bg-rose-500 text-white font-black px-3.5 py-2 rounded-xl text-xs">بله، حذف نهایی</button>
+                    <button type="button" onclick="cancelSplitConfirm(this.closest('.lg-split-confirm'))" class="bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold px-3 py-2 rounded-xl text-xs">لغو</button>
+                </div>
+            </div>
+            <button type="button" onclick="cancelSplitConfirm(document.getElementById('delete-cat-split')); closeModal('delete-category-dialog');" class="bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold px-4 py-2 rounded-xl text-xs">انصراف</button>
         </div>
     </div>
 </div>
@@ -832,7 +1173,42 @@ let articleCategories = JSON.parse(localStorage.getItem('kome_art_cats')) || [
 
 function faNum(n){ return String(n||0).replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[d]); }
 
-function showToast(msg, type){
+let allOfficialServices = [];
+let adminChartRange = 'weekly';
+let bookingsViewMode = 'kanban';
+let dragBookingId = null;
+
+function openAdminSidebar(){
+    const sbEl = document.getElementById('admin-sidebar');
+    const bd = document.getElementById('admin-sidebar-backdrop');
+    if(sbEl) sbEl.classList.add('mobile-open');
+    if(bd) bd.classList.add('open');
+    if(window.KomeSound) KomeSound.menu(true);
+    setTimeout(() => { if(window.KomeSpringCapsule) KomeSpringCapsule.syncAll(); }, 100);
+}
+function closeAdminSidebar(){
+    const sbEl = document.getElementById('admin-sidebar');
+    const bd = document.getElementById('admin-sidebar-backdrop');
+    if(sbEl && sbEl.classList.contains('mobile-open')){
+        sbEl.classList.remove('mobile-open');
+        if(bd) bd.classList.remove('open');
+        if(window.KomeSound) KomeSound.menu(false);
+    }
+}
+function toggleAdminSidebarExpand(){
+    const sbEl = document.getElementById('admin-sidebar');
+    if(!sbEl) return;
+    const expanded = sbEl.classList.toggle('expanded');
+    document.body.classList.toggle('lg-sidebar-is-expanded', expanded);
+    try { localStorage.setItem('kome_admin_sb_expanded', expanded ? '1' : '0'); } catch(e){}
+    if(window.KomeSound) KomeSound.menu(expanded);
+    setTimeout(() => { if(window.KomeSpringCapsule) KomeSpringCapsule.syncAll(); }, 220);
+}
+
+function showToast(msg, type, opts){
+    if(window.KomeToast && typeof KomeToast.show === 'function'){
+        return KomeToast.show(msg, Object.assign({ type: type === 'error' ? 'error' : 'success' }, opts || {}));
+    }
     const el = document.createElement('div');
     const color = type==='error' ? 'border-rose-500/40 text-rose-400' : 'border-emerald-500/40 text-emerald-400';
     el.className = `toast glass-card ${color} rounded-xl px-3 py-2 text-xs font-bold`;
@@ -844,12 +1220,33 @@ function showToast(msg, type){
 function openModal(id){ const m=document.getElementById(id); m.classList.remove('hidden'); m.classList.add('flex'); lucide.createIcons(); }
 function closeModal(id){ const m=document.getElementById(id); m.classList.add('hidden'); m.classList.remove('flex'); }
 
+function syncAdminShellIdentity(){
+    const nameEl = document.getElementById('admin-name-label');
+    const sbName = document.getElementById('sb-admin-name');
+    const sbRole = document.getElementById('sb-admin-role');
+    if(currentAdmin){
+        if(nameEl) nameEl.innerText = currentAdmin.full_name;
+        if(sbName) sbName.innerText = currentAdmin.full_name;
+        if(sbRole) sbRole.innerText = currentAdmin.role || 'ادمین ارشد';
+    }
+    try {
+        if(localStorage.getItem('kome_admin_sb_expanded') === '1'){
+            document.getElementById('admin-sidebar')?.classList.add('expanded');
+            document.body.classList.add('lg-sidebar-is-expanded');
+        }
+    } catch(e){}
+    initAdminCmdK();
+    if(window.KomeTheme) KomeTheme.syncButtons();
+    if(window.KomeSound) KomeSound.syncButtons();
+    setTimeout(() => { if(window.KomeSpringCapsule) KomeSpringCapsule.syncAll(); }, 100);
+}
+
 function enterDemoMode(){
     currentAdmin = { id: 'ADM-1', full_name: 'مدیریت اتو سرویس کومه', role: 'ادمین ارشد', is_active: true };
-    document.getElementById('admin-name-label').innerText = currentAdmin.full_name;
     document.getElementById('login-gate').classList.add('hidden');
     document.getElementById('login-gate').classList.remove('flex');
     document.getElementById('app-shell').classList.remove('hidden');
+    syncAdminShellIdentity();
     loadAllData();
     showToast('پنل مدیریت آماده ورود اطلاعات مغازه می‌باشد.');
 }
@@ -880,10 +1277,10 @@ async function checkAdminAndEnter(){
     const { data: { user } } = await supaClient.auth.getUser();
     if(!user) { enterDemoMode(); return; }
     currentAdmin = { id: user.id, full_name: user.email.split('@')[0], role: 'ادمین ارشد' };
-    document.getElementById('admin-name-label').innerText = currentAdmin.full_name;
     document.getElementById('login-gate').classList.add('hidden');
     document.getElementById('login-gate').classList.remove('flex');
     document.getElementById('app-shell').classList.remove('hidden');
+    syncAdminShellIdentity();
     loadAllData();
 }
 
@@ -913,8 +1310,14 @@ function switchPage(name){
     const target = document.getElementById('page-' + name);
     if(target) target.classList.add('active');
     document.querySelectorAll('.nav-item').forEach(b => b.classList.toggle('active', b.dataset.page === name));
+    document.querySelectorAll('[data-sb-page]').forEach(b => b.classList.toggle('active', b.dataset.sbPage === name));
+    if(window.KomeSound) KomeSound.tab();
     window.scrollTo({top:0, behavior:'smooth'});
     lucide.createIcons();
+    if(name === 'dashboard') setTimeout(renderAdminCharts, 60);
+    if(name === 'bookings') renderBookings();
+    if(name === 'inbox') renderInbox();
+    requestAnimationFrame(() => { if(window.KomeSpringCapsule) KomeSpringCapsule.syncAll(); });
 }
 
 async function loadAllData(){
@@ -950,6 +1353,9 @@ async function loadAllData(){
     renderArticles();
     renderAdmins();
     renderAlerts();
+    renderInbox();
+    renderAdminTasks();
+    requestAnimationFrame(() => { if(window.KomeSpringCapsule) KomeSpringCapsule.syncAll(); });
 }
 
 function renderCategoryDropdowns(){
@@ -1035,11 +1441,14 @@ function renderDashboard(){
     document.getElementById('stat-bookings').innerText = faNum(pendingBookings.length);
     
     const badgeBookings = document.getElementById('bookings-badge');
+    const sbBadgeBookings = document.getElementById('sb-bookings-badge');
     if(pendingBookings.length > 0){
         badgeBookings.innerText = faNum(pendingBookings.length);
         badgeBookings.classList.remove('hidden');
+        if(sbBadgeBookings){ sbBadgeBookings.innerText = faNum(pendingBookings.length); sbBadgeBookings.classList.remove('hidden'); }
     } else {
         badgeBookings.classList.add('hidden');
+        if(sbBadgeBookings) sbBadgeBookings.classList.add('hidden');
     }
 
     const now = new Date(); const thisMonth = now.getFullYear() + '-' + String(now.getMonth()+1).padStart(2,'0');
@@ -1049,6 +1458,7 @@ function renderDashboard(){
 
     sb('official_services', {query:`?select=*,cars(model)&order=created_at.desc&limit=50`}).then(services => {
         const sList = services || [];
+        allOfficialServices = sList;
         document.getElementById('stat-services').innerText = faNum(sList.length);
         let revenue = 0, invoiceCount = 0;
         sList.forEach(s => {
@@ -1063,14 +1473,15 @@ function renderDashboard(){
         const recent = sList.slice(0, 4);
         const box = document.getElementById('dashboard-recent');
         if(recent.length === 0){
-            box.innerHTML = '<div class="text-[10px] text-slate-500 text-center py-2">هنوز سرویسی در مغازه ثبت نشده است.</div>';
+            box.innerHTML = '<div class="text-[10px] text-slate-500 text-center py-4">هنوز سرویسی در مغازه ثبت نشده است.</div>';
         } else {
             box.innerHTML = recent.map(s => `
                 <div class="flex items-center justify-between border-b border-slate-800/60 pb-1.5 last:border-0">
-                    <span class="text-white font-bold">${s.cars?.model || 'خودرو'}</span>
-                    <span class="text-slate-400 text-[10px]">${s.service_date} • ${faNum(s.km_at_service)} KM</span>
+                    <span class="text-white font-bold">${lgEsc(s.cars?.model || 'خودرو')}</span>
+                    <span class="text-slate-400 text-[10px]">${lgEsc(s.service_date || '')} • ${faNum(s.km_at_service)} KM</span>
                 </div>`).join('');
         }
+        renderAdminCharts();
     });
 }
 
@@ -1788,35 +2199,208 @@ function renderCarsList(){
     lucide.createIcons();
 }
 
-function renderBookings(){
-    const container = document.getElementById('bookings-list-container');
-    if(!container) return;
-    if(allBookings.length === 0){
-        container.innerHTML = `<div class="text-xs text-slate-500 text-center py-8">هیچ نوبت رزروی در انتظار بررسی نیست.</div>`;
-        return;
+const BOOKING_STAGES = ['در انتظار تایید', 'تایید شده', 'در حال انجام', 'تکمیل شده'];
+const PERSIAN_DAYS = ['شنبه', 'یکشنبه', 'دوشنبه', 'سه‌شنبه', 'چهارشنبه', 'پنجشنبه', 'جمعه'];
+
+function lgEsc(str){
+    return String(str == null ? '' : str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+}
+
+function setBookingsView(mode){
+    bookingsViewMode = mode;
+    document.querySelectorAll('#bookings-view-tabs .lg-liquid-tab').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.bview === mode);
+    });
+    const kEl = document.getElementById('bookings-kanban-container');
+    const cEl = document.getElementById('bookings-calendar-container');
+    const lEl = document.getElementById('bookings-list-container');
+    if(kEl) kEl.classList.toggle('hidden', mode !== 'kanban');
+    if(cEl) cEl.classList.toggle('hidden', mode !== 'calendar');
+    if(lEl) lEl.classList.toggle('hidden', mode !== 'list');
+    renderBookings();
+    requestAnimationFrame(() => { if(window.KomeSpringCapsule) KomeSpringCapsule.syncAll(); });
+}
+
+function bookingStageBadge(status){
+    if(status === 'تکمیل شده') return 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30';
+    if(status === 'در حال انجام') return 'bg-sky-500/15 text-sky-400 border-sky-500/30';
+    if(status === 'تایید شده') return 'bg-indigo-500/15 text-indigo-300 border-indigo-500/30';
+    return 'bg-amber-500/15 text-amber-400 border-amber-500/30';
+}
+
+function onBookingDragStart(ev, bookingId){
+    dragBookingId = String(bookingId);
+    try { ev.dataTransfer.setData('text/plain', dragBookingId); } catch(e){}
+}
+function onBookingDragOver(ev){
+    ev.preventDefault();
+    ev.currentTarget.classList.add('drag-over');
+}
+function onBookingDragLeave(ev){
+    ev.currentTarget.classList.remove('drag-over');
+}
+function onBookingDrop(ev, nextStage){
+    ev.preventDefault();
+    ev.currentTarget.classList.remove('drag-over');
+    const id = dragBookingId || (ev.dataTransfer && ev.dataTransfer.getData('text/plain'));
+    dragBookingId = null;
+    if(id) moveBookingStatus(id, nextStage);
+}
+
+async function moveBookingStatus(bookingId, nextStatus, skipUndoToast){
+    const b = allBookings.find(item => String(item.id) === String(bookingId));
+    if(!b || b.status === nextStatus) return;
+    const prevStatus = b.status || 'در انتظار تایید';
+    b.status = nextStatus;
+    renderBookings();
+    renderDashboard();
+    renderInbox();
+    sb('bookings', { method: 'PATCH', query: `?id=eq.${encodeURIComponent(bookingId)}`, body: { status: nextStatus } });
+    if(!skipUndoToast){
+        showToast(`نوبت «${b.customer_name || 'مشتری'}» به «${nextStatus}» منتقل شد.`, 'success', {
+            undoLabel: 'بازگردانی',
+            onUndo: () => moveBookingStatus(bookingId, prevStatus, true)
+        });
     }
-    container.innerHTML = allBookings.map(b => `
-        <div class="glass-card rounded-2xl p-3.5 space-y-1.5">
-            <div class="flex items-center justify-between">
-                <span class="text-xs font-black text-white">${b.customer_name||'مشتری'} (${b.car||'خودرو'})</span>
-                <span class="text-[9px] text-amber-400 bg-amber-500/10 px-2 py-0.5 rounded-full border border-amber-500/20">${b.status}</span>
-            </div>
-            <div class="text-[10px] text-slate-400">تماس: ${b.phone||'—'} • زمان نوبت: ${b.preferred_date||''} ساعت ${b.preferred_time||''}</div>
-            ${b.notes ? `<div class="text-[9px] text-slate-400 bg-slate-950 p-2 rounded-xl">${b.notes}</div>`:''}
-        </div>`).join('');
+}
+
+function getPersianDayIndex(dateStr){
+    if(!dateStr) return null;
+    const parsed = new Date(dateStr);
+    if(!isNaN(parsed.getTime())){
+        // JS getDay: Sun=0..Sat=6 -> Persian Sat=0..Fri=6
+        return (parsed.getDay() + 1) % 7;
+    }
+    const found = PERSIAN_DAYS.findIndex(d => String(dateStr).includes(d));
+    return found >= 0 ? found : null;
+}
+
+function renderBookings(){
+    const kEl = document.getElementById('bookings-kanban-container');
+    const cEl = document.getElementById('bookings-calendar-container');
+    const lEl = document.getElementById('bookings-list-container');
+
+    // Sync pending badges across header + sidebar
+    const pendingCount = allBookings.filter(b => (b.status || 'در انتظار تایید') === 'در انتظار تایید').length;
+    const badge = document.getElementById('bookings-badge');
+    const sbBadge = document.getElementById('sb-bookings-badge');
+    if(badge){
+        badge.innerText = faNum(pendingCount);
+        badge.classList.toggle('hidden', pendingCount === 0);
+    }
+    if(sbBadge){
+        sbBadge.innerText = faNum(pendingCount);
+        sbBadge.classList.toggle('hidden', pendingCount === 0);
+    }
+
+    // 1. Kanban Pipeline
+    if(kEl){
+        kEl.innerHTML = BOOKING_STAGES.map((stage, sIdx) => {
+            const items = allBookings.filter(b => {
+                const st = BOOKING_STAGES.includes(b.status) ? b.status : 'در انتظار تایید';
+                return st === stage;
+            });
+            const cardsHtml = items.length === 0
+                ? `<div class="text-[10px] text-slate-500 text-center py-6 border border-dashed border-white/10 rounded-2xl">نوبتی در این ستون نیست</div>`
+                : items.map(b => `
+                    <div class="lg-kanban-card space-y-1.5" draggable="true" ondragstart="onBookingDragStart(event, '${lgEsc(b.id)}')">
+                        <div class="flex items-start justify-between gap-1.5">
+                            <span class="text-[11px] font-black text-white leading-snug">${lgEsc(b.customer_name || 'مشتری')}</span>
+                            <span class="text-[9px] text-amber-400 font-bold shrink-0">${lgEsc(b.preferred_time || '')}</span>
+                        </div>
+                        <div class="text-[10px] text-slate-400">${lgEsc(b.car || 'خودرو')} • ${lgEsc(b.phone || '—')}</div>
+                        ${b.preferred_date ? `<div class="text-[9px] text-slate-500">${lgEsc(b.preferred_date)}</div>` : ''}
+                        ${b.notes ? `<div class="text-[9px] text-slate-400 bg-black/20 rounded-xl p-1.5">${lgEsc(b.notes)}</div>` : ''}
+                        <div class="flex items-center justify-between pt-1 border-t border-white/5">
+                            <button type="button" class="lg-stage-btn" ${sIdx === 0 ? 'disabled style="opacity:0.35"' : `onclick="moveBookingStatus('${lgEsc(b.id)}','${BOOKING_STAGES[sIdx-1]}')"`} title="مرحله قبل">
+                                <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
+                            </button>
+                            <span class="text-[9px] text-slate-500 font-bold">جابه‌جایی</span>
+                            <button type="button" class="lg-stage-btn" ${sIdx === BOOKING_STAGES.length-1 ? 'disabled style="opacity:0.35"' : `onclick="moveBookingStatus('${lgEsc(b.id)}','${BOOKING_STAGES[sIdx+1]}')"`} title="مرحله بعد">
+                                <i data-lucide="chevron-left" class="w-3.5 h-3.5"></i>
+                            </button>
+                        </div>
+                    </div>`).join('');
+
+            return `
+                <div class="lg-kanban-col" ondragover="onBookingDragOver(event)" ondragleave="onBookingDragLeave(event)" ondrop="onBookingDrop(event, '${stage}')">
+                    <div class="flex items-center justify-between px-1 pb-1.5 border-b border-white/10">
+                        <span class="text-[11px] font-black text-white">${stage}</span>
+                        <span class="text-[10px] font-black px-2 py-0.5 rounded-full border ${bookingStageBadge(stage)}">${faNum(items.length)}</span>
+                    </div>
+                    ${cardsHtml}
+                </div>`;
+        }).join('');
+    }
+
+    // 2. Weekly Persian Calendar / Timeline
+    if(cEl){
+        const todayIdx = (new Date().getDay() + 1) % 7;
+        cEl.innerHTML = PERSIAN_DAYS.map((dayName, idx) => {
+            const dayItems = allBookings.filter(b => {
+                const di = getPersianDayIndex(b.preferred_date || b.created_at);
+                return di === idx;
+            });
+            return `
+                <div class="lg-week-day ${idx === todayIdx ? 'is-today' : ''}">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-[10px] font-black ${idx === todayIdx ? 'text-amber-400' : 'text-white'}">${dayName}</span>
+                        ${idx === todayIdx ? '<span class="text-[8px] font-black px-1.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300">امروز</span>' : `<span class="text-[9px] text-slate-500">${faNum(dayItems.length)}</span>`}
+                    </div>
+                    <div class="space-y-1.5">
+                        ${dayItems.length === 0
+                            ? `<div class="text-[9px] text-slate-500 text-center py-4">آزاد</div>`
+                            : dayItems.map(b => `
+                                <div class="rounded-xl p-2 bg-white/5 border border-white/10 space-y-0.5">
+                                    <div class="text-[10px] font-black text-white truncate">${lgEsc(b.customer_name || 'مشتری')}</div>
+                                    <div class="text-[9px] text-amber-400 font-bold">${lgEsc(b.preferred_time || 'تعیین نشده')}</div>
+                                    <div class="text-[8px] text-slate-400 truncate">${lgEsc(b.car || '')}</div>
+                                </div>`).join('')}
+                    </div>
+                </div>`;
+        }).join('');
+    }
+
+    // 3. Classic List view
+    if(lEl){
+        if(allBookings.length === 0){
+            lEl.innerHTML = `<div class="col-span-full glass-card rounded-2xl text-xs text-slate-500 text-center py-8">هیچ نوبت رزروی در انتظار بررسی نیست.</div>`;
+        } else {
+            lEl.innerHTML = allBookings.map(b => {
+                const status = BOOKING_STAGES.includes(b.status) ? b.status : 'در انتظار تایید';
+                return `
+                <div class="glass-card rounded-2xl p-3.5 space-y-2">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-xs font-black text-white">${lgEsc(b.customer_name||'مشتری')} (${lgEsc(b.car||'خودرو')})</span>
+                        <span class="text-[9px] px-2 py-0.5 rounded-full border font-bold ${bookingStageBadge(status)}">${status}</span>
+                    </div>
+                    <div class="text-[10px] text-slate-400">تماس: ${lgEsc(b.phone||'—')} • زمان نوبت: ${lgEsc(b.preferred_date||'')} ${b.preferred_time ? 'ساعت ' + lgEsc(b.preferred_time) : ''}</div>
+                    ${b.notes ? `<div class="text-[9px] text-slate-400 bg-black/20 p-2 rounded-xl">${lgEsc(b.notes)}</div>`:''}
+                    <div class="flex flex-wrap gap-1 pt-1">
+                        ${BOOKING_STAGES.map(st => `<button type="button" onclick="moveBookingStatus('${lgEsc(b.id)}','${st}')" class="chip ${status===st?'sel':''}">${st}</button>`).join('')}
+                    </div>
+                </div>`;
+            }).join('');
+        }
+    }
+    if(window.lucide) lucide.createIcons();
 }
 
 function renderAlerts(){
     const container = document.getElementById('alerts-list-container');
-    const badge = document.getElementById('alerts-badge');
-    if(!container) return;
-    if(allAlerts.length===0){
-        container.innerHTML = `<div class="text-xs text-slate-500 text-center py-6">هشداری وجود ندارد.</div>`;
-        badge.classList.add('hidden');
-        return;
+    if(container){
+        if(allAlerts.length===0){
+            container.innerHTML = `<div class="text-xs text-slate-500 text-center py-6">هشداری وجود ندارد.</div>`;
+        } else {
+            container.innerHTML = allAlerts.map(a => `<div class="bg-slate-950 border border-slate-800 rounded-xl p-2.5 text-[11px] text-slate-300">${lgEsc(a.message)}</div>`).join('');
+        }
     }
-    badge.classList.remove('hidden'); badge.innerText = faNum(allAlerts.length);
-    container.innerHTML = allAlerts.map(a => `<div class="bg-slate-950 border border-slate-800 rounded-xl p-2.5 text-[11px] text-slate-300">${a.message}</div>`).join('');
+    renderInbox();
 }
 
 function openCustomerModal(){
@@ -1929,13 +2513,419 @@ async function sendCarLinkSms() {
     }
 }
 
-async function sendCarLinkSms(){
-    const car = allCars.find(c => c.id === activeCarId);
-    if(!car || !car.customer?.phone) return;
-    showToast('پیامک پیگیری فاکتور با پترن ملی‌پیامک ۵۲۳۹۷۳ ارسال شد.');
+/* ==================== نمودارهای تعاملی SVG (Area/Line + Bar) ==================== */
+function setChartRange(range){
+    adminChartRange = range === 'monthly' ? 'monthly' : 'weekly';
+    document.querySelectorAll('#chart-range-tabs .lg-liquid-tab').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.range === adminChartRange);
+    });
+    renderAdminCharts();
+    requestAnimationFrame(() => { if(window.KomeSpringCapsule) KomeSpringCapsule.syncAll(); });
+}
+
+function showChartTip(tipId, text, xPct, yPct){
+    const tip = document.getElementById(tipId);
+    if(!tip) return;
+    tip.textContent = text;
+    tip.style.left = `${Math.max(12, Math.min(88, xPct))}%`;
+    tip.style.top = `${Math.max(18, Math.min(82, yPct))}%`;
+    tip.classList.add('show');
+}
+function hideChartTip(tipId){
+    const tip = document.getElementById(tipId);
+    if(tip) tip.classList.remove('show');
+}
+
+function renderAdminCharts(){
+    const areaWrap = document.getElementById('admin-area-chart');
+    const barWrap = document.getElementById('admin-bar-chart');
+
+    if(areaWrap){
+        const isMonthly = adminChartRange === 'monthly';
+        const bucketCount = isMonthly ? 6 : 7;
+        const labels = isMonthly
+            ? ['هفته ۱', 'هفته ۲', 'هفته ۳', 'هفته ۴', 'هفته ۵', 'هفته ۶']
+            : ['ش', 'ی', 'د', 'س', 'چ', 'پ', 'ج'];
+        const counts = new Array(bucketCount).fill(0);
+        const revenues = new Array(bucketCount).fill(0);
+
+        const nowMs = Date.now();
+        (allOfficialServices || []).forEach(s => {
+            const dt = new Date(s.created_at || s.service_date || Date.now());
+            if(isNaN(dt.getTime())) return;
+            const amt = Math.max(0, (Number(s.final_amount) || 0) - (Number(s.discount_amount) || 0));
+            if(isMonthly){
+                const daysAgo = Math.floor((nowMs - dt.getTime()) / 86400000);
+                const wIdx = bucketCount - 1 - Math.floor(daysAgo / 7);
+                if(wIdx >= 0 && wIdx < bucketCount){ counts[wIdx]++; revenues[wIdx] += amt; }
+            } else {
+                const di = (dt.getDay() + 1) % 7;
+                counts[di]++;
+                revenues[di] += amt;
+            }
+        });
+
+        const hasRevenue = revenues.some(v => v > 0);
+        const series = hasRevenue ? revenues : counts;
+        const maxVal = Math.max(1, ...series);
+        const W = 420, H = 158, padX = 24, padTop = 16, padBot = 26;
+        const plotW = W - padX * 2;
+        const plotH = H - padTop - padBot;
+
+        const pts = series.map((v, i) => ({
+            x: padX + (i / Math.max(1, bucketCount - 1)) * plotW,
+            y: padTop + plotH - (v / maxVal) * plotH,
+            v,
+            c: counts[i],
+            rev: revenues[i],
+            label: labels[i]
+        }));
+
+        // Smooth cubic path
+        let lineD = `M ${pts[0].x.toFixed(1)} ${pts[0].y.toFixed(1)}`;
+        for(let i = 1; i < pts.length; i++){
+            const prev = pts[i - 1];
+            const curr = pts[i];
+            const cx = ((prev.x + curr.x) / 2).toFixed(1);
+            lineD += ` C ${cx} ${prev.y.toFixed(1)}, ${cx} ${curr.y.toFixed(1)}, ${curr.x.toFixed(1)} ${curr.y.toFixed(1)}`;
+        }
+        const areaD = `${lineD} L ${pts[pts.length-1].x.toFixed(1)} ${(padTop + plotH).toFixed(1)} L ${pts[0].x.toFixed(1)} ${(padTop + plotH).toFixed(1)} Z`;
+
+        const gridLines = [0, 0.5, 1].map(t => {
+            const gy = padTop + plotH - t * plotH;
+            return `<line x1="${padX}" y1="${gy.toFixed(1)}" x2="${W - padX}" y2="${gy.toFixed(1)}" stroke="rgba(148,163,184,0.16)" stroke-dasharray="3 4" />`;
+        }).join('');
+
+        const dotsHtml = pts.map(p => {
+            const tipText = hasRevenue
+                ? `${p.label}: ${faNum(p.rev.toLocaleString('fa-IR'))} ت (${faNum(p.c)} سرویس)`
+                : `${p.label}: ${faNum(p.c)} سرویس`;
+            const xp = (p.x / W) * 100;
+            const yp = (p.y / H) * 100;
+            return `
+                <circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="4.5" fill="#f59e0b" stroke="#0b0f19" stroke-width="2"
+                    style="cursor:pointer"
+                    onmouseenter="showChartTip('area-chart-tooltip','${lgEsc(tipText)}',${xp.toFixed(1)},${yp.toFixed(1)})"
+                    onmouseleave="hideChartTip('area-chart-tooltip')"
+                    onclick="showChartTip('area-chart-tooltip','${lgEsc(tipText)}',${xp.toFixed(1)},${yp.toFixed(1)})" />
+                <text x="${p.x.toFixed(1)}" y="${H - 6}" text-anchor="middle">${p.label}</text>
+            `;
+        }).join('');
+
+        const emptyNote = (!hasRevenue && counts.every(c => c === 0))
+            ? `<text x="${W/2}" y="${H/2 - 2}" text-anchor="middle" style="font-size:10px;opacity:.65">با ثبت سرویس‌های واقعی، منحنی زنده رسم می‌شود</text>`
+            : '';
+
+        areaWrap.innerHTML = `
+            <svg viewBox="0 0 ${W} ${H}" class="w-full h-full lg-chart-svg overflow-visible">
+                <defs>
+                    <linearGradient id="lgAreaGrad" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stop-color="#f59e0b" stop-opacity="0.45"/>
+                        <stop offset="100%" stop-color="#f59e0b" stop-opacity="0.02"/>
+                    </linearGradient>
+                </defs>
+                ${gridLines}
+                <path d="${areaD}" fill="url(#lgAreaGrad)" />
+                <path d="${lineD}" fill="none" stroke="#f59e0b" stroke-width="2.6" stroke-linecap="round" />
+                ${emptyNote}
+                ${dotsHtml}
+            </svg>`;
+    }
+
+    if(barWrap){
+        const stageColors = ['#f59e0b', '#6366f1', '#38bdf8', '#10b981'];
+        const barLabels = ['در انتظار', 'تاییدشده', 'در حال انجام', 'تکمیل‌شده'];
+        const values = BOOKING_STAGES.map(st => allBookings.filter(b => {
+            const norm = BOOKING_STAGES.includes(b.status) ? b.status : 'در انتظار تایید';
+            return norm === st;
+        }).length);
+        const maxBar = Math.max(1, ...values);
+        const W = 320, H = 158, padTop = 18, padBot = 26, slotW = (W - 36) / 4;
+        const plotH = H - padTop - padBot;
+
+        const barsHtml = values.map((v, i) => {
+            const barH = v > 0 ? Math.max(10, (v / maxBar) * plotH) : 6;
+            const bx = 18 + i * slotW + slotW * 0.22;
+            const bw = slotW * 0.56;
+            const by = padTop + plotH - barH;
+            const tip = `${barLabels[i]}: ${faNum(v)} نوبت`;
+            const xp = ((bx + bw / 2) / W) * 100;
+            const yp = (by / H) * 100;
+            return `
+                <rect x="${bx.toFixed(1)}" y="${by.toFixed(1)}" width="${bw.toFixed(1)}" height="${barH.toFixed(1)}" rx="10"
+                    fill="${stageColors[i]}" fill-opacity="${v > 0 ? '0.9' : '0.22'}" style="cursor:pointer;transition:all .25s ease"
+                    onmouseenter="showChartTip('bar-chart-tooltip','${lgEsc(tip)}',${xp.toFixed(1)},${yp.toFixed(1)})"
+                    onmouseleave="hideChartTip('bar-chart-tooltip')"
+                    onclick="showChartTip('bar-chart-tooltip','${lgEsc(tip)}',${xp.toFixed(1)},${yp.toFixed(1)})" />
+                <text x="${(bx + bw / 2).toFixed(1)}" y="${(by - 5).toFixed(1)}" text-anchor="middle">${faNum(v)}</text>
+                <text x="${(bx + bw / 2).toFixed(1)}" y="${H - 6}" text-anchor="middle">${barLabels[i]}</text>
+            `;
+        }).join('');
+
+        barWrap.innerHTML = `<svg viewBox="0 0 ${W} ${H}" class="w-full h-full lg-chart-svg overflow-visible">${barsHtml}</svg>`;
+    }
+}
+
+/* ==================== خروجی CSV با UTF-8 BOM ==================== */
+function downloadCsvFile(filename, headers, rows, triggerBtn){
+    const esc = (v) => `"${String(v == null ? '' : v).replace(/"/g, '""')}"`;
+    const csv = '\uFEFF' + [headers.map(esc).join(','), ...rows.map(r => r.map(esc).join(','))].join('\r\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    if(triggerBtn && window.flashSavedButton) flashSavedButton(triggerBtn, 'دانلود شد ✓');
+    else showToast('فایل CSV با موفقیت دانلود شد.');
+}
+
+function exportDashboardCSV(btn){
+    const rows = (allOfficialServices || []).map(s => [
+        s.service_date || '',
+        s.cars?.model || '',
+        s.km_at_service || 0,
+        s.oil_used || '',
+        s.final_amount || 0,
+        s.discount_amount || 0
+    ]);
+    downloadCsvFile('kome-services-report.csv', ['تاریخ', 'خودرو', 'کیلومتر', 'روغن مصرفی', 'مبلغ فاکتور', 'تخفیف'], rows, btn);
+}
+
+function exportProductsCSV(btn){
+    const rows = (allProducts || []).map(p => [
+        p.sku || p.id || '',
+        p.name || p.title || '',
+        p.brand || '',
+        p.category || '',
+        p.viscosity || p.sae || '',
+        p.api_grade || p.api || '',
+        p.stock || 0,
+        p.sale_price || p.price || 0
+    ]);
+    downloadCsvFile('kome-products.csv', ['کد', 'نام محصول', 'برند', 'دسته‌بندی', 'SAE', 'API', 'موجودی', 'قیمت فروش'], rows, btn);
+}
+
+/* ==================== کارهای امروز (Interactive Checklist + Undo) ==================== */
+const ADMIN_TASKS_KEY = 'kome_admin_tasks';
+function loadAdminTasks(){
+    try { return JSON.parse(localStorage.getItem(ADMIN_TASKS_KEY)) || []; } catch(e){ return []; }
+}
+function saveAdminTasks(tasks){
+    try { localStorage.setItem(ADMIN_TASKS_KEY, JSON.stringify(tasks)); } catch(e){}
+}
+function renderAdminTasks(){
+    const listEl = document.getElementById('today-tasks-list');
+    const counterEl = document.getElementById('tasks-counter');
+    if(!listEl) return;
+    const tasks = loadAdminTasks();
+    const doneCount = tasks.filter(t => t.done).length;
+    if(counterEl) counterEl.textContent = `${faNum(doneCount)}/${faNum(tasks.length)}`;
+    if(tasks.length === 0){
+        listEl.innerHTML = `<div class="text-[10px] text-slate-500 text-center py-5 border border-dashed border-white/10 rounded-2xl">کاری برای امروز ثبت نشده است.</div>`;
+        return;
+    }
+    listEl.innerHTML = tasks.map(t => `
+        <div class="lg-task-item ${t.done ? 'done' : ''} flex items-center justify-between gap-2 bg-white/5 border border-white/10 rounded-xl px-2.5 py-2">
+            <button type="button" onclick="toggleAdminTask('${lgEsc(t.id)}')" class="flex items-center gap-2 flex-1 min-w-0 text-right">
+                <span class="w-4 h-4 rounded-md border flex items-center justify-center shrink-0 ${t.done ? 'bg-emerald-500 border-emerald-400 text-slate-950' : 'border-slate-500'}">
+                    ${t.done ? '<i data-lucide="check" class="w-3 h-3"></i>' : ''}
+                </span>
+                <span class="lg-task-text text-[11px] font-bold text-white truncate">${lgEsc(t.text)}</span>
+            </button>
+            <button type="button" onclick="deleteAdminTask('${lgEsc(t.id)}')" class="text-slate-500 hover:text-rose-400 p-1 rounded-lg transition-colors" title="حذف">
+                <i data-lucide="x" class="w-3.5 h-3.5"></i>
+            </button>
+        </div>`).join('');
+    if(window.lucide) lucide.createIcons();
+}
+function addAdminTask(){
+    const inp = document.getElementById('new-task-input');
+    const text = (inp?.value || '').trim();
+    if(!text) return;
+    const tasks = loadAdminTasks();
+    tasks.unshift({ id: 'T-' + Date.now(), text, done: false });
+    saveAdminTasks(tasks);
+    inp.value = '';
+    renderAdminTasks();
+    if(window.KomeSound) KomeSound.click();
+}
+function toggleAdminTask(id){
+    const tasks = loadAdminTasks();
+    const item = tasks.find(t => String(t.id) === String(id));
+    if(!item) return;
+    item.done = !item.done;
+    saveAdminTasks(tasks);
+    renderAdminTasks();
+    if(item.done && window.KomeSound) KomeSound.success();
+}
+function deleteAdminTask(id){
+    const tasks = loadAdminTasks();
+    const idx = tasks.findIndex(t => String(t.id) === String(id));
+    if(idx === -1) return;
+    const [removed] = tasks.splice(idx, 1);
+    saveAdminTasks(tasks);
+    renderAdminTasks();
+    showToast(`کار «${removed.text}» حذف شد.`, 'success', {
+        undoLabel: 'بازگردانی',
+        onUndo: () => {
+            const curr = loadAdminTasks();
+            curr.splice(Math.min(idx, curr.length), 0, removed);
+            saveAdminTasks(curr);
+            renderAdminTasks();
+        }
+    });
+}
+function clearAllAdminTasks(){
+    const backup = loadAdminTasks();
+    if(backup.length === 0){ showToast('لیست کارها خالی است.'); return; }
+    saveAdminTasks([]);
+    renderAdminTasks();
+    showToast('تمام کارهای امروز پاک‌سازی شد.', 'success', {
+        undoLabel: 'بازگردانی',
+        onUndo: () => { saveAdminTasks(backup); renderAdminTasks(); }
+    });
+}
+
+/* ==================== صندوق پیام‌ها و اعلان‌ها (Inbox) ==================== */
+const INBOX_READ_KEY = 'kome_inbox_read';
+const INBOX_DISMISSED_KEY = 'kome_inbox_dismissed';
+function getInboxSet(key){
+    try { return new Set(JSON.parse(localStorage.getItem(key)) || []); } catch(e){ return new Set(); }
+}
+function saveInboxSet(key, set){
+    try { localStorage.setItem(key, JSON.stringify(Array.from(set))); } catch(e){}
+}
+function buildInboxItems(){
+    const dismissed = getInboxSet(INBOX_DISMISSED_KEY);
+    const read = getInboxSet(INBOX_READ_KEY);
+    const items = [];
+    (allAlerts || []).forEach(a => {
+        const key = 'alert-' + (a.id || a.message);
+        if(!dismissed.has(key)){
+            items.push({ key, kind: 'alert', title: 'اعلان سیستم', body: a.message || 'پیام سیستمی', meta: a.created_at ? String(a.created_at).slice(0,10) : '', unread: !read.has(key) });
+        }
+    });
+    (allBookings || []).filter(b => (b.status || 'در انتظار تایید') === 'در انتظار تایید').forEach(b => {
+        const key = 'booking-' + b.id;
+        if(!dismissed.has(key)){
+            items.push({ key, kind: 'booking', title: `درخواست نوبت: ${b.customer_name || 'مشتری'}`, body: `${b.car || 'خودرو'} • ${b.phone || '—'} ${b.preferred_date ? '• ' + b.preferred_date : ''}`, meta: b.preferred_time || '', unread: !read.has(key), bookingId: b.id });
+        }
+    });
+    return items;
+}
+function renderInbox(){
+    const items = buildInboxItems();
+    const unreadCount = items.filter(i => i.unread).length;
+    const badge = document.getElementById('alerts-badge');
+    const sbBadge = document.getElementById('sb-inbox-badge');
+    if(badge){ badge.innerText = faNum(unreadCount); badge.classList.toggle('hidden', unreadCount === 0); }
+    if(sbBadge){ sbBadge.innerText = faNum(unreadCount); sbBadge.classList.toggle('hidden', unreadCount === 0); }
+
+    const preview = document.getElementById('dashboard-inbox-preview');
+    if(preview){
+        if(items.length === 0){
+            preview.innerHTML = `<div class="text-[10px] text-slate-500 text-center py-4">اعلان جدیدی نیست.</div>`;
+        } else {
+            preview.innerHTML = items.slice(0, 3).map(it => `
+                <button type="button" onclick="switchPage('inbox')" class="w-full text-right rounded-xl p-2 bg-white/5 hover:bg-white/10 border ${it.unread ? 'border-amber-500/35' : 'border-white/5'} transition-colors">
+                    <div class="text-[10px] font-black text-white truncate">${lgEsc(it.title)}</div>
+                    <div class="text-[9px] text-slate-400 truncate mt-0.5">${lgEsc(it.body)}</div>
+                </button>`).join('');
+        }
+    }
+
+    const container = document.getElementById('inbox-list-container');
+    if(!container) return;
+    if(items.length === 0){
+        container.innerHTML = `<div class="glass-card rounded-2xl p-8 text-center text-xs text-slate-500">صندوق پیام‌ها خالی است.</div>`;
+        return;
+    }
+    container.innerHTML = items.map(it => `
+        <div class="lg-inbox-item ${it.unread ? 'unread' : ''} glass-card rounded-2xl p-3.5 flex items-start justify-between gap-3">
+            <div class="flex items-start gap-2.5 flex-1 min-w-0">
+                <span class="w-9 h-9 rounded-2xl flex items-center justify-center shrink-0 ${it.kind === 'booking' ? 'bg-amber-500/15 text-amber-400 border border-amber-500/30' : 'bg-rose-500/15 text-rose-400 border border-rose-500/30'}">
+                    <i data-lucide="${it.kind === 'booking' ? 'calendar-clock' : 'bell-ring'}" class="w-4 h-4"></i>
+                </span>
+                <div class="min-w-0 flex-1">
+                    <div class="flex items-center gap-2">
+                        <span class="text-xs font-black text-white truncate">${lgEsc(it.title)}</span>
+                        ${it.unread ? '<span class="w-2 h-2 rounded-full bg-amber-400 shrink-0"></span>' : ''}
+                    </div>
+                    <p class="text-[10px] text-slate-400 mt-0.5">${lgEsc(it.body)}</p>
+                    ${it.meta ? `<span class="text-[9px] text-slate-500 mt-1 block">${lgEsc(it.meta)}</span>` : ''}
+                </div>
+            </div>
+            <div class="flex items-center gap-1 shrink-0">
+                ${it.kind === 'booking' ? `<button type="button" onclick="switchPage('bookings')" class="lg-stage-btn" title="باز کردن در کانبان"><i data-lucide="arrow-left" class="w-3.5 h-3.5"></i></button>` : ''}
+                <button type="button" onclick="toggleInboxRead('${lgEsc(it.key)}')" class="lg-stage-btn" title="${it.unread ? 'علامت خوانده‌شده' : 'علامت نخوانده'}"><i data-lucide="${it.unread ? 'check' : 'mail'}" class="w-3.5 h-3.5"></i></button>
+                <button type="button" onclick="dismissInboxItem('${lgEsc(it.key)}')" class="lg-stage-btn hover:text-rose-400" title="آرشیو"><i data-lucide="archive" class="w-3.5 h-3.5"></i></button>
+            </div>
+        </div>`).join('');
+    if(window.lucide) lucide.createIcons();
+}
+function toggleInboxRead(key){
+    const read = getInboxSet(INBOX_READ_KEY);
+    if(read.has(key)) read.delete(key); else read.add(key);
+    saveInboxSet(INBOX_READ_KEY, read);
+    renderInbox();
+}
+function markAllInboxRead(){
+    const read = getInboxSet(INBOX_READ_KEY);
+    buildInboxItems().forEach(it => read.add(it.key));
+    saveInboxSet(INBOX_READ_KEY, read);
+    renderInbox();
+    showToast('تمام پیام‌ها به عنوان خوانده‌شده علامت خورد.');
+}
+function dismissInboxItem(key){
+    const dismissed = getInboxSet(INBOX_DISMISSED_KEY);
+    dismissed.add(key);
+    saveInboxSet(INBOX_DISMISSED_KEY, dismissed);
+    renderInbox();
+    showToast('پیام آرشیو شد.', 'success', {
+        undoLabel: 'بازگردانی',
+        onUndo: () => {
+            const curr = getInboxSet(INBOX_DISMISSED_KEY);
+            curr.delete(key);
+            saveInboxSet(INBOX_DISMISSED_KEY, curr);
+            renderInbox();
+        }
+    });
+}
+
+/* ==================== جستجوی سریع ⌘K ادمین ==================== */
+function initAdminCmdK(){
+    if(!window.KomeCmdK) return;
+    KomeCmdK.init(() => {
+        const items = [
+            { title: 'داشبورد و آمار', subtitle: 'نمای کلی عملکرد و نمودارها', icon: 'layout-dashboard', action: () => switchPage('dashboard') },
+            { title: 'نوبت‌دهی و برد کانبان', subtitle: 'کانبان، تقویم هفتگی و لیست', icon: 'calendar-check', action: () => switchPage('bookings') },
+            { title: 'ثبت سرویس سریع', subtitle: 'باز کردن فرم پذیرش با پلاک و پیامک', icon: 'wrench', action: () => openQuickServiceModal() },
+            { title: 'مشتریان و خودروها', subtitle: 'پرونده‌های حضوری و آنلاین', icon: 'users', action: () => switchPage('cars') },
+            { title: 'انبار و محصولات', subtitle: 'مدیریت موجودی و CSV', icon: 'package', action: () => switchPage('products') },
+            { title: 'مقالات و سئو', subtitle: 'مدیریت محتوای وبلاگ', icon: 'book-open', action: () => switchPage('articles') },
+            { title: 'صندوق پیام‌ها و اعلان‌ها', subtitle: 'اعلان‌ها و درخواست‌های تازه', icon: 'inbox', action: () => switchPage('inbox') },
+            { title: 'تیم ادمین‌ها', subtitle: 'سطوح دسترسی', icon: 'shield-check', action: () => switchPage('admins') },
+            { title: 'تنظیمات ظاهر و صدا', subtitle: 'حالت شب/روز و قطع/وصل صدا', icon: 'settings', action: () => switchPage('settings') },
+            { title: 'تغییر حالت شب / روز', subtitle: 'Night / Day Glass Theme', icon: 'sun', action: () => KomeTheme.toggle() },
+            { title: 'قطع / وصل افکت صوتی', subtitle: 'Mute / Unmute Web Audio', icon: 'volume-2', action: () => KomeSound.toggle() }
+        ];
+        (allCustomers || []).slice(0, 15).forEach(c => {
+            items.push({ title: c.full_name || 'مشتری', subtitle: c.phone || '', icon: 'user', keywords: 'مشتری customer', action: () => { switchPage('cars'); const el = document.getElementById('car-search'); if(el){ el.value = c.phone || c.full_name || ''; renderCarsList(); } } });
+        });
+        (allProducts || []).slice(0, 15).forEach(p => {
+            items.push({ title: p.name || p.title || 'محصول', subtitle: `${p.brand || ''} ${p.category || ''}`.trim(), icon: 'droplet', keywords: 'محصول روغن انبار', action: () => switchPage('products') });
+        });
+        return items;
+    });
 }
 
 (async function init(){
+    renderAdminTasks();
+    renderAdminCharts();
     const { data: { session } } = await supaClient.auth.getSession();
     if(session) await checkAdminAndEnter();
 })();

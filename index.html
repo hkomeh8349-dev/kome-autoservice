@@ -40,6 +40,10 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
 
+    <!-- Liquid Glass Design System & UI Sound Engine -->
+    <link rel="stylesheet" href="/liquid-glass.css">
+    <script src="/liquid-glass.js"></script>
+
     <style>
         body {
             font-family: 'Vazirmatn', sans-serif;
@@ -170,32 +174,78 @@
         .survey-star { cursor: pointer; }
     </style>
 </head>
-<body class="text-slate-100 antialiased selection:bg-amber-500/30 pb-28">
+<body class="text-slate-100 antialiased selection:bg-amber-500/30 pb-28 lg-has-rail">
 
-    <!-- منوی بالایی (نوار هدر: همبرگری راست، دکمه‌ها چپ) -->
-    <nav class="absolute top-0 inset-x-0 z-50 py-2.5 px-4">
-        <div class="max-w-md mx-auto flex items-center justify-between gap-2">
-            <!-- سمت راست: دکمه منوی همبرگری -->
-            <button type="button" onclick="openHamburgerMenu()" aria-label="منو" class="w-9 h-9 rounded-full bg-slate-900/90 border border-slate-700/80 text-amber-400 hover:bg-slate-800 hover:border-amber-500/50 flex items-center justify-center shadow-md active:scale-95 transition-all shrink-0">
-                <i data-lucide="menu" class="w-4 h-4"></i>
+    <!-- پس‌زمینه شیشه‌ای زنده (Ambient Liquid Orbs) -->
+    <div class="lg-ambient-bg" aria-hidden="true">
+        <div class="lg-ambient-orb orb-1"></div>
+        <div class="lg-ambient-orb orb-2"></div>
+        <div class="lg-ambient-orb orb-3"></div>
+    </div>
+
+    <!-- ==================== صفحه لودینگ و ورود اسکرولی با حباب شیشه‌ای (Liquid Glass Sphere) ==================== -->
+    <div id="lg-onboarding-overlay" class="lg-onboarding-overlay" style="display:none;" role="dialog" aria-label="خوش‌آمدگویی اتوسرویس کومه">
+        <div class="lg-ob-bubbles" aria-hidden="true">
+            <div class="lg-ob-bubble" style="width:92px;height:92px;top:10%;left:10%;--dur:11s;--dx:24px;--dy:-28px;"></div>
+            <div class="lg-ob-bubble" style="width:54px;height:54px;top:24%;right:12%;--dur:9s;--dx:-18px;--dy:-22px;"></div>
+            <div class="lg-ob-bubble" style="width:128px;height:128px;bottom:18%;left:-28px;--dur:14s;--dx:20px;--dy:-35px;"></div>
+            <div class="lg-ob-bubble" style="width:68px;height:68px;bottom:28%;right:8%;--dur:12s;--dx:-22px;--dy:-26px;"></div>
+        </div>
+
+        <div class="relative z-10 text-center space-y-2 mt-6">
+            <img src="/kome-logo.png" alt="لوگوی اتوسرویس کومه" class="h-14 w-auto mx-auto object-contain drop-shadow-[0_4px_24px_rgba(245,158,11,0.45)]">
+            <h1 class="text-2xl font-black text-white tracking-tight">اتو سرویس کومه</h1>
+            <p class="text-xs text-slate-300/90 max-w-xs mx-auto leading-relaxed">
+                تجربه نسل جدید پرونده هوشمند خودرو با طراحی شیشه‌ای و مدیریت یکپارچه سرویس
+            </p>
+        </div>
+
+        <div class="relative z-10 flex flex-col items-center">
+            <div class="lg-sphere-stage" title="برای ورود به بالا بکشید یا کلیک کنید">
+                <div class="lg-sphere-halo"></div>
+                <div class="lg-sphere">
+                    <i data-lucide="sparkles" class="w-6 h-6 text-amber-300 relative z-10"></i>
+                    <span class="text-xs font-black text-white relative z-10">ورود هوشمند</span>
+                    <i data-lucide="chevron-up" class="w-5 h-5 text-amber-200 animate-bounce relative z-10"></i>
+                </div>
+            </div>
+            <div class="lg-ob-progress-track"><div class="lg-ob-progress-fill"></div></div>
+            <span class="text-[11px] text-slate-400 font-bold mt-3">اسکرول یا لمس حباب به بالا</span>
+            <button type="button" onclick="KomeOnboarding.enter()" class="mt-4 lg-icon-pill lg-btn-liquid text-xs px-5 text-amber-300 border-amber-500/40">
+                ورود مستقیم
             </button>
+        </div>
+    </div>
+
+    <!-- منوی بالایی (نوار هدر شیشه‌ای: همبرگری/کنترل‌ها راست، دکمه‌های کاربری چپ) -->
+    <nav class="lg-desktop-shift absolute top-0 inset-x-0 z-50 py-3 px-4">
+        <div class="max-w-md mx-auto flex items-center justify-between gap-2">
+            <!-- سمت راست: همبرگری موبایل + کنترل صدا و تم -->
+            <div class="flex items-center gap-1.5">
+                <button type="button" onclick="openHamburgerMenu()" aria-label="منو" class="lg-mobile-menu-btn lg-icon-pill lg-btn-liquid !p-0 w-9 h-9">
+                    <i data-lucide="menu" class="w-4 h-4"></i>
+                </button>
+                <button type="button" data-sound-toggle onclick="KomeSound.toggle()" class="lg-icon-pill !p-0 w-9 h-9" title="قطع/وصل صدا">
+                    <span data-sound-icon><i data-lucide="volume-2" class="w-4 h-4"></i></span>
+                </button>
+                <button type="button" data-theme-toggle onclick="KomeTheme.toggle()" class="lg-icon-pill !p-0 w-9 h-9" title="حالت شب/روز">
+                    <span data-theme-icon><i data-lucide="sun" class="w-4 h-4"></i></span>
+                </button>
+            </div>
 
             <!-- سمت چپ: دکمه‌های ورود، ثبت‌نام و سوئیچ خودرو -->
             <div class="flex items-center gap-1.5">
-                <!-- دکمه ورود با شماره -->
-                <button id="nav-login-btn" onclick="openLoginModal()" class="flex items-center gap-1.5 bg-slate-900 border border-slate-700 text-slate-300 hover:text-white px-3 py-1.5 rounded-full text-[11px] font-bold transition-all shadow-md active:scale-95">
+                <button id="nav-login-btn" onclick="openLoginModal()" class="lg-btn-liquid flex items-center gap-1.5 bg-slate-900/80 backdrop-blur-xl border border-slate-700/80 text-slate-200 hover:text-white px-3 py-1.5 rounded-full text-[11px] font-bold transition-all shadow-md">
                     <i data-lucide="log-in" class="w-3.5 h-3.5"></i>
                     <span>ورود</span>
                 </button>
 
-                <!-- دکمه ثبت‌نام -->
-                <button id="nav-signup-btn" onclick="openSignupModal()" class="flex items-center gap-1.5 bg-amber-500/10 border border-amber-500/40 text-amber-400 hover:bg-amber-500/20 px-3 py-1.5 rounded-full text-[11px] font-bold transition-all shadow-md active:scale-95">
+                <button id="nav-signup-btn" onclick="openSignupModal()" class="lg-btn-liquid flex items-center gap-1.5 bg-amber-500/15 backdrop-blur-xl border border-amber-500/45 text-amber-400 hover:bg-amber-500/25 px-3 py-1.5 rounded-full text-[11px] font-bold transition-all shadow-md">
                     <i data-lucide="user-plus" class="w-3.5 h-3.5"></i>
                     <span>ثبت‌نام</span>
                 </button>
 
-                <!-- دکمه سوئیچ خودرو -->
-                <button id="nav-switch-car-btn" onclick="switchCarModal()" data-force-hidden="true" class="flex items-center gap-1.5 bg-slate-900 border border-amber-500/30 text-amber-400 hover:text-white px-3 py-1.5 rounded-full text-[11px] font-bold transition-all shadow-md active:scale-95">
+                <button id="nav-switch-car-btn" onclick="switchCarModal()" data-force-hidden="true" class="lg-btn-liquid flex items-center gap-1.5 bg-slate-900/80 backdrop-blur-xl border border-amber-500/35 text-amber-400 hover:text-white px-3 py-1.5 rounded-full text-[11px] font-bold transition-all shadow-md">
                     <i data-lucide="repeat" class="w-3.5 h-3.5"></i>
                     <span>سوئیچ خودرو</span>
                 </button>
@@ -203,60 +253,111 @@
         </div>
     </nav>
 
-    <!-- منوی کشویی همبرگری -->
-    <div id="hamburger-backdrop" class="hidden fixed inset-0 z-[70] bg-black/70 backdrop-blur-sm" onclick="closeHamburgerMenu()"></div>
-    <aside id="hamburger-drawer" class="fixed top-0 right-0 bottom-0 w-72 max-w-[82vw] z-[75] bg-[#080d1a]/98 backdrop-blur-xl border-l border-amber-500/25 shadow-2xl translate-x-full transition-transform duration-300 ease-out flex flex-col">
-        <div class="flex items-center justify-between px-4 py-4 border-b border-slate-800/80">
-            <div class="flex items-center gap-2.5">
-                <img src="/icon-192.png" alt="اتو سرویس کومه" class="w-9 h-9 rounded-xl border border-amber-500/30 object-cover">
-                <div>
-                    <div class="text-sm font-black text-white leading-tight">اتو سرویس کومه</div>
-                    <div class="text-[10px] text-amber-400/90 font-medium">منوی دسترسی سریع</div>
-                </div>
+    <!-- پس‌زمینه تیره و سایدبار شناور شیشه‌ای باز و بسته (Collapsible Glassy Sidebar) -->
+    <div id="hamburger-backdrop" class="lg-sidebar-backdrop" onclick="closeHamburgerMenu()"></div>
+    <aside id="hamburger-drawer" class="lg-sidebar" aria-label="سایدبار اصلی اتوسرویس کومه">
+        <button type="button" class="lg-sidebar-toggle" onclick="toggleSidebarExpand()" aria-label="باز و بسته کردن منو">
+            <i data-lucide="chevron-left" class="w-4 h-4"></i>
+        </button>
+
+        <!-- لوگو و عنوان -->
+        <div class="lg-sb-header">
+            <img src="/icon-192.png" alt="اتو سرویس کومه" class="w-10 h-10 rounded-2xl border border-amber-500/35 object-cover shrink-0 shadow-md">
+            <div class="lg-sb-brand-meta min-w-0">
+                <div class="text-sm font-black text-white leading-tight truncate">اتو سرویس کومه</div>
+                <div class="text-[10px] text-amber-400/90 font-bold truncate">Liquid Glass Edition</div>
             </div>
-            <button type="button" onclick="closeHamburgerMenu()" aria-label="بستن منو" class="w-8 h-8 rounded-full bg-slate-900 border border-slate-800 text-slate-400 hover:text-white flex items-center justify-center">
+            <button type="button" onclick="closeHamburgerMenu()" aria-label="بستن منو" class="lg-mobile-menu-btn mr-auto w-8 h-8 rounded-full bg-slate-900/80 border border-slate-800 text-slate-400 hover:text-white flex items-center justify-center shrink-0">
                 <i data-lucide="x" class="w-4 h-4"></i>
             </button>
         </div>
 
-        <nav class="flex-1 overflow-y-auto p-3 space-y-1.5">
-            <button type="button" onclick="navigateFromMenu('main')" class="w-full flex items-center gap-3 px-3.5 py-3 rounded-2xl text-right text-xs font-bold text-slate-200 hover:bg-amber-500/10 hover:text-amber-400 border border-transparent hover:border-amber-500/25 transition-all">
-                <span class="w-8 h-8 rounded-xl bg-slate-900 border border-slate-800 flex items-center justify-center text-amber-400 shrink-0"><i data-lucide="home" class="w-4 h-4"></i></span>
-                <span class="flex-1">صفحه اصلی</span>
-                <i data-lucide="chevron-left" class="w-3.5 h-3.5 text-slate-600"></i>
+        <!-- نوار جستجوی سریع با میانبر ⌘K -->
+        <button type="button" class="lg-sb-search" onclick="closeHamburgerMenu(); KomeCmdK.open();">
+            <i data-lucide="search" class="w-4 h-4 text-amber-400 shrink-0"></i>
+            <span class="lg-sb-search-text">جستجوی سریع...</span>
+            <kbd class="lg-sb-kbd">⌘K</kbd>
+        </button>
+
+        <!-- آیتم‌های دسته‌بندی‌شده با کپسول شیشه‌ای متحرک -->
+        <nav class="lg-sb-nav" data-lg-sidebar-nav>
+            <div class="lg-active-capsule"></div>
+
+            <div class="lg-sb-group-title">منوی اصلی</div>
+            <button type="button" data-sb-tab="main" data-tooltip="صفحه اصلی" onclick="navigateFromMenu('main')" class="lg-sb-item active">
+                <span class="lg-sb-icon"><i data-lucide="home" class="w-4 h-4"></i></span>
+                <span class="lg-sb-label">صفحه اصلی</span>
+            </button>
+            <button type="button" data-sb-tab="notebook" data-tooltip="دفترچه شخصی" onclick="navigateFromMenu('notebook')" class="lg-sb-item">
+                <span class="lg-sb-icon"><i data-lucide="notebook-pen" class="w-4 h-4"></i></span>
+                <span class="lg-sb-label">دفترچه شخصی</span>
+            </button>
+            <button type="button" data-tooltip="رزرو نوبت" onclick="closeHamburgerMenu(); openBookingModal();" class="lg-sb-item">
+                <span class="lg-sb-icon"><i data-lucide="calendar-clock" class="w-4 h-4"></i></span>
+                <span class="lg-sb-label">رزرو نوبت آنلاین</span>
             </button>
 
-            <button type="button" onclick="navigateFromMenu('products')" class="w-full flex items-center gap-3 px-3.5 py-3 rounded-2xl text-right text-xs font-bold text-slate-200 hover:bg-amber-500/10 hover:text-amber-400 border border-transparent hover:border-amber-500/25 transition-all">
-                <span class="w-8 h-8 rounded-xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-amber-400 shrink-0"><i data-lucide="package" class="w-4 h-4"></i></span>
-                <span class="flex-1">محصولات</span>
-                <span id="drawer-products-count" class="text-[10px] bg-amber-500/15 text-amber-300 border border-amber-500/30 px-2 py-0.5 rounded-full font-black">۱۰۵</span>
+            <div class="lg-sb-group-title">فروشگاه و محتوا</div>
+            <button type="button" data-sb-tab="products" data-tooltip="محصولات (۱۰۵)" onclick="navigateFromMenu('products')" class="lg-sb-item">
+                <span class="lg-sb-icon"><i data-lucide="package" class="w-4 h-4"></i></span>
+                <span class="lg-sb-label">محصولات</span>
+                <span id="drawer-products-count" class="lg-sb-badge">۱۰۵</span>
+            </button>
+            <button type="button" data-sb-tab="categories" data-tooltip="دسته‌بندی محصولات" onclick="navigateFromMenu('categories')" class="lg-sb-item">
+                <span class="lg-sb-icon"><i data-lucide="layout-grid" class="w-4 h-4"></i></span>
+                <span class="lg-sb-label">دسته‌بندی محصولات</span>
+            </button>
+            <button type="button" data-sb-tab="articles" data-tooltip="مقالات و راهنما" onclick="navigateFromMenu('articles')" class="lg-sb-item">
+                <span class="lg-sb-icon"><i data-lucide="book-open-text" class="w-4 h-4"></i></span>
+                <span class="lg-sb-label">مقالات و راهنما</span>
             </button>
 
-            <button type="button" onclick="navigateFromMenu('categories')" class="w-full flex items-center gap-3 px-3.5 py-3 rounded-2xl text-right text-xs font-bold text-slate-200 hover:bg-amber-500/10 hover:text-amber-400 border border-transparent hover:border-amber-500/25 transition-all">
-                <span class="w-8 h-8 rounded-xl bg-slate-900 border border-slate-800 flex items-center justify-center text-amber-400 shrink-0"><i data-lucide="layout-grid" class="w-4 h-4"></i></span>
-                <span class="flex-1">دسته‌بندی محصولات</span>
-                <i data-lucide="chevron-left" class="w-3.5 h-3.5 text-slate-600"></i>
+            <div class="lg-sb-group-title">دسترسی و تنظیمات</div>
+            <button type="button" data-tooltip="تماس با ما" onclick="closeHamburgerMenu(); openModal('contact-modal');" class="lg-sb-item">
+                <span class="lg-sb-icon"><i data-lucide="phone-call" class="w-4 h-4"></i></span>
+                <span class="lg-sb-label">تماس و پشتیبانی</span>
             </button>
-
-            <button type="button" onclick="navigateFromMenu('articles')" class="w-full flex items-center gap-3 px-3.5 py-3 rounded-2xl text-right text-xs font-bold text-slate-200 hover:bg-amber-500/10 hover:text-amber-400 border border-transparent hover:border-amber-500/25 transition-all">
-                <span class="w-8 h-8 rounded-xl bg-slate-900 border border-slate-800 flex items-center justify-center text-amber-400 shrink-0"><i data-lucide="book-open-text" class="w-4 h-4"></i></span>
-                <span class="flex-1">مقالات و راهنما</span>
-                <i data-lucide="chevron-left" class="w-3.5 h-3.5 text-slate-600"></i>
+            <button type="button" data-tooltip="مسیریابی" onclick="closeHamburgerMenu(); openModal('navigation-modal');" class="lg-sb-item">
+                <span class="lg-sb-icon"><i data-lucide="map-pin" class="w-4 h-4"></i></span>
+                <span class="lg-sb-label">مسیریابی نقشه</span>
             </button>
-
-            <button type="button" onclick="navigateFromMenu('notebook')" class="w-full flex items-center gap-3 px-3.5 py-3 rounded-2xl text-right text-xs font-bold text-slate-200 hover:bg-amber-500/10 hover:text-amber-400 border border-transparent hover:border-amber-500/25 transition-all">
-                <span class="w-8 h-8 rounded-xl bg-slate-900 border border-slate-800 flex items-center justify-center text-amber-400 shrink-0"><i data-lucide="notebook-pen" class="w-4 h-4"></i></span>
-                <span class="flex-1">دفترچه شخصی خودرو</span>
-                <i data-lucide="chevron-left" class="w-3.5 h-3.5 text-slate-600"></i>
+            <button type="button" data-tooltip="نمایش انیمیشن ورود" onclick="closeHamburgerMenu(); KomeOnboarding.replay();" class="lg-sb-item">
+                <span class="lg-sb-icon"><i data-lucide="sparkles" class="w-4 h-4"></i></span>
+                <span class="lg-sb-label">پخش لودینگ شیشه‌ای</span>
+            </button>
+            <button type="button" data-tooltip="پنل مدیریت" onclick="window.location.href='/admin'" class="lg-sb-item">
+                <span class="lg-sb-icon"><i data-lucide="shield-check" class="w-4 h-4"></i></span>
+                <span class="lg-sb-label">ورود به پنل ادمین</span>
             </button>
         </nav>
 
-        <div class="p-3 border-t border-slate-800/80 space-y-2">
-            <button type="button" onclick="closeHamburgerMenu(); if(window.triggerPwaInstall) triggerPwaInstall();" class="w-full flex items-center justify-center gap-2 bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xs py-2.5 rounded-xl transition-all active:scale-95">
-                <i data-lucide="download" class="w-4 h-4"></i>
-                نصب اپلیکیشن کومه
+        <!-- تنظیمات شب/روز، صدا و پروفایل -->
+        <div class="lg-sb-footer">
+            <div class="lg-sb-controls">
+                <button type="button" data-theme-toggle onclick="KomeTheme.toggle()" class="lg-icon-pill flex-1">
+                    <span data-theme-icon><i data-lucide="sun" class="w-4 h-4"></i></span>
+                    <span data-theme-label class="lg-sb-label text-[10px]">حالت روز</span>
+                </button>
+                <button type="button" data-sound-toggle onclick="KomeSound.toggle()" class="lg-icon-pill flex-1">
+                    <span data-sound-icon><i data-lucide="volume-2" class="w-4 h-4"></i></span>
+                    <span data-sound-label class="lg-sb-label text-[10px]">صدا: وصل</span>
+                </button>
+            </div>
+
+            <button type="button" onclick="closeHamburgerMenu(); if(window.triggerPwaInstall) triggerPwaInstall();" class="lg-btn-liquid w-full flex items-center justify-center gap-2 bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xs py-2.5 rounded-2xl shadow-lg shadow-amber-500/20">
+                <i data-lucide="download" class="w-4 h-4 shrink-0"></i>
+                <span class="lg-sb-label">نصب اپلیکیشن کومه</span>
             </button>
-            <div class="text-[10px] text-center text-slate-500">komeauto.ir</div>
+
+            <div class="lg-sb-profile">
+                <div class="w-8 h-8 rounded-full bg-amber-500/20 border border-amber-500/40 flex items-center justify-center text-amber-400 shrink-0">
+                    <i data-lucide="user" class="w-4 h-4"></i>
+                </div>
+                <div class="lg-sb-profile-meta min-w-0 flex-1">
+                    <div class="text-[11px] font-black text-white truncate">کاربر مهمان کومه</div>
+                    <div class="text-[9px] text-slate-400 truncate">komeauto.ir</div>
+                </div>
+            </div>
         </div>
     </aside>
 
@@ -756,30 +857,31 @@
         </div>
     </div>
 
-    <div class="fixed bottom-4 inset-x-3 z-40 max-w-md mx-auto">
-        <div class="glass-card rounded-2xl p-2 border-amber-500/30 flex items-center justify-between shadow-2xl backdrop-blur-xl bg-[#0a0e17]/95">
+    <div class="lg-desktop-shift fixed bottom-4 inset-x-3 z-40 max-w-md mx-auto">
+        <div class="lg-float-nav p-2 flex items-center justify-between" data-lg-float-nav>
+            <div class="lg-nav-pill-bg"></div>
 
-            <button id="nav-btn-main" onclick="switchTab('main')" class="flex flex-col items-center justify-center py-1.5 px-2.5 text-amber-500 transition-colors">
+            <button id="nav-btn-main" onclick="switchTab('main')" class="active relative z-10 flex flex-col items-center justify-center py-1.5 px-3 text-amber-500 transition-colors rounded-2xl">
                 <i data-lucide="home" class="w-4 h-4 mb-1"></i>
                 <span class="text-[9px] font-bold">اصلی</span>
             </button>
 
-            <button id="nav-btn-notebook" onclick="switchTab('notebook')" class="flex flex-col items-center justify-center py-1.5 px-2.5 text-slate-400 hover:text-amber-400 transition-colors relative">
+            <button id="nav-btn-notebook" onclick="switchTab('notebook')" class="relative z-10 flex flex-col items-center justify-center py-1.5 px-3 text-slate-400 hover:text-amber-400 transition-colors rounded-2xl">
                 <i data-lucide="book-open" class="w-4 h-4 mb-1"></i>
                 <span class="text-[9px] font-bold">دفترچه شخصی</span>
             </button>
 
-            <button onclick="openBookingModal()" class="bg-gradient-to-r from-amber-500 to-amber-400 text-slate-950 font-black py-2.5 px-3 rounded-xl flex items-center justify-center gap-1.5 text-xs shadow-lg shadow-amber-500/20 hover:scale-[1.02] transition-transform mx-1">
+            <button onclick="openBookingModal()" class="lg-btn-liquid relative z-10 bg-gradient-to-r from-amber-500 to-amber-400 text-slate-950 font-black py-2.5 px-3.5 rounded-2xl flex items-center justify-center gap-1.5 text-xs shadow-lg shadow-amber-500/25 mx-1">
                 <i data-lucide="clock" class="w-3.5 h-3.5"></i>
                 <span class="text-[11px]">رزرو نوبت</span>
             </button>
 
-            <button onclick="openModal('contact-modal')" class="flex flex-col items-center justify-center py-1.5 px-2 text-slate-400 hover:text-amber-400 transition-colors">
+            <button onclick="openModal('contact-modal')" class="relative z-10 flex flex-col items-center justify-center py-1.5 px-2.5 text-slate-400 hover:text-amber-400 transition-colors rounded-2xl">
                 <i data-lucide="phone-call" class="w-4 h-4 mb-1"></i>
                 <span class="text-[9px] font-bold">تماس</span>
             </button>
 
-            <button onclick="openModal('navigation-modal')" class="flex flex-col items-center justify-center py-1.5 px-2 text-slate-400 hover:text-amber-400 transition-colors">
+            <button onclick="openModal('navigation-modal')" class="relative z-10 flex flex-col items-center justify-center py-1.5 px-2.5 text-slate-400 hover:text-amber-400 transition-colors rounded-2xl">
                 <i data-lucide="map-pin" class="w-4 h-4 mb-1"></i>
                 <span class="text-[9px] font-bold">مسیریابی</span>
             </button>
@@ -981,19 +1083,19 @@
             </div>
             <p class="text-[11px] text-slate-400 leading-relaxed">سرویس اخیر خودروتون چطور بود؟ نظرتون برامون خیلی مهمه 🙏</p>
 
-            <div class="flex justify-center gap-2 py-2" id="survey-stars">
-                <button type="button" onclick="setSurveyRating(1)" class="survey-star text-3xl text-slate-700 transition-colors">★</button>
-                <button type="button" onclick="setSurveyRating(2)" class="survey-star text-3xl text-slate-700 transition-colors">★</button>
-                <button type="button" onclick="setSurveyRating(3)" class="survey-star text-3xl text-slate-700 transition-colors">★</button>
-                <button type="button" onclick="setSurveyRating(4)" class="survey-star text-3xl text-slate-700 transition-colors">★</button>
-                <button type="button" onclick="setSurveyRating(5)" class="survey-star text-3xl text-slate-700 transition-colors">★</button>
+            <div class="lg-liquid-rating w-full py-2" id="survey-stars">
+                <button type="button" onclick="setSurveyRating(1)" class="survey-star text-slate-600">★</button>
+                <button type="button" onclick="setSurveyRating(2)" class="survey-star text-slate-600">★</button>
+                <button type="button" onclick="setSurveyRating(3)" class="survey-star text-slate-600">★</button>
+                <button type="button" onclick="setSurveyRating(4)" class="survey-star text-slate-600">★</button>
+                <button type="button" onclick="setSurveyRating(5)" class="survey-star text-slate-600">★</button>
             </div>
 
             <textarea id="survey-comment" rows="3" placeholder="اگه نکته یا پیشنهادی دارید بنویسید (اختیاری)..." class="w-full bg-slate-950 border border-slate-800 text-xs rounded-xl p-2.5 text-slate-100 focus:border-amber-500 focus:outline-none resize-none"></textarea>
 
             <div class="flex gap-2 pt-1">
                 <button onclick="closeModal('survey-modal')" class="flex-1 bg-slate-800 hover:bg-slate-700 text-slate-300 py-2.5 rounded-xl text-xs font-bold transition-colors">انصراف</button>
-                <button id="btn-submit-survey" onclick="submitSurvey()" class="flex-1 bg-amber-500 hover:bg-amber-400 text-slate-950 py-2.5 rounded-xl text-xs font-black transition-colors">ارسال نظر</button>
+                <button id="btn-submit-survey" onclick="submitSurvey()" class="lg-btn-liquid flex-1 bg-amber-500 hover:bg-amber-400 text-slate-950 py-2.5 rounded-xl text-xs font-black transition-colors">ارسال نظر</button>
             </div>
         </div>
     </div>
@@ -1047,11 +1149,11 @@
         </div>
     </div>
 
-    <!-- ==================== مودال ورود با شماره موبایل (کد ۴ رقمی) ==================== -->
+    <!-- ==================== مودال ورود با شماره موبایل (OTP Fusion شیشه دودی) ==================== -->
     <div id="login-modal" class="modal-backdrop hidden">
-        <div class="bg-slate-900 border border-amber-500/30 p-6 rounded-3xl max-w-sm w-full space-y-4">
+        <div class="lg-surface-elevated p-6 rounded-3xl max-w-sm w-full space-y-4">
             <div class="flex items-center justify-between">
-                <h4 class="text-sm font-bold text-white flex items-center gap-2"><i data-lucide="log-in" class="w-4 h-4 text-amber-500"></i> ورود به پرونده خودرو</h4>
+                <h4 class="text-sm font-black text-white flex items-center gap-2"><i data-lucide="log-in" class="w-4 h-4 text-amber-500"></i> ورود به پرونده خودرو</h4>
                 <button onclick="closeModal('login-modal')" class="text-slate-500 hover:text-white"><i data-lucide="x" class="w-4 h-4"></i></button>
             </div>
             <div id="login-error" class="hidden bg-rose-500/10 border border-rose-500/40 text-rose-400 text-[11px] p-3 rounded-xl"></div>
@@ -1059,25 +1161,26 @@
             <!-- مرحله ۱: شماره موبایل -->
             <div id="login-step-1" class="space-y-3">
                 <p class="text-[11px] text-slate-400">لینک پرونده‌تون رو گم کردید؟ شماره موبایلی که باهاش ثبت‌نام کردید رو وارد کنید:</p>
-                <input id="login-phone" type="tel" placeholder="09123456789" class="w-full bg-slate-950 border border-slate-800 text-xs rounded-xl p-2.5 text-slate-100 focus:border-amber-500 focus:outline-none">
-                <button id="btn-send-login-otp" onclick="sendLoginOtp()" class="w-full bg-amber-500 hover:bg-amber-400 text-slate-950 font-black py-3 rounded-xl text-xs">ارسال کد تایید</button>
+                <input id="login-phone" type="tel" dir="ltr" placeholder="09123456789" class="w-full bg-slate-950 border border-slate-800 text-xs rounded-2xl p-3 text-center font-bold tracking-wider text-slate-100 focus:border-amber-500 focus:outline-none">
+                <button id="btn-send-login-otp" onclick="sendLoginOtp()" class="lg-btn-liquid w-full bg-amber-500 hover:bg-amber-400 text-slate-950 font-black py-3 rounded-2xl text-xs shadow-lg shadow-amber-500/20">ارسال کد تایید</button>
             </div>
 
-            <!-- مرحله ۲: وارد کردن کد ۴ رقمی پیامک شده -->
-            <div id="login-step-2" class="hidden space-y-3">
-                <p class="text-[11px] text-slate-400">کد ۴ رقمی پیامک‌شده به شماره <span id="login-phone-display" class="text-amber-400 font-bold"></span> را وارد کنید:</p>
-                <input id="login-otp" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="----" class="w-full bg-slate-950 border border-amber-500/40 text-center tracking-[0.8em] text-2xl font-black rounded-xl p-3 text-white focus:border-amber-400 focus:outline-none">
-                <button id="btn-verify-login-otp" onclick="verifyLoginOtp()" class="w-full bg-amber-500 hover:bg-amber-400 text-slate-950 font-black py-3 rounded-xl text-xs">تایید و ورود به سیستم</button>
-                <button onclick="document.getElementById('login-step-1').classList.remove('hidden');document.getElementById('login-step-2').classList.add('hidden');" class="w-full text-slate-500 text-[10px]">بازگشت و اصلاح شماره</button>
+            <!-- مرحله ۲: OTP Fusion شیشه دودی -->
+            <div id="login-step-2" class="hidden space-y-3.5 text-center">
+                <p class="text-[11px] text-slate-400">کد ۴ رقمی پیامک‌شده به شماره <span id="login-phone-display" class="text-amber-400 font-bold" dir="ltr"></span> را وارد کنید:</p>
+                <input id="login-otp" type="hidden" maxlength="4">
+                <div id="login-otp-fusion"></div>
+                <button id="btn-verify-login-otp" onclick="verifyLoginOtp()" class="lg-btn-liquid w-full bg-amber-500 hover:bg-amber-400 text-slate-950 font-black py-3 rounded-2xl text-xs shadow-lg shadow-amber-500/20">تایید و ورود به سیستم</button>
+                <button onclick="document.getElementById('login-step-1').classList.remove('hidden');document.getElementById('login-step-2').classList.add('hidden');" class="w-full text-slate-500 hover:text-amber-400 text-[10px] font-bold">بازگشت و اصلاح شماره</button>
             </div>
         </div>
     </div>
 
-    <!-- ==================== مودال ثبت‌نام پرونده شخصی (کد ۴ رقمی) ==================== -->
+    <!-- ==================== مودال ثبت‌نام پرونده شخصی (OTP Fusion شیشه دودی) ==================== -->
     <div id="signup-modal" class="modal-backdrop hidden">
-        <div class="bg-slate-900 border border-amber-500/30 p-6 rounded-3xl max-w-sm w-full space-y-4 max-h-[90vh] overflow-y-auto">
+        <div class="lg-surface-elevated p-6 rounded-3xl max-w-sm w-full space-y-4 max-h-[90vh] overflow-y-auto">
             <div class="flex items-center justify-between">
-                <h4 class="text-sm font-bold text-white flex items-center gap-2"><i data-lucide="user-plus" class="w-4 h-4 text-amber-500"></i> ثبت‌نام پرونده شخصی</h4>
+                <h4 class="text-sm font-black text-white flex items-center gap-2"><i data-lucide="user-plus" class="w-4 h-4 text-amber-500"></i> ثبت‌نام پرونده شخصی</h4>
                 <button onclick="closeModal('signup-modal')" class="text-slate-500 hover:text-white"><i data-lucide="x" class="w-4 h-4"></i></button>
             </div>
 
@@ -1087,25 +1190,26 @@
             <div id="signup-step-1" class="space-y-3">
                 <div>
                     <label class="block text-[10px] text-slate-400 mb-1">نام و نام‌خانوادگی *</label>
-                    <input id="signup-name" placeholder="مثلاً: رضا شریفی" class="w-full bg-slate-950 border border-slate-800 text-xs rounded-xl p-2.5 text-slate-100 focus:border-amber-500 focus:outline-none">
+                    <input id="signup-name" placeholder="مثلاً: رضا شریفی" class="w-full bg-slate-950 border border-slate-800 text-xs rounded-2xl p-2.5 text-slate-100 focus:border-amber-500 focus:outline-none">
                 </div>
                 <div>
                     <label class="block text-[10px] text-slate-400 mb-1">شماره موبایل *</label>
-                    <input id="signup-phone" type="tel" placeholder="09123456789" class="w-full bg-slate-950 border border-slate-800 text-xs rounded-xl p-2.5 text-slate-100 focus:border-amber-500 focus:outline-none">
+                    <input id="signup-phone" type="tel" dir="ltr" placeholder="09123456789" class="w-full bg-slate-950 border border-slate-800 text-xs rounded-2xl p-2.5 text-center font-bold tracking-wider text-slate-100 focus:border-amber-500 focus:outline-none">
                 </div>
                 <div>
                     <label class="block text-[10px] text-slate-400 mb-1">مدل خودرو *</label>
-                    <input id="signup-car-model" placeholder="مثلاً: پژو 207" class="w-full bg-slate-950 border border-slate-800 text-xs rounded-xl p-2.5 text-slate-100 focus:border-amber-500 focus:outline-none">
+                    <input id="signup-car-model" placeholder="مثلاً: پژو 207" class="w-full bg-slate-950 border border-slate-800 text-xs rounded-2xl p-2.5 text-slate-100 focus:border-amber-500 focus:outline-none">
                 </div>
-                <button id="btn-send-otp" onclick="sendSignupOtp()" class="w-full bg-amber-500 hover:bg-amber-400 text-slate-950 font-black py-3 rounded-xl text-xs">ارسال کد تایید پیامکی</button>
+                <button id="btn-send-otp" onclick="sendSignupOtp()" class="lg-btn-liquid w-full bg-amber-500 hover:bg-amber-400 text-slate-950 font-black py-3 rounded-2xl text-xs shadow-lg shadow-amber-500/20">ارسال کد تایید پیامکی</button>
             </div>
 
-            <!-- مرحله ۲: تایید کد ۴ رقمی پیامک شده -->
-            <div id="signup-step-2" class="hidden space-y-3">
-                <p class="text-[11px] text-slate-400">کد ۴ رقمی پیامک‌شده به شماره <span id="signup-phone-display" class="text-amber-400 font-bold"></span> را وارد کنید:</p>
-                <input id="signup-otp" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="----" class="w-full bg-slate-950 border border-amber-500/40 text-center tracking-[0.8em] text-2xl font-black rounded-xl p-3 text-white focus:border-amber-400 focus:outline-none">
-                <button id="btn-verify-otp" onclick="verifySignupOtp()" class="w-full bg-amber-500 hover:bg-amber-400 text-slate-950 font-black py-3 rounded-xl text-xs">تایید و ساخت پرونده</button>
-                <button onclick="backToSignupStep1()" class="w-full text-slate-500 text-[10px]">بازگشت و اصلاح شماره</button>
+            <!-- مرحله ۲: OTP Fusion شیشه دودی -->
+            <div id="signup-step-2" class="hidden space-y-3.5 text-center">
+                <p class="text-[11px] text-slate-400">کد ۴ رقمی پیامک‌شده به شماره <span id="signup-phone-display" class="text-amber-400 font-bold" dir="ltr"></span> را وارد کنید:</p>
+                <input id="signup-otp" type="hidden" maxlength="4">
+                <div id="signup-otp-fusion"></div>
+                <button id="btn-verify-otp" onclick="verifySignupOtp()" class="lg-btn-liquid w-full bg-amber-500 hover:bg-amber-400 text-slate-950 font-black py-3 rounded-2xl text-xs shadow-lg shadow-amber-500/20">تایید و ساخت پرونده</button>
+                <button onclick="backToSignupStep1()" class="w-full text-slate-500 hover:text-amber-400 text-[10px] font-bold">بازگشت و اصلاح شماره</button>
             </div>
         </div>
     </div>
@@ -1336,13 +1440,14 @@
         // ============================================================
         function setSurveyRating(n) {
             currentSurveyRating = n;
+            if (window.KomeSound) KomeSound.star(n);
             document.querySelectorAll('.survey-star').forEach((star, i) => {
                 star.classList.toggle('active', i < n);
             });
         }
         async function submitSurvey() {
             if (currentSurveyRating === 0) {
-                alert('لطفاً امتیاز رو با ستاره‌ها مشخص کنید.');
+                if (window.KomeToast) KomeToast.show('لطفاً امتیاز رو با ستاره‌ها مشخص کنید.', { type: 'error' });
                 return;
             }
             const btn = document.getElementById('btn-submit-survey');
@@ -1360,9 +1465,13 @@
                     })
                 });
             } catch (err) {}
-            closeModal('survey-modal');
-            btn.disabled = false;
-            btn.innerText = 'ارسال نظر';
+            if (window.flashSavedButton) flashSavedButton(btn, 'ثبت شد ✓', 1000);
+            if (window.KomeToast) KomeToast.show('از ثبت امتیاز شما سپاسگزاریم!');
+            setTimeout(() => closeModal('survey-modal'), 450);
+            setTimeout(() => {
+                btn.disabled = false;
+                btn.innerText = 'ارسال نظر';
+            }, 1100);
         }
 
         async function init() {
@@ -1593,20 +1702,30 @@
             const target = document.getElementById('tab-' + tabName);
             if (target) target.classList.add('active');
 
+            // Sync sidebar active item
+            document.querySelectorAll('#hamburger-drawer [data-sb-tab]').forEach(b => {
+                b.classList.toggle('active', b.dataset.sbTab === tabName);
+            });
+
             const btnMain = document.getElementById('nav-btn-main');
             const btnNotebook = document.getElementById('nav-btn-notebook');
             if (btnMain && btnNotebook) {
+                btnMain.classList.toggle('active', tabName === 'main');
+                btnNotebook.classList.toggle('active', tabName === 'notebook');
                 if (tabName === 'main') {
-                    btnMain.className = "flex flex-col items-center justify-center py-1.5 px-2.5 text-amber-500 transition-colors";
-                    btnNotebook.className = "flex flex-col items-center justify-center py-1.5 px-2.5 text-slate-400 hover:text-amber-400 transition-colors relative";
+                    btnMain.className = "active relative z-10 flex flex-col items-center justify-center py-1.5 px-3 text-amber-500 transition-colors rounded-2xl";
+                    btnNotebook.className = "relative z-10 flex flex-col items-center justify-center py-1.5 px-3 text-slate-400 hover:text-amber-400 transition-colors rounded-2xl";
                 } else if (tabName === 'notebook') {
-                    btnNotebook.className = "flex flex-col items-center justify-center py-1.5 px-2.5 text-amber-500 transition-colors relative";
-                    btnMain.className = "flex flex-col items-center justify-center py-1.5 px-2.5 text-slate-400 hover:text-amber-400 transition-colors";
+                    btnNotebook.className = "active relative z-10 flex flex-col items-center justify-center py-1.5 px-3 text-amber-500 transition-colors rounded-2xl";
+                    btnMain.className = "relative z-10 flex flex-col items-center justify-center py-1.5 px-3 text-slate-400 hover:text-amber-400 transition-colors rounded-2xl";
                 } else {
-                    btnMain.className = "flex flex-col items-center justify-center py-1.5 px-2.5 text-slate-400 hover:text-amber-400 transition-colors";
-                    btnNotebook.className = "flex flex-col items-center justify-center py-1.5 px-2.5 text-slate-400 hover:text-amber-400 transition-colors relative";
+                    btnMain.className = "relative z-10 flex flex-col items-center justify-center py-1.5 px-3 text-slate-400 hover:text-amber-400 transition-colors rounded-2xl";
+                    btnNotebook.className = "relative z-10 flex flex-col items-center justify-center py-1.5 px-3 text-slate-400 hover:text-amber-400 transition-colors rounded-2xl";
                 }
             }
+
+            if (window.KomeSound) KomeSound.tab();
+            if (window.KomeSpringCapsule) requestAnimationFrame(() => KomeSpringCapsule.syncAll());
 
             if (tabName === 'products' && typeof ensureCatalogLoaded === 'function') {
                 ensureCatalogLoaded().then(() => renderCatalogProducts());
@@ -1833,6 +1952,7 @@
             document.getElementById('login-step-2').classList.add('hidden');
             document.getElementById('login-phone').value = '';
             document.getElementById('login-otp').value = '';
+            if (window.KomeOtpFusion?.instances['login-otp']) KomeOtpFusion.instances['login-otp'].reset();
             openModal('login-modal');
         }
 
@@ -1840,6 +1960,7 @@
             const box = document.getElementById('login-error');
             box.innerText = msg;
             box.classList.remove('hidden');
+            if (window.KomeSound) KomeSound.error();
         }
 
         async function sendLoginOtp() {
@@ -1857,13 +1978,15 @@
                 });
                 const data = await res.json();
                 if (!res.ok) throw new Error(data.error || 'خطا در ارسال کد تایید');
-                
+
                 document.getElementById('login-phone-display').innerText = phone;
                 document.getElementById('login-step-1').classList.add('hidden');
                 document.getElementById('login-step-2').classList.remove('hidden');
-                const otpInput = document.getElementById('login-otp');
-                otpInput.value = '';
-                otpInput.focus();
+                if (window.KomeOtpFusion?.instances['login-otp']) {
+                    KomeOtpFusion.instances['login-otp'].reset();
+                    KomeOtpFusion.instances['login-otp'].focusFirst();
+                }
+                if (window.KomeToast) KomeToast.show('کد تأیید پیامک شد.');
             } catch (err) {
                 showLoginError(err.message);
             }
@@ -1875,10 +1998,12 @@
             const phone = document.getElementById('login-phone').value.trim();
             const code = document.getElementById('login-otp').value.trim();
             document.getElementById('login-error').classList.add('hidden');
-            
-            if (!code || code.length !== 4) { 
-                showLoginError('لطفاً کد تایید ۴ رقمی ارسال‌شده را به صورت کامل وارد کنید.'); 
-                return; 
+            const fusion = window.KomeOtpFusion?.instances['login-otp'];
+
+            if (!code || code.length !== 4) {
+                showLoginError('لطفاً کد تایید ۴ رقمی ارسال‌شده را به صورت کامل وارد کنید.');
+                if (fusion) fusion.triggerError();
+                return;
             }
 
             const btn = document.getElementById('btn-verify-login-otp');
@@ -1891,8 +2016,13 @@
                 });
                 const data = await res.json();
                 if (!res.ok) throw new Error(data.error || 'کد وارد شده صحیح نیست یا منقضی شده است.');
-                window.location.href = `${window.location.origin}${window.location.pathname}?t=${data.token}`;
+                if (fusion) fusion.triggerVerified();
+                if (window.flashSavedButton) flashSavedButton(btn, 'تأیید شد ✓', 1200);
+                setTimeout(() => {
+                    window.location.href = `${window.location.origin}${window.location.pathname}?t=${data.token}`;
+                }, 900);
             } catch (err) {
+                if (fusion) fusion.triggerError();
                 showLoginError(err.message);
                 btn.disabled = false;
                 btn.innerText = 'تایید و ورود به سیستم';
@@ -1900,7 +2030,7 @@
         }
 
         // ============================================================
-        // ثبت‌نام و احراز هویت پیامکی (کد ۴ رقمی)
+        // ثبت‌نام و احراز هویت پیامکی (OTP Fusion)
         // ============================================================
         function openSignupModal() {
             document.getElementById('signup-error').classList.add('hidden');
@@ -1910,6 +2040,7 @@
             document.getElementById('signup-phone').value = '';
             document.getElementById('signup-car-model').value = '';
             document.getElementById('signup-otp').value = '';
+            if (window.KomeOtpFusion?.instances['signup-otp']) KomeOtpFusion.instances['signup-otp'].reset();
             openModal('signup-modal');
         }
 
@@ -1922,6 +2053,7 @@
             const box = document.getElementById('signup-error');
             box.innerText = msg;
             box.classList.remove('hidden');
+            if (window.KomeSound) KomeSound.error();
         }
 
         async function sendSignupOtp() {
@@ -1942,13 +2074,15 @@
                 });
                 const data = await res.json();
                 if (!res.ok) throw new Error(data.error || 'خطا در ارسال کد تایید');
-                
+
                 document.getElementById('signup-phone-display').innerText = phone;
                 document.getElementById('signup-step-1').classList.add('hidden');
                 document.getElementById('signup-step-2').classList.remove('hidden');
-                const otpInput = document.getElementById('signup-otp');
-                otpInput.value = '';
-                otpInput.focus();
+                if (window.KomeOtpFusion?.instances['signup-otp']) {
+                    KomeOtpFusion.instances['signup-otp'].reset();
+                    KomeOtpFusion.instances['signup-otp'].focusFirst();
+                }
+                if (window.KomeToast) KomeToast.show('کد تأیید پیامک شد.');
             } catch (err) {
                 showSignupError(err.message);
             }
@@ -1962,10 +2096,12 @@
             const carModel = document.getElementById('signup-car-model').value.trim();
             const code = document.getElementById('signup-otp').value.trim();
             document.getElementById('signup-error').classList.add('hidden');
-            
-            if (!code || code.length !== 4) { 
-                showSignupError('لطفاً کد تایید ۴ رقمی ارسال‌شده را وارد کنید.'); 
-                return; 
+            const fusion = window.KomeOtpFusion?.instances['signup-otp'];
+
+            if (!code || code.length !== 4) {
+                showSignupError('لطفاً کد تایید ۴ رقمی ارسال‌شده را وارد کنید.');
+                if (fusion) fusion.triggerError();
+                return;
             }
 
             const btn = document.getElementById('btn-verify-otp');
@@ -1978,23 +2114,24 @@
                 });
                 const data = await res.json();
                 if (!res.ok) throw new Error(data.error || 'کد وارد شده صحیح نیست یا زمان آن به پایان رسیده است.');
-                window.location.href = `${window.location.origin}${window.location.pathname}?t=${data.token}`;
+                if (fusion) fusion.triggerVerified();
+                if (window.flashSavedButton) flashSavedButton(btn, 'تأیید شد ✓', 1200);
+                setTimeout(() => {
+                    window.location.href = `${window.location.origin}${window.location.pathname}?t=${data.token}`;
+                }, 900);
             } catch (err) {
+                if (fusion) fusion.triggerError();
                 showSignupError(err.message);
                 btn.disabled = false;
                 btn.innerText = 'تایید و ساخت پرونده';
             }
         }
 
-        // محدودسازی فیلدهای OTP فقط به اعداد
-        ['login-otp', 'signup-otp'].forEach(id => {
-            const el = document.getElementById(id);
-            if (el) {
-                el.addEventListener('input', (e) => {
-                    e.target.value = e.target.value.replace(/[^0-9]/g, '');
-                });
-            }
-        });
+        // راه‌اندازی OTP Fusion با تایید خودکار پس از ورود رقم ۴ام
+        if (window.KomeOtpFusion) {
+            KomeOtpFusion.mount('login-otp-fusion', 'login-otp', { length: 4, onComplete: () => verifyLoginOtp() });
+            KomeOtpFusion.mount('signup-otp-fusion', 'signup-otp', { length: 4, onComplete: () => verifySignupOtp() });
+        }
 
         if (window.gsap && window.ScrollTrigger) {
             gsap.registerPlugin(ScrollTrigger);
@@ -2193,22 +2330,29 @@
         function openHamburgerMenu() {
             const backdrop = document.getElementById('hamburger-backdrop');
             const drawer = document.getElementById('hamburger-drawer');
-            if (backdrop) backdrop.classList.remove('hidden');
-            if (drawer) {
-                drawer.classList.remove('translate-x-full');
-                drawer.classList.add('translate-x-0');
-            }
+            if (backdrop) backdrop.classList.add('open');
+            if (drawer) drawer.classList.add('mobile-open');
+            if (window.KomeSound) KomeSound.menu(true);
+            if (window.KomeSpringCapsule) setTimeout(() => KomeSpringCapsule.syncAll(), 80);
             if (window.lucide) lucide.createIcons();
         }
 
         function closeHamburgerMenu() {
             const backdrop = document.getElementById('hamburger-backdrop');
             const drawer = document.getElementById('hamburger-drawer');
-            if (drawer) {
-                drawer.classList.add('translate-x-full');
-                drawer.classList.remove('translate-x-0');
-            }
-            if (backdrop) backdrop.classList.add('hidden');
+            if (drawer) drawer.classList.remove('mobile-open');
+            if (backdrop) backdrop.classList.remove('open');
+            if (window.KomeSound) KomeSound.menu(false);
+        }
+
+        function toggleSidebarExpand() {
+            const drawer = document.getElementById('hamburger-drawer');
+            if (!drawer) return;
+            const expanded = drawer.classList.toggle('expanded');
+            document.body.classList.toggle('lg-sidebar-is-expanded', expanded);
+            try { localStorage.setItem('kome_sb_expanded', expanded ? '1' : '0'); } catch (e) {}
+            if (window.KomeSound) KomeSound.menu(expanded);
+            if (window.KomeSpringCapsule) setTimeout(() => KomeSpringCapsule.syncAll(), 220);
         }
 
         function navigateFromMenu(tabName) {
@@ -2579,8 +2723,66 @@
             document.getElementById('article-detail-modal').classList.add('hidden');
         }
 
-        // پیش‌بارگذاری سبک تعداد محصولات برای نمایش در منوی همبرگری
+        // پیش‌بارگذاری سبک تعداد محصولات + راه‌اندازی Liquid Glass UI
         window.addEventListener('load', () => {
+            // Apply desktop shift cleanly on all main tab containers
+            ['tab-main', 'tab-notebook', 'tab-products', 'tab-categories', 'tab-articles'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.classList.add('lg-desktop-shift');
+            });
+            ['btn-save-personal', 'pwa-install-btn'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.classList.add('lg-btn-liquid');
+            });
+
+            // Restore desktop sidebar expanded preference
+            try {
+                if (localStorage.getItem('kome_sb_expanded') === '1') {
+                    document.getElementById('hamburger-drawer')?.classList.add('expanded');
+                    document.body.classList.add('lg-sidebar-is-expanded');
+                }
+            } catch (e) {}
+
+            // Initialize Liquid Glass Sphere Onboarding (skip if viewing direct car token link ?t=...)
+            const hasToken = new URLSearchParams(window.location.search).has('t');
+            if (window.KomeOnboarding) {
+                KomeOnboarding.mount('lg-onboarding-overlay', {
+                    sessionKey: 'kome_onboarding_seen',
+                    force: false
+                });
+                if (hasToken) {
+                    const ov = document.getElementById('lg-onboarding-overlay');
+                    if (ov) ov.style.display = 'none';
+                }
+            }
+
+            // Initialize ⌘K Command Palette (pages + quick actions + 105 products)
+            if (window.KomeCmdK) {
+                KomeCmdK.init(() => {
+                    const base = [
+                        { title: 'صفحه اصلی و پرونده خودرو', subtitle: 'نمای کلی و سوابق سرویس', icon: 'home', keywords: 'home main', action: () => switchTab('main') },
+                        { title: 'کاتالوگ محصولات (۱۰۵ کالا)', subtitle: 'جستجو و مشاهده روغن موتور و مشخصات', icon: 'package', keywords: 'products oil shop', action: () => switchTab('products') },
+                        { title: 'دسته‌بندی جامع محصولات', subtitle: 'بر اساس برند، SAE، API و حجم', icon: 'layout-grid', keywords: 'categories filter', action: () => switchTab('categories') },
+                        { title: 'مقالات و راهنمای تخصصی', subtitle: 'آموزش انتخاب روغن و سرویس', icon: 'book-open-text', keywords: 'articles blog guide', action: () => switchTab('articles') },
+                        { title: 'دفترچه شخصی نگهداری خودرو', subtitle: 'ثبت سرویس و یادآوری شخصی', icon: 'notebook-pen', keywords: 'notebook log', action: () => switchTab('notebook') },
+                        { title: 'رزرو نوبت آنلاین', subtitle: 'تعیین روز و ساعت مراجعه', icon: 'calendar-clock', keywords: 'booking reserve', action: () => openBookingModal() },
+                        { title: 'ورود به پرونده (OTP Fusion)', subtitle: 'احراز هویت پیامکی', icon: 'log-in', keywords: 'login otp', action: () => openLoginModal() },
+                        { title: 'تغییر حالت شب / روز', subtitle: 'تنظیم روشنایی شیشه', icon: 'sun', keywords: 'theme dark light', action: () => KomeTheme.toggle() },
+                        { title: 'قطع / وصل افکت صوتی', subtitle: 'کنترل صدای رابط کاربری', icon: 'volume-2', keywords: 'sound mute audio', action: () => KomeSound.toggle() },
+                        { title: 'پنل مدیریت ادمین', subtitle: 'داشبورد CRM و انبار', icon: 'shield-check', keywords: 'admin dashboard', action: () => { window.location.href = '/admin'; } }
+                    ];
+                    const prodMatches = (catalogProducts || []).slice(0, 60).map(p => ({
+                        title: p.name,
+                        subtitle: `${p.brand || ''} • ${p.sae || ''} • ${p.volume || ''}`,
+                        icon: 'droplet',
+                        keywords: `${p.brand || ''} ${p.sae || ''} ${p.api || ''} ${p.usage_group || ''}`,
+                        action: () => { switchTab('products'); setTimeout(() => openProductDetailModal(p.id), 120); }
+                    }));
+                    return base.concat(prodMatches);
+                });
+            }
+
+            if (window.KomeSpringCapsule) setTimeout(() => KomeSpringCapsule.syncAll(), 180);
             setTimeout(() => { ensureCatalogLoaded(); }, 800);
         });
     </script>

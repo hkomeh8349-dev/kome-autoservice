@@ -1,7 +1,9 @@
-const CACHE_NAME = 'kome-pwa-v5';
+const CACHE_NAME = 'kome-pwa-v6';
 const STATIC_ASSETS = [
   '/',
   '/index.html',
+  '/liquid-glass.css',
+  '/liquid-glass.js',
   '/manifest.json',
   '/products-catalog.json',
   '/kome-logo.png',
