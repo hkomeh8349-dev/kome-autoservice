@@ -258,7 +258,7 @@
       this.current = theme === 'light' ? 'light' : 'dark';
       document.documentElement.setAttribute('data-theme', this.current);
       const meta = document.querySelector('meta[name="theme-color"]');
-      if (meta) meta.setAttribute('content', this.current === 'light' ? '#f3f4f7' : '#07090d');
+      if (meta) meta.setAttribute('content', this.current === 'light' ? '#eef1f5' : '#05080f');
       try { localStorage.setItem(THEME_KEY, this.current); } catch (e) {}
       this.syncButtons();
     },
@@ -467,7 +467,7 @@
           <svg class="lg-otp-check w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
             <path d="M5 13l4 4L19 7"></path>
           </svg>
-          <span>کد تأیید شد</span>
+          <span>تأیید شد / Verified</span>
         </div>
       `;
 

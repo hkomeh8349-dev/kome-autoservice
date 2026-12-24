@@ -2,10 +2,8 @@
 <html lang="fa" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="color-scheme" content="dark light">
-<meta name="theme-color" content="#07090d">
-<link rel="icon" type="image/png" href="/favicon.png">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#05080f">
 <title>پنل مدیریت | اتو سرویس کومه</title>
 <meta name="enamad" content="71752877" />
 <script src="https://cdn.tailwindcss.com"></script>
@@ -20,7 +18,7 @@
     * { box-sizing: border-box; }
     body {
         font-family: 'Vazirmatn', sans-serif;
-        background-color: var(--bg-canvas, #07090d);
+        background-color: var(--bg-canvas, #05080f);
         overflow-x: hidden;
     }
     .glass-card {
@@ -43,7 +41,7 @@
     .nav-item.active { color:var(--accent); transform: translateY(-1px); }
     .toast { animation: toast-in .25s ease-out; }
     @keyframes toast-in { from{opacity:0; transform:translateY(10px)} to{opacity:1; transform:translateY(0)} }
-    html:not([data-theme="light"]) input, html:not([data-theme="light"]) select, html:not([data-theme="light"]) textarea { color-scheme: dark; }
+    input, select, textarea { color-scheme: dark; }
     .custom-select {
         background-color: var(--input-bg);
         border: 1px solid rgba(245, 158, 11, 0.25);
@@ -166,7 +164,7 @@
             <img src="/kome-logo.png" alt="کومه" class="w-10 h-10 object-contain shrink-0" onerror="this.style.display='none'">
             <div class="lg-sb-brand-meta min-w-0">
                 <div class="text-xs font-black text-white leading-tight truncate">اتو سرویس کومه</div>
-                <div class="text-[10.5px] text-amber-400 font-bold truncate">مرکز فرماندهی CRM</div>
+                <div class="text-[9px] text-amber-400 font-bold truncate">مرکز فرماندهی CRM</div>
             </div>
             <button type="button" onclick="closeAdminSidebar()" class="lg:hidden mr-auto w-7 h-7 rounded-xl bg-white/5 flex items-center justify-center text-slate-400 hover:text-white" title="بستن منو">
                 <i data-lucide="x" class="w-4 h-4"></i>
@@ -245,7 +243,7 @@
                 </div>
                 <div class="lg-sb-profile-meta min-w-0 flex-1">
                     <div id="sb-admin-name" class="text-[11px] font-black text-white truncate">ادمین ارشد کومه</div>
-                    <div id="sb-admin-role" class="text-[10.5px] text-amber-400 truncate">مدیریت مرکزی</div>
+                    <div id="sb-admin-role" class="text-[9px] text-amber-400 truncate">مدیریت مرکزی</div>
                 </div>
             </div>
         </div>
@@ -263,7 +261,7 @@
                 </div>
                 <div class="flex flex-col min-w-0">
                     <span class="text-xs font-black text-white truncate">اتو سرویس کومه</span>
-                    <span id="admin-name-label" class="text-[10.5px] text-amber-400/90 font-bold truncate">ادمین ارشد کومه</span>
+                    <span id="admin-name-label" class="text-[9px] text-amber-400/90 font-bold truncate">ادمین ارشد کومه</span>
                 </div>
             </div>
             <div class="flex items-center gap-1.5 shrink-0">
@@ -279,11 +277,11 @@
                 </button>
                 <button type="button" onclick="switchPage('bookings')" title="رزروهای نوبت آنلاین" class="relative lg-icon-pill">
                     <i data-lucide="calendar-check" class="w-4 h-4"></i>
-                    <span id="bookings-badge" class="hidden absolute -top-1 -left-1 w-4 h-4 bg-amber-500 rounded-full text-[10px] font-black flex items-center justify-center text-slate-950">0</span>
+                    <span id="bookings-badge" class="hidden absolute -top-1 -left-1 w-4 h-4 bg-amber-500 rounded-full text-[8px] font-black flex items-center justify-center text-slate-950">0</span>
                 </button>
                 <button type="button" onclick="switchPage('inbox')" title="پیام‌ها و اعلان‌ها" class="relative lg-icon-pill">
                     <i data-lucide="bell" class="w-4 h-4"></i>
-                    <span id="alerts-badge" class="hidden absolute -top-1 -left-1 w-4 h-4 bg-rose-500 rounded-full text-[10px] font-black flex items-center justify-center text-white">0</span>
+                    <span id="alerts-badge" class="hidden absolute -top-1 -left-1 w-4 h-4 bg-rose-500 rounded-full text-[8px] font-black flex items-center justify-center text-white">0</span>
                 </button>
                 <button type="button" onclick="handleLogout()" title="خروج از حساب" class="lg-icon-pill text-rose-400/90 hover:text-rose-400">
                     <i data-lucide="power" class="w-3.5 h-3.5"></i>
@@ -340,7 +338,7 @@
                     </div>
                     <div class="mt-2">
                         <span id="stat-customers" class="text-2xl font-black text-white block">—</span>
-                        <span class="text-[10.5px] text-slate-400">جدید این ماه: <strong id="kpi-new-customers" class="text-emerald-400">—</strong></span>
+                        <span class="text-[9px] text-slate-400">جدید این ماه: <strong id="kpi-new-customers" class="text-emerald-400">—</strong></span>
                     </div>
                 </div>
 
@@ -354,9 +352,9 @@
                     <div class="mt-2 flex items-end justify-between gap-2">
                         <div>
                             <span id="stat-cars" class="text-2xl font-black text-white block">—</span>
-                            <span class="text-[10.5px] text-slate-400">رزرو در انتظار: <strong id="stat-bookings" class="text-amber-400">—</strong></span>
+                            <span class="text-[9px] text-slate-400">رزرو در انتظار: <strong id="stat-bookings" class="text-amber-400">—</strong></span>
                         </div>
-                        <span class="text-[10.5px] text-rose-400 bg-rose-500/10 px-2 py-0.5 rounded-full border border-rose-500/20">
+                        <span class="text-[9px] text-rose-400 bg-rose-500/10 px-2 py-0.5 rounded-full border border-rose-500/20">
                             کسری: <strong id="kpi-low-stock">—</strong>
                         </span>
                     </div>
@@ -371,7 +369,7 @@
                             <h3 class="text-xs font-black text-white flex items-center gap-1.5">
                                 <i data-lucide="activity" class="w-4 h-4 text-amber-500"></i> روند پذیرش و درآمد
                             </h3>
-                            <p class="text-[10.5px] text-slate-400">برای دیدن جزئیات روی نقاط نمودار بروید</p>
+                            <p class="text-[9px] text-slate-400">برای دیدن جزئیات روی نقاط نمودار بروید</p>
                         </div>
                         <div class="lg-liquid-tabs" data-lg-liquid-tabs id="chart-range-tabs">
                             <div class="lg-liquid-tab-pill"></div>
@@ -391,7 +389,7 @@
                             <h3 class="text-xs font-black text-white flex items-center gap-1.5">
                                 <i data-lucide="bar-chart-3" class="w-4 h-4 text-sky-400"></i> توزیع وضعیت نوبت‌ها و سرویس
                             </h3>
-                            <p class="text-[10.5px] text-slate-400">تفکیک زنده مراحل کاری</p>
+                            <p class="text-[9px] text-slate-400">تفکیک زنده مراحل کاری</p>
                         </div>
                     </div>
                     <div class="relative w-full h-44">
@@ -408,7 +406,7 @@
                         <h3 class="text-xs font-black text-white flex items-center gap-1.5">
                             <i data-lucide="check-square" class="w-4 h-4 text-emerald-400"></i> کارهای امروز
                         </h3>
-                        <span id="tasks-counter" class="text-[10.5px] font-bold text-slate-400 bg-white/5 px-2 py-0.5 rounded-full">۰/۰</span>
+                        <span id="tasks-counter" class="text-[9px] font-bold text-slate-400 bg-white/5 px-2 py-0.5 rounded-full">۰/۰</span>
                     </div>
                     <div class="flex gap-1.5">
                         <input id="new-task-input" type="text" onkeydown="if(event.key==='Enter')addAdminTask()" placeholder="کار جدید اضافه کنید..." class="flex-1 bg-slate-950/70 border border-slate-800 rounded-xl px-2.5 py-2 text-[11px] text-slate-100 focus:border-amber-500 focus:outline-none">
@@ -465,7 +463,7 @@
             <div class="flex items-center justify-between">
                 <div>
                     <h2 class="text-base font-black text-white">مقالات و سئو</h2>
-                    <p class="text-[10.5px] text-slate-500">تولید محتوا، اسلایدها و لینک‌سازی وبلاگ</p>
+                    <p class="text-[9px] text-slate-500">تولید محتوا، اسلایدها و لینک‌سازی وبلاگ</p>
                 </div>
                 <button onclick="openArticleModal()" class="lg-btn-liquid lg-keep-dark bg-amber-500 text-slate-950 font-black px-3 py-1.5 rounded-xl text-[11px] flex items-center gap-1 shadow-md">
                     <i data-lucide="file-plus" class="w-3.5 h-3.5"></i> مقاله جدید
@@ -474,11 +472,11 @@
 
             <div class="grid grid-cols-2 gap-2">
                 <div class="glass-card rounded-xl p-3 text-center">
-                    <span class="text-[10.5px] text-slate-400 block mb-0.5">مقالات منتشر شده</span>
+                    <span class="text-[9px] text-slate-400 block mb-0.5">مقالات منتشر شده</span>
                     <span id="stat-articles-count" class="text-sm font-black text-white">۰</span>
                 </div>
                 <div class="glass-card rounded-xl p-3 text-center">
-                    <span class="text-[10.5px] text-slate-400 block mb-0.5">دسته‌بندی‌های فعال محتوا</span>
+                    <span class="text-[9px] text-slate-400 block mb-0.5">دسته‌بندی‌های فعال محتوا</span>
                     <span id="stat-articles-cat-count" class="text-sm font-black text-amber-400">۰</span>
                 </div>
             </div>
@@ -491,7 +489,7 @@
             <div class="flex flex-wrap items-center justify-between gap-2">
                 <div>
                     <h2 class="text-base font-black text-white">محصولات و شیت انبار</h2>
-                    <p class="text-[10.5px] text-slate-500">فیلدهای تخصصی (SAE، API، حجم، سود و اتصال به ترب)</p>
+                    <p class="text-[9px] text-slate-500">فیلدهای تخصصی (SAE، API، حجم، سود و اتصال به ترب)</p>
                 </div>
                 <div class="flex items-center gap-1.5">
                     <button type="button" onclick="exportProductsCSV(this)" class="lg-btn-liquid lg-icon-pill text-[10px] font-black px-3">
@@ -514,7 +512,7 @@
             <div class="flex items-center justify-between gap-2">
                 <div>
                     <h2 class="text-base font-black text-white">تیم ادمین و متصدیان سرویس</h2>
-                    <p class="text-[10.5px] text-slate-500">سطوح دسترسی، فعالیت‌ها و کارشناسان فنی</p>
+                    <p class="text-[9px] text-slate-500">سطوح دسترسی، فعالیت‌ها و کارشناسان فنی</p>
                 </div>
                 <button onclick="openAdminModal()" class="lg-btn-liquid lg-keep-dark bg-amber-500 text-slate-950 font-black px-3 py-1.5 rounded-xl text-[11px] flex items-center gap-1 shadow-md">
                     <i data-lucide="user-plus" class="w-3.5 h-3.5"></i> ادمین جدید
@@ -523,15 +521,15 @@
 
             <div class="grid grid-cols-3 gap-2">
                 <div class="glass-card rounded-xl p-2.5 text-center">
-                    <span class="text-[10.5px] text-slate-400 block mb-0.5">کل اعضای تیم</span>
+                    <span class="text-[9px] text-slate-400 block mb-0.5">کل اعضای تیم</span>
                     <span id="stat-admins-total" class="text-sm font-black text-white">۰</span>
                 </div>
                 <div class="glass-card rounded-xl p-2.5 text-center">
-                    <span class="text-[10.5px] text-slate-400 block mb-0.5">ادمین ارشد</span>
+                    <span class="text-[9px] text-slate-400 block mb-0.5">ادمین ارشد</span>
                     <span id="stat-admins-super" class="text-sm font-black text-amber-400">۰</span>
                 </div>
                 <div class="glass-card rounded-xl p-2.5 text-center">
-                    <span class="text-[10.5px] text-slate-400 block mb-0.5">متصدی فعال</span>
+                    <span class="text-[9px] text-slate-400 block mb-0.5">متصدی فعال</span>
                     <span id="stat-admins-active" class="text-sm font-black text-emerald-400">۰</span>
                 </div>
             </div>
@@ -653,19 +651,19 @@
         <div class="lg-float-nav p-1.5 flex items-center justify-between" data-lg-float-nav>
             <div class="lg-nav-pill-bg"></div>
             <button class="nav-item active flex-1" data-page="dashboard" onclick="switchPage('dashboard')">
-                <i data-lucide="layout-dashboard" class="w-4 h-4"></i><span class="text-[10.5px] font-bold">میزکار</span>
+                <i data-lucide="layout-dashboard" class="w-4 h-4"></i><span class="text-[9px] font-bold">میزکار</span>
             </button>
             <button class="nav-item flex-1" data-page="bookings" onclick="switchPage('bookings')">
-                <i data-lucide="calendar-check" class="w-4 h-4"></i><span class="text-[10.5px] font-bold">کانبان</span>
+                <i data-lucide="calendar-check" class="w-4 h-4"></i><span class="text-[9px] font-bold">کانبان</span>
             </button>
             <button class="nav-item flex-1" data-page="cars" onclick="switchPage('cars')">
-                <i data-lucide="car" class="w-4 h-4"></i><span class="text-[10.5px] font-bold">خودروها</span>
+                <i data-lucide="car" class="w-4 h-4"></i><span class="text-[9px] font-bold">خودروها</span>
             </button>
             <button class="nav-item flex-1" data-page="products" onclick="switchPage('products')">
-                <i data-lucide="package" class="w-4 h-4"></i><span class="text-[10.5px] font-bold">انبار</span>
+                <i data-lucide="package" class="w-4 h-4"></i><span class="text-[9px] font-bold">انبار</span>
             </button>
             <button class="nav-item flex-1" data-page="inbox" onclick="switchPage('inbox')">
-                <i data-lucide="inbox" class="w-4 h-4"></i><span class="text-[10.5px] font-bold">پیام‌ها</span>
+                <i data-lucide="inbox" class="w-4 h-4"></i><span class="text-[9px] font-bold">پیام‌ها</span>
             </button>
         </div>
     </div>
@@ -673,7 +671,7 @@
 
 <!-- ==================== ۱، ۲، ۳، ۴، ۵. مودال ثبت سریع سرویس مشتری ==================== -->
 <div id="quick-service-modal" class="modal-backdrop hidden">
-    <div class="kome-modal-card p-4 rounded-3xl max-w-md w-full space-y-2.5 max-h-[96vh] overflow-y-auto">
+    <div class="bg-slate-900 border border-amber-500/30 p-4 rounded-3xl max-w-md w-full space-y-2.5 max-h-[96vh] overflow-y-auto">
         <div class="flex items-center justify-between pb-1 border-b border-slate-800">
             <h4 class="text-xs font-black text-white flex items-center gap-1.5">
                 <i data-lucide="wrench" class="w-3.5 h-3.5 text-amber-500"></i> ثبت سرویس سریع (اتوماتیک پیامک)
@@ -686,7 +684,7 @@
             <div class="grid grid-cols-12 gap-1.5">
                 <!-- کادر اول: شماره مشتری جدید یا دارای پرونده -->
                 <div class="relative col-span-5">
-                    <label class="block text-[10px] text-slate-400 mb-0.5 flex items-center gap-1 whitespace-nowrap overflow-hidden">
+                    <label class="block text-[8px] text-slate-400 mb-0.5 flex items-center gap-1 whitespace-nowrap overflow-hidden">
                         <i data-lucide="phone" class="w-2.5 h-2.5 text-amber-400 shrink-0"></i> شماره مشتری
                     </label>
                     <input id="qs-phone" type="tel" inputmode="numeric" dir="ltr" oninput="searchQuickServiceCustomer()" placeholder="09..." class="w-full bg-slate-950 border border-slate-800 text-[11px] rounded-xl px-1.5 text-slate-100 font-bold text-center focus:border-amber-500 focus:outline-none h-[36px]">
@@ -695,7 +693,7 @@
 
                 <!-- کادر روبه‌رویی: ثبت شماره پلاک -->
                 <div class="col-span-7">
-                    <label class="block text-[10px] text-slate-400 mb-0.5 flex items-center gap-1">
+                    <label class="block text-[8px] text-slate-400 mb-0.5 flex items-center gap-1">
                         <i data-lucide="car" class="w-2.5 h-2.5 text-amber-400 shrink-0"></i> شماره پلاک خودرو
                     </label>
                     <div class="plate-box">
@@ -713,14 +711,14 @@
             </div>
 
             <!-- نمایش پرونده یافت‌شده -->
-            <div id="qs-found-tag" class="hidden text-[10.5px] text-emerald-400 bg-emerald-500/10 border border-emerald-500/25 rounded-lg px-2 py-1 flex items-center gap-1">
+            <div id="qs-found-tag" class="hidden text-[9px] text-emerald-400 bg-emerald-500/10 border border-emerald-500/25 rounded-lg px-2 py-1 flex items-center gap-1">
                 <i data-lucide="check-circle-2" class="w-3 h-3 shrink-0"></i>
                 <span id="qs-found-text"></span>
             </div>
 
             <!-- نمایش فرم کوتاه مشتری جدید (فقط وقتی شماره در پرونده‌ها نباشد) -->
             <div id="qs-new-customer-fields" class="hidden bg-amber-500/5 border border-amber-500/25 rounded-xl p-2 space-y-1.5">
-                <div class="text-[10.5px] text-amber-300 font-bold flex items-center gap-1">
+                <div class="text-[9px] text-amber-300 font-bold flex items-center gap-1">
                     <i data-lucide="user-plus" class="w-3 h-3 shrink-0"></i> مشتری جدید — با ثبت سرویس، پرونده ایجاد می‌شود
                 </div>
                 <div class="grid grid-cols-2 gap-1.5">
@@ -733,15 +731,15 @@
         <!-- بند ۱: کیلومتر فعلی و بعدی (+5000) -->
         <div class="grid grid-cols-3 gap-1.5">
             <div>
-                <label class="block text-[10px] text-slate-400 mb-0.5">تاریخ ثبت</label>
+                <label class="block text-[8px] text-slate-400 mb-0.5">تاریخ ثبت</label>
                 <input id="qs-date" class="w-full bg-slate-950 border border-slate-800 text-[10px] rounded-lg p-1.5 text-amber-400 font-bold focus:outline-none text-center">
             </div>
             <div>
-                <label class="block text-[10px] text-slate-400 mb-0.5">کیلومتر فعلی *</label>
+                <label class="block text-[8px] text-slate-400 mb-0.5">کیلومتر فعلی *</label>
                 <input id="qs-km" type="number" oninput="qsAutoNextKm()" placeholder="مثلاً: 125000" class="w-full bg-slate-950 border border-slate-800 text-[10px] rounded-lg p-1.5 text-white font-bold focus:border-amber-500 focus:outline-none text-center">
             </div>
             <div>
-                <label class="block text-[10px] text-amber-400 mb-0.5">سرویس بعدی (+۵۰۰۰)</label>
+                <label class="block text-[8px] text-amber-400 mb-0.5">سرویس بعدی (+۵۰۰۰)</label>
                 <input id="qs-next-km" type="number" class="w-full bg-slate-950 border border-amber-500/40 text-[10px] rounded-lg p-1.5 text-amber-300 font-bold focus:outline-none text-center">
             </div>
         </div>
@@ -753,13 +751,13 @@
             </span>
             <div class="grid grid-cols-2 gap-2">
                 <div>
-                    <label class="block text-[10px] text-slate-400 mb-0.5">۱. انتخاب برند سازنده</label>
+                    <label class="block text-[8px] text-slate-400 mb-0.5">۱. انتخاب برند سازنده</label>
                     <select id="qs-oil-brand-select" onchange="onQsOilBrandChange()" class="custom-select w-full">
                         <option value="">-- انتخاب برند --</option>
                     </select>
                 </div>
                 <div>
-                    <label class="block text-[10px] text-slate-400 mb-0.5">۲. مدل روغن و درجه کیفی</label>
+                    <label class="block text-[8px] text-slate-400 mb-0.5">۲. مدل روغن و درجه کیفی</label>
                     <select id="qs-oil-product-select" onchange="onQsOilProductChange()" class="custom-select w-full" disabled>
                         <option value="">-- ابتدا برند را انتخاب کنید --</option>
                     </select>
@@ -770,8 +768,8 @@
             <div id="qs-oil-specs-badge" class="hidden bg-amber-500/10 border border-amber-500/30 rounded-xl p-2 flex items-center justify-between text-[10px]">
                 <div class="flex items-center gap-2 flex-wrap">
                     <span class="text-amber-300 font-bold" id="qs-oil-display-name">—</span>
-                    <span class="bg-slate-900 border border-amber-500/40 px-1.5 py-0.5 rounded text-[10.5px] text-slate-300">SAE: <strong id="qs-oil-display-sae" class="text-white">—</strong></span>
-                    <span class="bg-slate-900 border border-amber-500/40 px-1.5 py-0.5 rounded text-[10.5px] text-slate-300">API: <strong id="qs-oil-display-api" class="text-amber-400">—</strong></span>
+                    <span class="bg-slate-900 border border-amber-500/40 px-1.5 py-0.5 rounded text-[9px] text-slate-300">SAE: <strong id="qs-oil-display-sae" class="text-white">—</strong></span>
+                    <span class="bg-slate-900 border border-amber-500/40 px-1.5 py-0.5 rounded text-[9px] text-slate-300">API: <strong id="qs-oil-display-api" class="text-amber-400">—</strong></span>
                 </div>
                 <span id="qs-oil-display-price" class="text-emerald-400 font-bold">۰ تومان</span>
             </div>
@@ -825,11 +823,11 @@
         <!-- بند ۵: مبلغ کل فاکتور به صورت دستی توسط شما -->
         <div class="grid grid-cols-2 gap-2 border-t border-slate-800/80 pt-2">
             <div>
-                <label class="block text-[10px] text-amber-400 mb-0.5">مبلغ کل فاکتور (تومان)</label>
+                <label class="block text-[8px] text-amber-400 mb-0.5">مبلغ کل فاکتور (تومان)</label>
                 <input id="qs-total" type="number" placeholder="مبلغ فاکتور را وارد کنید..." class="w-full bg-slate-950 border border-amber-500/40 text-xs rounded-xl p-2 text-amber-300 font-bold focus:outline-none text-center">
             </div>
             <div>
-                <label class="block text-[10px] text-slate-400 mb-0.5">تخفیف ویژه مشتری (تومان)</label>
+                <label class="block text-[8px] text-slate-400 mb-0.5">تخفیف ویژه مشتری (تومان)</label>
                 <input id="qs-discount" type="number" placeholder="۰" class="w-full bg-slate-950 border border-slate-800 text-xs rounded-xl p-2 text-slate-100 focus:border-amber-500 focus:outline-none text-center">
             </div>
         </div>
@@ -843,7 +841,7 @@
 <!-- ==================== بند ۷ و ۹. مودال ایجاد محصول جدید با فرم داینامیک بر اساس دسته‌بندی ==================== -->
 <!-- ==================== مودال انتخاب حرف پلاک (هماهنگ با تم سایت) ==================== -->
 <div id="plate-letter-modal" class="modal-backdrop hidden" style="z-index:60;" onclick="if(event.target===this) closePlateLetterPicker()">
-    <div class="kome-modal-card p-4 rounded-3xl max-w-xs w-full space-y-3 shadow-2xl">
+    <div class="bg-[#080d1a]/95 backdrop-blur-xl border border-amber-500/35 p-4 rounded-3xl max-w-xs w-full space-y-3 shadow-2xl">
         <div class="flex items-center justify-between pb-1.5 border-b border-slate-800/80">
             <h4 class="text-xs font-black text-amber-400 flex items-center gap-1.5">
                 <i data-lucide="car" class="w-3.5 h-3.5"></i> انتخاب حرف پلاک
@@ -855,11 +853,11 @@
 </div>
 
 <div id="product-modal" class="modal-backdrop hidden">
-    <div class="kome-modal-card p-5 rounded-3xl max-w-md w-full space-y-3.5 max-h-[92vh] overflow-y-auto">
+    <div class="bg-slate-900 border border-amber-500/30 p-5 rounded-3xl max-w-md w-full space-y-3.5 max-h-[92vh] overflow-y-auto">
         <div class="flex items-center justify-between pb-2 border-b border-slate-800">
             <div>
                 <h4 class="text-sm font-bold text-white">ایجاد و ویرایش محصول سئو شده</h4>
-                <p class="text-[10.5px] text-slate-500">فیلدهای استاندارد فنی، اتصال به ترب و شیت انبار</p>
+                <p class="text-[9px] text-slate-500">فیلدهای استاندارد فنی، اتصال به ترب و شیت انبار</p>
             </div>
             <button onclick="closeModal('product-modal')" class="text-slate-500 hover:text-white"><i data-lucide="x" class="w-4 h-4"></i></button>
         </div>
@@ -869,10 +867,10 @@
             <div class="flex items-center justify-between">
                 <label class="text-[10px] font-bold text-amber-400">۱. ابتدا دسته‌بندی محصول را مشخص کنید *</label>
                 <div class="flex items-center gap-1.5">
-                    <button type="button" onclick="openAddCategoryModal('product')" class="text-[10.5px] bg-amber-500/20 text-amber-400 hover:bg-amber-500/30 px-2 py-0.5 rounded-lg border border-amber-500/30 flex items-center gap-0.5">
+                    <button type="button" onclick="openAddCategoryModal('product')" class="text-[9px] bg-amber-500/20 text-amber-400 hover:bg-amber-500/30 px-2 py-0.5 rounded-lg border border-amber-500/30 flex items-center gap-0.5">
                         <i data-lucide="plus" class="w-3 h-3"></i> دسته‌بندی جدید +
                     </button>
-                    <button type="button" onclick="confirmDeleteCategory('product')" class="text-[10.5px] bg-rose-500/20 text-rose-400 hover:bg-rose-500/30 px-2 py-0.5 rounded-lg border border-rose-500/30 flex items-center gap-0.5">
+                    <button type="button" onclick="confirmDeleteCategory('product')" class="text-[9px] bg-rose-500/20 text-rose-400 hover:bg-rose-500/30 px-2 py-0.5 rounded-lg border border-rose-500/30 flex items-center gap-0.5">
                         <i data-lucide="trash-2" class="w-3 h-3"></i> حذف دسته‌بندی -
                     </button>
                 </div>
@@ -884,37 +882,37 @@
         <div id="dynamic-product-form" class="space-y-2.5">
             <div class="grid grid-cols-2 gap-2">
                 <div>
-                    <label class="block text-[10.5px] text-slate-400 mb-0.5">کد اختصاصی محصول (SKU)</label>
+                    <label class="block text-[9px] text-slate-400 mb-0.5">کد اختصاصی محصول (SKU)</label>
                     <input id="prd-sku" placeholder="مثلاً: OIL-1040-01" class="w-full bg-slate-950 border border-slate-800 text-xs rounded-xl p-2 text-white focus:outline-none">
                 </div>
                 <div>
-                    <label class="block text-[10.5px] text-slate-400 mb-0.5">برند سازنده *</label>
+                    <label class="block text-[9px] text-slate-400 mb-0.5">برند سازنده *</label>
                     <input id="prd-brand" placeholder="بهران، نفت پارس، کاسترول..." class="w-full bg-slate-950 border border-slate-800 text-xs rounded-xl p-2 text-white focus:outline-none">
                 </div>
             </div>
 
             <div>
-                <label class="block text-[10.5px] text-slate-400 mb-0.5">نام محصول *</label>
+                <label class="block text-[9px] text-slate-400 mb-0.5">نام محصول *</label>
                 <input id="prd-name" placeholder="مثلاً: سوپر پیشتاز، فلومکس، رانا..." class="w-full bg-slate-950 border border-slate-800 text-xs rounded-xl p-2 text-white focus:outline-none">
             </div>
 
             <div>
-                <label class="block text-[10.5px] text-slate-400 mb-0.5">مدل / سری (اختیاری)</label>
+                <label class="block text-[9px] text-slate-400 mb-0.5">مدل / سری (اختیاری)</label>
                 <input id="prd-series" placeholder="مثلاً: پلاس (+)، ECO، پریمیوم..." class="w-full bg-slate-950 border border-slate-800 text-xs rounded-xl p-2 text-slate-300 focus:outline-none">
             </div>
 
             <!-- مشخصات اختصاصی روغن‌ها طبق جدول ارسالی شما (SAE، API و حجم) -->
             <div id="oil-fields-group" class="grid grid-cols-3 gap-2 bg-slate-950/40 p-2.5 rounded-xl border border-slate-800/80">
                 <div>
-                    <label class="block text-[10.5px] text-amber-400 mb-0.5">حجم (لیتر)</label>
+                    <label class="block text-[9px] text-amber-400 mb-0.5">حجم (لیتر)</label>
                     <input id="prd-volume" placeholder="4 یا 3.5 یا 5" class="w-full bg-slate-950 border border-slate-800 text-xs rounded-lg p-1.5 text-center text-white focus:outline-none">
                 </div>
                 <div>
-                    <label class="block text-[10.5px] text-amber-400 mb-0.5">ویسکوزیته SAE</label>
+                    <label class="block text-[9px] text-amber-400 mb-0.5">ویسکوزیته SAE</label>
                     <input id="prd-sae" placeholder="10W-40" class="w-full bg-slate-950 border border-slate-800 text-xs rounded-lg p-1.5 text-center text-white focus:outline-none">
                 </div>
                 <div>
-                    <label class="block text-[10.5px] text-amber-400 mb-0.5">سطح کیفی API</label>
+                    <label class="block text-[9px] text-amber-400 mb-0.5">سطح کیفی API</label>
                     <input id="prd-api" placeholder="SL یا SN plus" class="w-full bg-slate-950 border border-slate-800 text-xs rounded-lg p-1.5 text-center text-amber-300 font-bold focus:outline-none">
                 </div>
             </div>
@@ -924,15 +922,15 @@
                 <span class="text-[10px] font-bold text-slate-300 block">قیمت‌گذاری و انبارداری (تومان)</span>
                 <div class="grid grid-cols-3 gap-1.5">
                     <div>
-                        <label class="block text-[10px] text-slate-400 mb-0.5">قیمت خرید ادمین</label>
+                        <label class="block text-[8px] text-slate-400 mb-0.5">قیمت خرید ادمین</label>
                         <input id="prd-buy" type="number" oninput="calculateProductMargins()" placeholder="680000" class="w-full bg-slate-950 border border-slate-800 text-xs rounded-lg p-2 text-slate-300 focus:outline-none">
                     </div>
                     <div>
-                        <label class="block text-[10px] text-emerald-400 mb-0.5">قیمت فروش سایت *</label>
+                        <label class="block text-[8px] text-emerald-400 mb-0.5">قیمت فروش سایت *</label>
                         <input id="prd-sell" type="number" oninput="calculateProductMargins()" placeholder="850000" class="w-full bg-slate-950 border border-slate-800 text-xs rounded-lg p-2 text-emerald-400 font-bold focus:outline-none">
                     </div>
                     <div>
-                        <label class="block text-[10px] text-slate-400 mb-0.5">موجودی انبار</label>
+                        <label class="block text-[8px] text-slate-400 mb-0.5">موجودی انبار</label>
                         <input id="prd-stock" type="number" value="10" class="w-full bg-slate-950 border border-slate-800 text-xs rounded-lg p-2 text-white text-center focus:outline-none">
                     </div>
                 </div>
@@ -951,7 +949,7 @@
 
             <!-- تصویر محصول -->
             <div>
-                <label class="block text-[10.5px] text-slate-400 mb-1">تصویر شاخص محصول</label>
+                <label class="block text-[9px] text-slate-400 mb-1">تصویر شاخص محصول</label>
                 <div class="img-upload-box" onclick="document.getElementById('prd-img-file').click()">
                     <i data-lucide="upload-cloud" class="w-5 h-5 text-amber-500 mx-auto mb-1"></i>
                     <span class="text-[11px] text-amber-400 font-bold block">انتخاب و آپلود تصویر</span>
@@ -974,7 +972,7 @@
 
             <!-- توضیحات -->
             <div>
-                <label class="block text-[10.5px] text-slate-400 mb-0.5">توضیحات و مشخصات فنی</label>
+                <label class="block text-[9px] text-slate-400 mb-0.5">توضیحات و مشخصات فنی</label>
                 <textarea id="prd-description" rows="2" placeholder="توضیحات فنی، استانداردهای خودروساز و نوع مصرف..." class="w-full bg-slate-950 border border-slate-800 text-xs rounded-xl p-2 text-slate-200 focus:outline-none"></textarea>
             </div>
 
@@ -987,7 +985,7 @@
 
 <!-- ==================== بند ۶. مودال مقالات با منوی سفارشی و دکمه‌های + و - دسته‌بندی ==================== -->
 <div id="article-modal" class="modal-backdrop hidden">
-    <div class="kome-modal-card p-5 rounded-3xl max-w-md w-full space-y-3 max-h-[92vh] overflow-y-auto">
+    <div class="bg-slate-900 border border-amber-500/30 p-5 rounded-3xl max-w-md w-full space-y-3 max-h-[92vh] overflow-y-auto">
         <div class="flex items-center justify-between pb-2 border-b border-slate-800">
             <h4 class="text-sm font-bold text-white flex items-center gap-1.5"><i data-lucide="file-text" class="w-4 h-4 text-amber-500"></i> ثبت و انتشار مقاله جدید</h4>
             <button onclick="closeModal('article-modal')" class="text-slate-500 hover:text-white"><i data-lucide="x" class="w-4 h-4"></i></button>
@@ -1002,10 +1000,10 @@
             <div class="flex items-center justify-between">
                 <label class="text-[10px] text-slate-400">دسته‌بندی محتوا</label>
                 <div class="flex items-center gap-1">
-                    <button type="button" onclick="openAddCategoryModal('article')" class="text-[10.5px] bg-amber-500/20 text-amber-400 px-2 py-0.5 rounded-md border border-amber-500/30 flex items-center gap-0.5">
+                    <button type="button" onclick="openAddCategoryModal('article')" class="text-[9px] bg-amber-500/20 text-amber-400 px-2 py-0.5 rounded-md border border-amber-500/30 flex items-center gap-0.5">
                         <i data-lucide="plus" class="w-3 h-3"></i> دسته‌بندی جدید +
                     </button>
-                    <button type="button" onclick="confirmDeleteCategory('article')" class="text-[10.5px] bg-rose-500/20 text-rose-400 px-2 py-0.5 rounded-md border border-rose-500/30 flex items-center gap-0.5">
+                    <button type="button" onclick="confirmDeleteCategory('article')" class="text-[9px] bg-rose-500/20 text-rose-400 px-2 py-0.5 rounded-md border border-rose-500/30 flex items-center gap-0.5">
                         <i data-lucide="trash-2" class="w-3 h-3"></i> حذف دسته‌بندی -
                     </button>
                 </div>
@@ -1034,7 +1032,7 @@
 
 <!-- ==================== مودال‌های سفارشی افزودن و تایید حذف دسته‌بندی ==================== -->
 <div id="add-category-modal" class="modal-backdrop hidden">
-    <div class="kome-modal-card p-5 rounded-3xl max-w-xs w-full space-y-3">
+    <div class="bg-slate-900 border border-amber-500/30 p-5 rounded-3xl max-w-xs w-full space-y-3">
         <div class="flex items-center justify-between">
             <h4 class="text-xs font-bold text-white flex items-center gap-1">
                 <i data-lucide="folder-plus" class="w-4 h-4 text-amber-500"></i> افزودن دسته‌بندی جدید
@@ -1069,7 +1067,7 @@
 
 <!-- ==================== بند ۸. مودال ایجاد ادمین جدید ==================== -->
 <div id="admin-modal" class="modal-backdrop hidden">
-    <div class="kome-modal-card p-5 rounded-3xl max-w-xs w-full space-y-3">
+    <div class="bg-slate-900 border border-amber-500/30 p-5 rounded-3xl max-w-xs w-full space-y-3">
         <div class="flex items-center justify-between">
             <h4 class="text-xs font-bold text-white">افزودن کارشناس ادمین جدید</h4>
             <button onclick="closeModal('admin-modal')" class="text-slate-500 hover:text-white"><i data-lucide="x" class="w-4 h-4"></i></button>
@@ -1087,13 +1085,13 @@
 
 <!-- مودال جزئیات خودرو -->
 <div id="car-detail-modal" class="modal-backdrop hidden">
-    <div class="kome-modal-card p-5 rounded-3xl max-w-sm w-full space-y-3 max-h-[92vh] overflow-y-auto">
+    <div class="bg-slate-900 border border-amber-500/30 p-5 rounded-3xl max-w-sm w-full space-y-3 max-h-[92vh] overflow-y-auto">
         <div class="flex items-center justify-between">
             <h4 id="car-detail-title" class="text-xs font-bold text-white flex items-center gap-1.5"></h4>
             <button onclick="closeModal('car-detail-modal')" class="text-slate-500 hover:text-white"><i data-lucide="x" class="w-4 h-4"></i></button>
         </div>
         <div class="bg-slate-950/60 border border-slate-800 rounded-xl p-2.5 flex items-center justify-between gap-2">
-            <span id="car-detail-link" class="text-[10.5px] text-slate-400 truncate flex-1"></span>
+            <span id="car-detail-link" class="text-[9px] text-slate-400 truncate flex-1"></span>
             <button onclick="copyCarLink()" class="text-amber-400 text-[10px] font-bold shrink-0">کپی لینک</button>
         </div>
         <button id="btn-send-sms" onclick="sendCarLinkSms()" class="w-full bg-amber-500 hover:bg-amber-400 text-slate-950 font-black py-2.5 rounded-xl text-xs flex items-center justify-center gap-1.5">
@@ -1108,7 +1106,7 @@
 
 <!-- مودال مشتری جدید -->
 <div id="customer-modal" class="modal-backdrop hidden">
-    <div class="kome-modal-card p-5 rounded-3xl max-w-xs w-full space-y-3">
+    <div class="bg-slate-900 border border-amber-500/30 p-5 rounded-3xl max-w-xs w-full space-y-3">
         <div class="flex items-center justify-between">
             <h4 class="text-xs font-bold text-white">مشتری و خودرو جدید</h4>
             <button onclick="closeModal('customer-modal')" class="text-slate-500 hover:text-white"><i data-lucide="x" class="w-4 h-4"></i></button>
@@ -1123,7 +1121,7 @@
 
 <!-- مودال هشدارها -->
 <div id="alerts-modal" class="modal-backdrop hidden">
-    <div class="kome-modal-card p-5 rounded-3xl max-w-xs w-full space-y-3 max-h-[80vh] overflow-y-auto">
+    <div class="bg-slate-900 border border-amber-500/30 p-5 rounded-3xl max-w-xs w-full space-y-3 max-h-[80vh] overflow-y-auto">
         <div class="flex items-center justify-between">
             <h4 class="text-xs font-bold text-white flex items-center gap-1.5"><i data-lucide="bell" class="w-4 h-4 text-amber-500"></i> پیام‌ها و اعلان‌ها</h4>
             <button onclick="closeModal('alerts-modal')" class="text-slate-500"><i data-lucide="x" class="w-4 h-4"></i></button>
@@ -2046,7 +2044,7 @@ function renderProducts(){
             </div>
             <div class="text-left shrink-0">
                 <div class="text-xs text-emerald-400 font-black">${faNum(Number(p.sell_price||0).toLocaleString('fa-IR'))} ت</div>
-                ${profit ? `<div class="text-[10.5px] text-slate-400">سود: +${faNum(profit.toLocaleString('fa-IR'))}</div>`:''}
+                ${profit ? `<div class="text-[9px] text-slate-400">سود: +${faNum(profit.toLocaleString('fa-IR'))}</div>`:''}
             </div>
         </div>`;
     }).join('');
@@ -2105,9 +2103,9 @@ function renderArticles(){
         <div class="glass-card rounded-2xl p-3 flex items-center justify-between">
             <div>
                 <span class="text-xs font-bold text-white block">${a.title}</span>
-                <span class="text-[10.5px] text-slate-400 mt-0.5 block">${a.category} • تاریخ: ${a.date}</span>
+                <span class="text-[9px] text-slate-400 mt-0.5 block">${a.category} • تاریخ: ${a.date}</span>
             </div>
-            <span class="text-[10.5px] text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-full border border-emerald-500/20">منتشر شده</span>
+            <span class="text-[9px] text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-full border border-emerald-500/20">منتشر شده</span>
         </div>`).join('');
 }
 
@@ -2145,11 +2143,11 @@ function renderAdmins(){
                 </div>
                 <div>
                     <span class="text-xs font-bold text-white block">${a.full_name}</span>
-                    <span class="text-[10.5px] text-amber-400 mt-0.5 block">${a.role}</span>
+                    <span class="text-[9px] text-amber-400 mt-0.5 block">${a.role}</span>
                 </div>
             </div>
             <div class="flex items-center gap-2">
-                <span class="text-[10.5px] bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 px-2 py-0.5 rounded-full">فعال</span>
+                <span class="text-[9px] bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 px-2 py-0.5 rounded-full">فعال</span>
             </div>
         </div>`).join('');
     lucide.createIcons();
@@ -2195,7 +2193,7 @@ function renderCarsList(){
                 <div class="text-[10px] text-slate-400 mt-0.5">${car.customer?.full_name||'—'} • ${car.customer?.phone||'—'}</div>
             </div>
             <div class="text-left">
-                <span class="text-[10.5px] bg-amber-500/10 text-amber-400 px-2 py-1 rounded-full border border-amber-500/20 block">${faNum(car.current_km)} KM</span>
+                <span class="text-[9px] bg-amber-500/10 text-amber-400 px-2 py-1 rounded-full border border-amber-500/20 block">${faNum(car.current_km)} KM</span>
             </div>
         </button>`).join('');
     lucide.createIcons();
@@ -2313,16 +2311,16 @@ function renderBookings(){
                     <div class="lg-kanban-card space-y-1.5" draggable="true" ondragstart="onBookingDragStart(event, '${lgEsc(b.id)}')">
                         <div class="flex items-start justify-between gap-1.5">
                             <span class="text-[11px] font-black text-white leading-snug">${lgEsc(b.customer_name || 'مشتری')}</span>
-                            <span class="text-[10.5px] text-amber-400 font-bold shrink-0">${lgEsc(b.preferred_time || '')}</span>
+                            <span class="text-[9px] text-amber-400 font-bold shrink-0">${lgEsc(b.preferred_time || '')}</span>
                         </div>
                         <div class="text-[10px] text-slate-400">${lgEsc(b.car || 'خودرو')} • ${lgEsc(b.phone || '—')}</div>
-                        ${b.preferred_date ? `<div class="text-[10.5px] text-slate-500">${lgEsc(b.preferred_date)}</div>` : ''}
-                        ${b.notes ? `<div class="text-[10.5px] text-slate-400 bg-black/20 rounded-xl p-1.5">${lgEsc(b.notes)}</div>` : ''}
+                        ${b.preferred_date ? `<div class="text-[9px] text-slate-500">${lgEsc(b.preferred_date)}</div>` : ''}
+                        ${b.notes ? `<div class="text-[9px] text-slate-400 bg-black/20 rounded-xl p-1.5">${lgEsc(b.notes)}</div>` : ''}
                         <div class="flex items-center justify-between pt-1 border-t border-white/5">
                             <button type="button" class="lg-stage-btn" ${sIdx === 0 ? 'disabled style="opacity:0.35"' : `onclick="moveBookingStatus('${lgEsc(b.id)}','${BOOKING_STAGES[sIdx-1]}')"`} title="مرحله قبل">
                                 <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
                             </button>
-                            <span class="text-[10.5px] text-slate-500 font-bold">جابه‌جایی</span>
+                            <span class="text-[9px] text-slate-500 font-bold">جابه‌جایی</span>
                             <button type="button" class="lg-stage-btn" ${sIdx === BOOKING_STAGES.length-1 ? 'disabled style="opacity:0.35"' : `onclick="moveBookingStatus('${lgEsc(b.id)}','${BOOKING_STAGES[sIdx+1]}')"`} title="مرحله بعد">
                                 <i data-lucide="chevron-left" class="w-3.5 h-3.5"></i>
                             </button>
@@ -2352,16 +2350,16 @@ function renderBookings(){
                 <div class="lg-week-day ${idx === todayIdx ? 'is-today' : ''}">
                     <div class="flex items-center justify-between mb-2">
                         <span class="text-[10px] font-black ${idx === todayIdx ? 'text-amber-400' : 'text-white'}">${dayName}</span>
-                        ${idx === todayIdx ? '<span class="text-[10px] font-black px-1.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300">امروز</span>' : `<span class="text-[10.5px] text-slate-500">${faNum(dayItems.length)}</span>`}
+                        ${idx === todayIdx ? '<span class="text-[8px] font-black px-1.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300">امروز</span>' : `<span class="text-[9px] text-slate-500">${faNum(dayItems.length)}</span>`}
                     </div>
                     <div class="space-y-1.5">
                         ${dayItems.length === 0
-                            ? `<div class="text-[10.5px] text-slate-500 text-center py-4">آزاد</div>`
+                            ? `<div class="text-[9px] text-slate-500 text-center py-4">آزاد</div>`
                             : dayItems.map(b => `
                                 <div class="rounded-xl p-2 bg-white/5 border border-white/10 space-y-0.5">
                                     <div class="text-[10px] font-black text-white truncate">${lgEsc(b.customer_name || 'مشتری')}</div>
-                                    <div class="text-[10.5px] text-amber-400 font-bold">${lgEsc(b.preferred_time || 'تعیین نشده')}</div>
-                                    <div class="text-[10px] text-slate-400 truncate">${lgEsc(b.car || '')}</div>
+                                    <div class="text-[9px] text-amber-400 font-bold">${lgEsc(b.preferred_time || 'تعیین نشده')}</div>
+                                    <div class="text-[8px] text-slate-400 truncate">${lgEsc(b.car || '')}</div>
                                 </div>`).join('')}
                     </div>
                 </div>`;
@@ -2379,10 +2377,10 @@ function renderBookings(){
                 <div class="glass-card rounded-2xl p-3.5 space-y-2">
                     <div class="flex items-center justify-between gap-2">
                         <span class="text-xs font-black text-white">${lgEsc(b.customer_name||'مشتری')} (${lgEsc(b.car||'خودرو')})</span>
-                        <span class="text-[10.5px] px-2 py-0.5 rounded-full border font-bold ${bookingStageBadge(status)}">${status}</span>
+                        <span class="text-[9px] px-2 py-0.5 rounded-full border font-bold ${bookingStageBadge(status)}">${status}</span>
                     </div>
                     <div class="text-[10px] text-slate-400">تماس: ${lgEsc(b.phone||'—')} • زمان نوبت: ${lgEsc(b.preferred_date||'')} ${b.preferred_time ? 'ساعت ' + lgEsc(b.preferred_time) : ''}</div>
-                    ${b.notes ? `<div class="text-[10.5px] text-slate-400 bg-black/20 p-2 rounded-xl">${lgEsc(b.notes)}</div>`:''}
+                    ${b.notes ? `<div class="text-[9px] text-slate-400 bg-black/20 p-2 rounded-xl">${lgEsc(b.notes)}</div>`:''}
                     <div class="flex flex-wrap gap-1 pt-1">
                         ${BOOKING_STAGES.map(st => `<button type="button" onclick="moveBookingStatus('${lgEsc(b.id)}','${st}')" class="chip ${status===st?'sel':''}">${st}</button>`).join('')}
                     </div>
@@ -2635,38 +2633,36 @@ function renderAdminCharts(){
     }
 
     if(barWrap){
-        const stageColors = ['#f0a818', '#94a3b8', '#38bdf8', '#10b981'];
+        const stageColors = ['#f59e0b', '#6366f1', '#38bdf8', '#10b981'];
         const barLabels = ['در انتظار', 'تاییدشده', 'در حال انجام', 'تکمیل‌شده'];
         const values = BOOKING_STAGES.map(st => allBookings.filter(b => {
             const norm = BOOKING_STAGES.includes(b.status) ? b.status : 'در انتظار تایید';
             return norm === st;
         }).length);
         const maxBar = Math.max(1, ...values);
-        const W = 320, H = 158, padTop = 20, padBot = 28, slotW = (W - 36) / 4;
+        const W = 320, H = 158, padTop = 18, padBot = 26, slotW = (W - 36) / 4;
         const plotH = H - padTop - padBot;
 
-        const baseY = padTop + plotH;
-        const baseline = `<line x1="18" y1="${baseY}" x2="${W - 18}" y2="${baseY}" stroke="rgba(148,163,184,0.2)" stroke-dasharray="3 4" />`;
         const barsHtml = values.map((v, i) => {
-            const barH = v > 0 ? Math.max(12, (v / maxBar) * plotH) : 3;
+            const barH = v > 0 ? Math.max(10, (v / maxBar) * plotH) : 6;
             const bx = 18 + i * slotW + slotW * 0.22;
             const bw = slotW * 0.56;
-            const by = baseY - barH;
+            const by = padTop + plotH - barH;
             const tip = `${barLabels[i]}: ${faNum(v)} نوبت`;
             const xp = ((bx + bw / 2) / W) * 100;
             const yp = (by / H) * 100;
             return `
-                <rect x="${bx.toFixed(1)}" y="${by.toFixed(1)}" width="${bw.toFixed(1)}" height="${barH.toFixed(1)}" rx="${v > 0 ? 8 : 2}"
-                    fill="${stageColors[i]}" fill-opacity="${v > 0 ? '0.9' : '0.45'}" style="cursor:pointer;transition:all .25s ease"
+                <rect x="${bx.toFixed(1)}" y="${by.toFixed(1)}" width="${bw.toFixed(1)}" height="${barH.toFixed(1)}" rx="10"
+                    fill="${stageColors[i]}" fill-opacity="${v > 0 ? '0.9' : '0.22'}" style="cursor:pointer;transition:all .25s ease"
                     onmouseenter="showChartTip('bar-chart-tooltip','${lgEsc(tip)}',${xp.toFixed(1)},${yp.toFixed(1)})"
                     onmouseleave="hideChartTip('bar-chart-tooltip')"
                     onclick="showChartTip('bar-chart-tooltip','${lgEsc(tip)}',${xp.toFixed(1)},${yp.toFixed(1)})" />
-                <text x="${(bx + bw / 2).toFixed(1)}" y="${(by - 8).toFixed(1)}" text-anchor="middle">${faNum(v)}</text>
+                <text x="${(bx + bw / 2).toFixed(1)}" y="${(by - 5).toFixed(1)}" text-anchor="middle">${faNum(v)}</text>
                 <text x="${(bx + bw / 2).toFixed(1)}" y="${H - 6}" text-anchor="middle">${barLabels[i]}</text>
             `;
         }).join('');
 
-        barWrap.innerHTML = `<svg viewBox="0 0 ${W} ${H}" class="w-full h-full lg-chart-svg overflow-visible">${baseline}${barsHtml}</svg>`;
+        barWrap.innerHTML = `<svg viewBox="0 0 ${W} ${H}" class="w-full h-full lg-chart-svg overflow-visible">${barsHtml}</svg>`;
     }
 }
 
@@ -2837,7 +2833,7 @@ function renderInbox(){
             preview.innerHTML = items.slice(0, 3).map(it => `
                 <button type="button" onclick="switchPage('inbox')" class="w-full text-right rounded-xl p-2 bg-white/5 hover:bg-white/10 border ${it.unread ? 'border-amber-500/35' : 'border-white/5'} transition-colors">
                     <div class="text-[10px] font-black text-white truncate">${lgEsc(it.title)}</div>
-                    <div class="text-[10.5px] text-slate-400 truncate mt-0.5">${lgEsc(it.body)}</div>
+                    <div class="text-[9px] text-slate-400 truncate mt-0.5">${lgEsc(it.body)}</div>
                 </button>`).join('');
         }
     }
@@ -2860,7 +2856,7 @@ function renderInbox(){
                         ${it.unread ? '<span class="w-2 h-2 rounded-full bg-amber-400 shrink-0"></span>' : ''}
                     </div>
                     <p class="text-[10px] text-slate-400 mt-0.5">${lgEsc(it.body)}</p>
-                    ${it.meta ? `<span class="text-[10.5px] text-slate-500 mt-1 block">${lgEsc(it.meta)}</span>` : ''}
+                    ${it.meta ? `<span class="text-[9px] text-slate-500 mt-1 block">${lgEsc(it.meta)}</span>` : ''}
                 </div>
             </div>
             <div class="flex items-center gap-1 shrink-0">

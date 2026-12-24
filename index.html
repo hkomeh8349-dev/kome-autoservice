@@ -2,14 +2,13 @@
 <html lang="fa" dir="rtl">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="color-scheme" content="dark light">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <meta name="enamad" content="71752877" />
     <title>اتوسرویس کومه | Kome Auto Service</title>
 
     <!-- PWA Meta Tags -->
     <link rel="manifest" href="/manifest.json">
-    <meta name="theme-color" content="#07090d">
+    <meta name="theme-color" content="#030508">
     <link rel="icon" type="image/png" href="/favicon.png">
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -34,35 +33,53 @@
     <!-- Google Fonts: Vazirmatn -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;700;900&display=swap" rel="stylesheet">
     
     <!-- Icons & Animations -->
     <script src="https://unpkg.com/lucide@latest"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
 
-    <!-- Kome Precision Design System & UI Engine -->
+    <!-- Liquid Glass Design System & UI Sound Engine -->
     <link rel="stylesheet" href="/liquid-glass.css">
     <script src="/liquid-glass.js"></script>
 
     <style>
         body {
             font-family: 'Vazirmatn', sans-serif;
+            background-color: #030508;
             overflow-x: hidden;
             overflow-y: scroll;
         }
-        /* Clean status indicators (replaces heavy pulsing neon glow dots) */
-        .glow-dot-amber {
-            box-shadow: 0 0 0 3px var(--accent-soft);
+        .glass-card {
+            background: linear-gradient(135deg, rgba(15, 23, 42, 0.75) 0%, rgba(7, 11, 20, 0.9) 100%);
+            backdrop-filter: blur(28px);
+            -webkit-backdrop-filter: blur(28px);
+            border: 1px solid rgba(212, 165, 116, 0.18);
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.9), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
         }
-        .glow-dot-emerald {
-            box-shadow: 0 0 0 3px var(--emerald-soft);
+        .glass-card:hover {
+            border-color: rgba(212, 165, 116, 0.4);
+            box-shadow: 0 30px 70px rgba(212, 165, 116, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.15);
+            transform: translateY(-2px);
         }
+        @keyframes pulse-glow {
+            0%, 100% { transform: scale(1); opacity: 0.8; box-shadow: 0 0 12px rgba(245, 158, 11, 0.6); }
+            50% { transform: scale(1.2); opacity: 1; box-shadow: 0 0 24px rgba(245, 158, 11, 0.9); }
+        }
+        .glow-dot-amber { animation: pulse-glow 2.5s infinite; }
+
+        @keyframes pulse-glow-green {
+            0%, 100% { transform: scale(1); opacity: 0.8; box-shadow: 0 0 12px rgba(16, 185, 129, 0.6); }
+            50% { transform: scale(1.2); opacity: 1; box-shadow: 0 0 24px rgba(16, 185, 129, 0.9); }
+        }
+        .glow-dot-emerald { animation: pulse-glow-green 2s infinite; }
 
         .tab-content {
             display: none;
             opacity: 0;
-            transition: opacity 0.28s var(--spring-smooth);
+            transition: opacity 0.35s cubic-bezier(0.16, 1, 0.3, 1);
         }
         .tab-content.active {
             display: block;
@@ -70,162 +87,96 @@
         }
 
         .timeline-line {
-            background: linear-gradient(180deg, var(--line-accent) 0%, var(--line-subtle) 85%, transparent 100%);
+            background: linear-gradient(180deg, rgba(245, 158, 11, 0.5) 0%, rgba(245, 158, 11, 0.1) 85%, transparent 100%);
         }
 
         .accordion-content {
             max-height: 0;
             overflow: hidden;
-            transition: max-height 0.34s var(--spring-smooth), opacity 0.24s ease;
+            transition: max-height 0.4s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.3s ease;
             opacity: 0;
         }
         .accordion-content.open {
-            max-height: 420px;
+            max-height: 350px;
             opacity: 1;
         }
 
         .spinner-ring {
-            border: 2px solid var(--accent-soft);
-            border-left-color: var(--accent);
+            border: 2px solid rgba(139, 92, 246, 0.2);
+            border-left-color: #8b5cf6;
             border-radius: 50%;
             width: 16px;
             height: 16px;
-            flex-shrink: 0;
-            animation: spin 0.75s linear infinite;
+            animation: spin 0.8s linear infinite;
         }
         @keyframes spin {
-            to { transform: rotate(360deg); }
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* استایل سفارشی‌سازی تقویم فارسی برای تم تاریک شیک */
+        .datepicker-plot-area {
+            background-color: #090d16 !important;
+            border: 1px solid rgba(245, 158, 11, 0.3) !important;
+            border-radius: 1rem !important;
+            font-family: 'Vazirmatn', sans-serif !important;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.8) !important;
+            z-index: 100000 !important;
+        }
+        .datepicker-plot-area .datepicker-header {
+            background-color: rgba(15, 23, 42, 0.9) !important;
+            border-bottom: 1px solid rgba(255,255,255,0.08) !important;
+        }
+        .datepicker-plot-area .datepicker-day-view .table-days td span {
+            color: #cbd5e1 !important;
+            border-radius: 0.5rem !important;
+        }
+        .datepicker-plot-area .datepicker-day-view .table-days td.selected span {
+            background-color: #f59e0b !important;
+            color: #0f172a !important;
+            font-weight: bold !important;
+        }
+        .datepicker-plot-area .datepicker-navigator .pdate-next,
+        .datepicker-plot-area .datepicker-navigator .pdate-prev,
+        .datepicker-plot-area .datepicker-navigator .pdate-title {
+            color: #f59e0b !important;
         }
 
         [data-force-hidden="true"] { display: none !important; }
-        .modal-backdrop {
-            position: fixed;
-            inset: 0;
-            background: rgba(2, 4, 8, 0.72);
-            backdrop-filter: blur(8px);
-            -webkit-backdrop-filter: blur(8px);
-            z-index: 60;
-            align-items: center;
-            justify-content: center;
-            padding: 1rem;
-        }
+        .modal-backdrop { position: fixed; inset: 0; background: rgba(2,4,8,0.82); backdrop-filter: blur(10px); z-index: 60; align-items: center; justify-content: center; padding: 1rem; }
 
         /* ===== تقویم شمسی اختصاصی ===== */
-        .cal-day {
-            aspect-ratio: 1/1;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            border-radius: var(--r-sm);
-            font-size: 12px;
-            font-weight: 600;
-            font-variant-numeric: tabular-nums;
-            color: var(--text-secondary);
-            cursor: pointer;
-            transition: background-color 0.15s ease, color 0.15s ease;
-            position: relative;
-        }
-        .cal-day:hover { background: var(--accent-soft); color: var(--text-primary); }
-        .cal-day.today { color: var(--accent-text); font-weight: 800; }
-        .cal-day.today::after {
-            content: '';
-            position: absolute;
-            bottom: 4px;
-            width: 4px;
-            height: 4px;
-            border-radius: 50%;
-            background: var(--accent);
-        }
-        .cal-day.selected {
-            background: var(--accent);
-            color: #0b0e13 !important;
-            font-weight: 800;
-        }
-        .cal-day.empty { visibility: hidden; }
-        .cal-nav-btn {
-            width: 34px;
-            height: 34px;
-            border-radius: var(--r-sm);
-            background: var(--surface-3);
-            border: 1px solid var(--line-default);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: var(--accent-text);
-            cursor: pointer;
-            transition: border-color 0.15s ease, background-color 0.15s ease;
-        }
-        .cal-nav-btn:hover { border-color: var(--line-accent); background: var(--accent-soft); }
-        .cal-nav-btn:active { transform: scale(0.95); }
+        .cal-day { aspect-ratio: 1/1; display:flex; align-items:center; justify-content:center; border-radius: 0.7rem; font-size: 11px; font-weight: 600; color:#cbd5e1; cursor:pointer; transition: all .15s ease; position:relative; }
+        .cal-day:hover { background: rgba(245,158,11,0.12); }
+        .cal-day.today { color:#f59e0b; font-weight:900; }
+        .cal-day.today::after { content:''; position:absolute; bottom:3px; width:4px; height:4px; border-radius:50%; background:#f59e0b; }
+        .cal-day.selected { background: linear-gradient(135deg,#f59e0b,#d97706); color:#0f172a; font-weight:900; box-shadow: 0 4px 14px rgba(245,158,11,0.4); }
+        .cal-day.empty { visibility:hidden; }
+        .cal-nav-btn { width:30px; height:30px; border-radius:0.65rem; background: rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.08); display:flex; align-items:center; justify-content:center; color:#f59e0b; transition: all .15s; }
+        .cal-nav-btn:active { transform: scale(0.9); background: rgba(245,158,11,0.15); }
 
         /* ===== دراپ‌داون سفارشی وضعیت قطعه ===== */
-        .status-option {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            padding: 10px 12px;
-            border-radius: var(--r-sm);
-            cursor: pointer;
-            transition: background-color 0.15s ease, border-color 0.15s ease;
-            border: 1px solid transparent;
-        }
-        .status-option:hover { background: var(--surface-3); }
-        .status-option.active { background: var(--accent-soft); border-color: var(--line-accent); }
-        .status-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+        .status-option { display:flex; align-items:center; gap:10px; padding:11px 12px; border-radius:0.85rem; cursor:pointer; transition: all .15s ease; border:1px solid transparent; }
+        .status-option:hover { background: rgba(255,255,255,0.04); }
+        .status-option.active { background: rgba(245,158,11,0.08); border-color: rgba(245,158,11,0.35); }
+        .status-dot { width:9px; height:9px; border-radius:50%; flex-shrink:0; box-shadow: 0 0 8px currentColor; }
 
         /* ===== انتخابگر ساعت اسکرولی ===== */
-        .time-wheel {
-            height: 220px;
-            overflow-y: scroll;
-            scroll-snap-type: y mandatory;
-            scrollbar-width: none;
-            -ms-overflow-style: none;
-            position: relative;
-        }
+        .time-wheel { height: 220px; overflow-y: scroll; scroll-snap-type: y mandatory; scrollbar-width: none; -ms-overflow-style: none; position: relative; }
         .time-wheel::-webkit-scrollbar { display: none; }
-        .time-wheel-item {
-            height: 44px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            scroll-snap-align: center;
-            font-weight: 700;
-            font-variant-numeric: tabular-nums;
-            color: var(--text-subtle);
-            font-size: 15px;
-            transition: color 0.15s ease, font-size 0.15s ease, transform 0.15s ease;
-        }
-        .time-wheel-item.active-time { color: var(--accent-text); font-size: 20px; transform: scale(1.06); }
-        .time-wheel-frame {
-            position: absolute;
-            top: 50%;
-            left: 0;
-            right: 0;
-            height: 44px;
-            transform: translateY(-50%);
-            border-top: 1px solid var(--line-accent);
-            border-bottom: 1px solid var(--line-accent);
-            background: var(--accent-soft);
-            pointer-events: none;
-            border-radius: var(--r-sm);
-        }
-        .time-wheel-fade-top, .time-wheel-fade-bottom {
-            position: absolute;
-            left: 0;
-            right: 0;
-            height: 70px;
-            pointer-events: none;
-            z-index: 2;
-        }
-        .time-wheel-fade-top { top: 0; background: linear-gradient(180deg, var(--surface-solid) 10%, transparent); }
-        .time-wheel-fade-bottom { bottom: 0; background: linear-gradient(0deg, var(--surface-solid) 10%, transparent); }
+        .time-wheel-item { height: 44px; display:flex; align-items:center; justify-content:center; scroll-snap-align: center; font-weight:700; color:#64748b; font-size: 15px; transition: all .15s ease; }
+        .time-wheel-item.active-time { color:#f59e0b; font-size: 19px; transform: scale(1.08); }
+        .time-wheel-frame { position:absolute; top:50%; left:0; right:0; height:44px; transform: translateY(-50%); border-top:1px solid rgba(245,158,11,0.35); border-bottom:1px solid rgba(245,158,11,0.35); background: linear-gradient(90deg, rgba(245,158,11,0.06), rgba(245,158,11,0.02)); pointer-events:none; border-radius: 0.6rem; }
+        .time-wheel-fade-top, .time-wheel-fade-bottom { position:absolute; left:0; right:0; height:70px; pointer-events:none; z-index:2; }
+        .time-wheel-fade-top { top:0; background: linear-gradient(180deg, #0f172a 15%, transparent); }
+        .time-wheel-fade-bottom { bottom:0; background: linear-gradient(0deg, #0f172a 15%, transparent); }
+        .survey-star.active { color: #f59e0b !important; text-shadow: 0 0 12px rgba(245,158,11,0.6); transform: scale(1.15); }
         .survey-star { cursor: pointer; }
-        .survey-star.active { color: var(--accent) !important; transform: scale(1.08); }
     </style>
 </head>
-<body class="antialiased selection:bg-amber-500/25 pb-28 lg-has-rail">
+<body class="text-slate-100 antialiased selection:bg-amber-500/30 pb-28 lg-has-rail">
 
-    <!-- ==================== اسپلش مینیمال و سریع (فقط اولین بازدید در نشست) ==================== -->
+    <!-- ==================== صفحه لودینگ حرفه‌ای و لوکس هنگام ورود به برنامه ==================== -->
     <style>
         #kome-splash-loader {
             position: fixed;
@@ -236,29 +187,77 @@
             align-items: center;
             justify-content: center;
             padding: 24px;
-            background-color: var(--bg-canvas);
-            background-image:
-                var(--bg-vignette),
-                linear-gradient(var(--grid-line) 1px, transparent 1px),
-                linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
-            background-size: 100% 100%, 40px 40px, 40px 40px;
+            background:
+                radial-gradient(circle at 50% 42%, rgba(245, 158, 11, 0.22) 0%, rgba(245, 158, 11, 0.05) 34%, transparent 62%),
+                radial-gradient(circle at 20% 80%, rgba(56, 189, 248, 0.09) 0%, transparent 45%),
+                linear-gradient(160deg, #04060b 0%, #0a101d 55%, #05080f 100%);
+            overflow: hidden;
             font-family: 'Vazirmatn', system-ui, sans-serif;
-            transition: opacity 0.38s var(--spring-smooth), transform 0.38s var(--spring-smooth);
+            transition: opacity 0.55s cubic-bezier(0.16, 1, 0.3, 1), transform 0.55s cubic-bezier(0.16, 1, 0.3, 1), filter 0.55s ease;
             user-select: none;
             cursor: pointer;
         }
+        #kome-splash-loader::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background-image:
+                linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+            background-size: 38px 38px;
+            mask-image: radial-gradient(circle at 50% 45%, #000 0%, transparent 72%);
+            -webkit-mask-image: radial-gradient(circle at 50% 45%, #000 0%, transparent 72%);
+            pointer-events: none;
+        }
         #kome-splash-loader.ksl-hide {
             opacity: 0;
-            transform: scale(1.02);
+            transform: scale(1.06);
+            filter: blur(8px);
             pointer-events: none;
+        }
+        .ksl-motes { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+        .ksl-mote {
+            position: absolute;
+            bottom: -16px;
+            width: 4px;
+            height: 4px;
+            border-radius: 50%;
+            background: #fbbf24;
+            box-shadow: 0 0 12px rgba(251, 191, 36, 0.9);
+            opacity: 0;
+            animation: ksl-rise var(--d, 3.8s) linear infinite;
+            animation-delay: var(--dl, 0s);
+        }
+        @keyframes ksl-rise {
+            0% { transform: translate3d(0, 0, 0) scale(0.6); opacity: 0; }
+            18% { opacity: 0.75; }
+            80% { opacity: 0.45; }
+            100% { transform: translate3d(var(--dx, 14px), -105vh, 0) scale(1.2); opacity: 0; }
         }
         .ksl-emblem-stage {
             position: relative;
-            width: 148px;
-            height: 148px;
+            width: 236px;
+            height: 236px;
             display: flex;
             align-items: center;
             justify-content: center;
+            animation: ksl-pop-in 0.7s cubic-bezier(0.22, 1.35, 0.36, 1) forwards;
+        }
+        @keyframes ksl-pop-in {
+            from { opacity: 0; transform: scale(0.76) translateY(12px); }
+            to { opacity: 1; transform: scale(1) translateY(0); }
+        }
+        .ksl-glow-ring {
+            position: absolute;
+            inset: 8px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(245, 158, 11, 0.28), transparent 68%);
+            filter: blur(18px);
+            animation: ksl-pulse 2.2s ease-in-out infinite;
+        }
+        @keyframes ksl-pulse {
+            0%, 100% { transform: scale(0.92); opacity: 0.7; }
+            50% { transform: scale(1.06); opacity: 1; }
         }
         .ksl-svg {
             position: absolute;
@@ -267,92 +266,149 @@
             height: 100%;
             transform: rotate(-90deg);
         }
+        .ksl-spin-outer {
+            transform-origin: center;
+            animation: ksl-spin 14s linear infinite;
+        }
+        @keyframes ksl-spin { to { transform: rotate(360deg); } }
         .ksl-logo-badge {
             position: relative;
-            width: 96px;
-            height: 96px;
+            width: 152px;
+            height: 152px;
             border-radius: 50%;
-            background: #ffffff;
-            border: 1px solid var(--line-default);
-            box-shadow: var(--glass-shadow-sm);
+            background: radial-gradient(circle at 32% 24%, #ffffff 0%, #f8fafc 70%, #e2e8f0 100%);
+            box-shadow:
+                0 18px 46px rgba(0, 0, 0, 0.65),
+                0 0 0 4px rgba(245, 158, 11, 0.28),
+                0 0 36px rgba(245, 158, 11, 0.35),
+                inset 0 6px 14px rgba(255, 255, 255, 0.9);
             display: flex;
             align-items: center;
             justify-content: center;
-            padding: 12px;
+            padding: 16px;
+            overflow: hidden;
+        }
+        .ksl-logo-badge::after {
+            content: '';
+            position: absolute;
+            inset: -40%;
+            background: linear-gradient(120deg, transparent 35%, rgba(255, 255, 255, 0.78) 49%, transparent 62%);
+            transform: translateX(-110%);
+            animation: ksl-sheen 2.1s ease-in-out infinite;
+        }
+        @keyframes ksl-sheen {
+            0% { transform: translateX(-110%); }
+            55%, 100% { transform: translateX(110%); }
         }
         .ksl-logo-badge img {
             width: 100%;
             height: auto;
             object-fit: contain;
+            position: relative;
+            z-index: 1;
         }
         .ksl-title {
-            margin-top: 18px;
-            font-size: 18px;
+            margin-top: 24px;
+            font-size: 22px;
             font-weight: 900;
-            color: var(--text-primary);
+            color: #f8fafc;
+            letter-spacing: -0.01em;
+            text-shadow: 0 4px 20px rgba(245, 158, 11, 0.28);
         }
         .ksl-sub {
             margin-top: 4px;
-            font-size: 11.5px;
-            font-weight: 600;
-            color: var(--text-muted);
+            font-size: 11px;
+            font-weight: 700;
+            color: #fbbf24;
+            letter-spacing: 0.02em;
+            opacity: 0.9;
         }
         .ksl-telemetry {
-            margin-top: 22px;
-            width: 168px;
+            margin-top: 28px;
+            width: 220px;
             display: flex;
             flex-direction: column;
             gap: 8px;
         }
         .ksl-track {
             position: relative;
-            height: 2px;
+            height: 6px;
             width: 100%;
             border-radius: 999px;
-            background: var(--line-default);
+            background: rgba(255, 255, 255, 0.09);
+            border: 1px solid rgba(255, 255, 255, 0.08);
             overflow: hidden;
         }
         .ksl-fill {
             height: 100%;
             width: 0%;
             border-radius: 999px;
-            background: var(--accent);
+            background: linear-gradient(90deg, #b45309, #f59e0b, #fde68a);
+            box-shadow: 0 0 16px rgba(245, 158, 11, 0.85);
+            transition: width 0.08s linear;
         }
         .ksl-row {
             display: flex;
             align-items: center;
             justify-content: space-between;
-            font-size: 11px;
-            font-weight: 600;
-            color: var(--text-subtle);
+            font-size: 10px;
+            font-weight: 700;
+            color: #94a3b8;
             direction: rtl;
         }
         .ksl-pct {
-            color: var(--accent-text);
-            font-weight: 800;
+            color: #fde68a;
+            font-weight: 900;
+            font-size: 11px;
             font-variant-numeric: tabular-nums;
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .ksl-spin-outer, .ksl-mote, .ksl-glow-ring, .ksl-logo-badge::after { animation: none; }
         }
     </style>
 
     <div id="kome-splash-loader" role="status" aria-live="polite" aria-label="در حال بارگذاری اتو سرویس کومه">
+        <div class="ksl-motes" aria-hidden="true">
+            <span class="ksl-mote" style="left:14%;--d:3.4s;--dl:0s;--dx:12px;"></span>
+            <span class="ksl-mote" style="left:28%;--d:4.2s;--dl:0.5s;--dx:-16px;width:3px;height:3px;"></span>
+            <span class="ksl-mote" style="left:52%;--d:3.8s;--dl:0.2s;--dx:18px;"></span>
+            <span class="ksl-mote" style="left:70%;--d:4.5s;--dl:0.7s;--dx:-14px;width:5px;height:5px;"></span>
+            <span class="ksl-mote" style="left:84%;--d:3.6s;--dl:0.3s;--dx:10px;width:3px;height:3px;"></span>
+        </div>
+
         <div class="ksl-emblem-stage">
-            <svg class="ksl-svg" viewBox="0 0 148 148" aria-hidden="true">
-                <circle cx="74" cy="74" r="70" fill="none" stroke="var(--line-default)" stroke-width="1" />
-                <circle cx="74" cy="74" r="62" fill="none" stroke="var(--line-subtle)" stroke-width="1.5" />
-                <circle id="ksl-gauge-arc" cx="74" cy="74" r="62" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-dasharray="389.56" stroke-dashoffset="389.56" />
+            <div class="ksl-glow-ring"></div>
+            <svg class="ksl-svg" viewBox="0 0 240 240" aria-hidden="true">
+                <defs>
+                    <linearGradient id="kslArcGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stop-color="#b45309"/>
+                        <stop offset="50%" stop-color="#f59e0b"/>
+                        <stop offset="100%" stop-color="#fef08a"/>
+                    </linearGradient>
+                </defs>
+                <!-- رینگ تله‌متری چرخان بیرونی -->
+                <g class="ksl-spin-outer">
+                    <circle cx="120" cy="120" r="112" fill="none" stroke="rgba(245,158,11,0.28)" stroke-width="1.5" stroke-dasharray="6 10" />
+                    <circle cx="120" cy="8" r="3" fill="#fde68a" />
+                    <circle cx="232" cy="120" r="2.2" fill="#f59e0b" />
+                </g>
+                <!-- رینگ پایه -->
+                <circle cx="120" cy="120" r="96" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="5" />
+                <!-- رینگ پیشرفت شبیه آمپر دور موتور -->
+                <circle id="ksl-gauge-arc" cx="120" cy="120" r="96" fill="none" stroke="url(#kslArcGrad)" stroke-width="5.5" stroke-linecap="round" stroke-dasharray="603.19" stroke-dashoffset="603.19" style="filter: drop-shadow(0 0 8px rgba(245,158,11,0.75)); transition: stroke-dashoffset 0.08s linear;" />
             </svg>
             <div class="ksl-logo-badge">
-                <img src="/kome-logo.png" alt="لوگوی اتوسرویس کومه">
+                <img src="/kome-logo.png" alt="اتو سرویس کومه">
             </div>
         </div>
 
-        <div class="ksl-title">اتوسرویس کومه</div>
-        <div class="ksl-sub">اصالت در خدمات، دقت در نگهداری</div>
+        <div class="ksl-title">اتو سرویس کومه</div>
+        <div class="ksl-sub">اصالت در خدمات، هوشمندی در مدیریت</div>
 
         <div class="ksl-telemetry">
             <div class="ksl-track"><div id="ksl-progress-fill" class="ksl-fill"></div></div>
             <div class="ksl-row">
-                <span id="ksl-status-text">در حال آماده‌سازی...</span>
+                <span id="ksl-status-text">راه‌اندازی سامانه هوشمند...</span>
                 <span id="ksl-pct" class="ksl-pct">۰٪</span>
             </div>
         </div>
@@ -362,24 +418,15 @@
         (function () {
             var splash = document.getElementById('kome-splash-loader');
             if (!splash) return;
-            var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-            try {
-                if (reduced || sessionStorage.getItem('kome_splash_seen') === '1') {
-                    splash.remove();
-                    return;
-                }
-                sessionStorage.setItem('kome_splash_seen', '1');
-            } catch (e) {}
-
             var arc = document.getElementById('ksl-gauge-arc');
             var fill = document.getElementById('ksl-progress-fill');
             var pctEl = document.getElementById('ksl-pct');
             var statusEl = document.getElementById('ksl-status-text');
-            var CIRC = 389.56;
+            var CIRC = 603.19;
             var faDigits = '۰۱۲۳۴۵۶۷۸۹';
             var toFa = function (n) { return String(n).replace(/\d/g, function (d) { return faDigits[d]; }); };
             var start = performance.now();
-            var dur = 640;
+            var dur = 1550;
             var closed = false;
 
             function closeSplash() {
@@ -387,8 +434,9 @@
                 closed = true;
                 splash.classList.add('ksl-hide');
                 setTimeout(function () {
+                    splash.style.display = 'none';
                     if (splash.parentNode) splash.parentNode.removeChild(splash);
-                }, 400);
+                }, 600);
             }
 
             splash.addEventListener('click', closeSplash);
@@ -396,95 +444,97 @@
             function tick(now) {
                 if (closed) return;
                 var raw = Math.min(1, (now - start) / dur);
-                var p = 1 - Math.pow(1 - raw, 2.6);
+                // Smooth cubic ease-out for luxury ignition feel
+                var p = 1 - Math.pow(1 - raw, 2.4);
                 var pct = Math.round(p * 100);
                 if (arc) arc.style.strokeDashoffset = (CIRC * (1 - p)).toFixed(2);
                 if (fill) fill.style.width = (p * 100).toFixed(1) + '%';
                 if (pctEl) pctEl.textContent = toFa(pct) + '٪';
-                if (statusEl && pct >= 100) statusEl.textContent = 'آماده است';
-                if (raw < 1) requestAnimationFrame(tick);
-                else setTimeout(closeSplash, 90);
+                if (statusEl) {
+                    if (pct >= 100) statusEl.textContent = 'خوش آمدید ✓';
+                    else if (pct >= 72) statusEl.textContent = 'همگام‌سازی کاتالوگ...';
+                    else if (pct >= 36) statusEl.textContent = 'آماده‌سازی پرونده خودرو...';
+                }
+                if (raw < 1) {
+                    requestAnimationFrame(tick);
+                } else {
+                    setTimeout(closeSplash, 220);
+                }
             }
             requestAnimationFrame(tick);
-            setTimeout(closeSplash, 1400);
+            // Hard fallback safety cap
+            setTimeout(closeSplash, 3200);
         })();
     </script>
 
-    <!-- پس‌زمینه معماری ظریف (Architectural Hairline Grid) -->
-    <div class="lg-ambient-bg" aria-hidden="true"></div>
+    <!-- پس‌زمینه شیشه‌ای زنده (Ambient Liquid Orbs) -->
+    <div class="lg-ambient-bg" aria-hidden="true">
+        <div class="lg-ambient-orb orb-1"></div>
+        <div class="lg-ambient-orb orb-2"></div>
+        <div class="lg-ambient-orb orb-3"></div>
+    </div>
 
-    <!-- لینک دسترسی سریع صفحه‌کلید -->
-    <a href="#main-content" class="visually-hidden focus:fixed focus:top-3 focus:right-3 focus:z-[120] focus:px-4 focus:py-2 focus:rounded-xl focus:bg-amber-500 focus:text-slate-950 focus:font-bold focus:text-xs">رفتن به محتوای اصلی</a>
-
-    <!-- نوار هدر ثابت بالایی (چسبان هنگام اسکرول، هم‌راستا با سایدبار در دسکتاپ) -->
-    <header class="lg-desktop-shift fixed top-0 inset-x-0 z-50">
-        <nav id="storefront-top-nav" aria-label="ناوبری اصلی" class="kome-top-nav py-3 px-4">
-            <div class="max-w-md sm:max-w-xl lg:max-w-4xl xl:max-w-5xl mx-auto flex items-center justify-between gap-2">
-                <!-- سمت راست: منوی موبایل، لوگو دسکتاپ و تغییر تم -->
-                <div class="flex items-center gap-2">
-                    <button type="button" onclick="openHamburgerMenu()" aria-label="باز کردن منو" class="lg-mobile-menu-btn lg-icon-pill lg-btn-liquid !p-0 w-10 h-10">
-                        <i data-lucide="menu" class="w-4 h-4"></i>
-                    </button>
-                    <button type="button" onclick="switchTab('main')" class="hidden sm:inline-flex items-center gap-2 px-2 py-1 rounded-xl text-[var(--text-primary)] hover:opacity-90 transition-opacity" aria-label="صفحه اصلی اتوسرویس کومه">
-                        <span class="w-7 h-7 rounded-lg bg-white border border-[var(--line-default)] flex items-center justify-center p-1 shrink-0">
-                            <img src="/kome-logo.png" alt="" class="w-full h-full object-contain">
-                        </span>
-                        <span class="text-xs font-black">اتوسرویس کومه</span>
-                    </button>
-                    <button type="button" data-theme-toggle onclick="KomeTheme.toggle()" class="lg-icon-pill !p-0 w-10 h-10" aria-label="تغییر حالت شب و روز" title="حالت شب/روز">
-                        <span data-theme-icon><i data-lucide="sun" class="w-4 h-4"></i></span>
-                    </button>
-                </div>
-
-                <!-- سمت چپ: اکشن‌های کاربری -->
-                <div class="flex items-center gap-2">
-                    <button id="nav-login-btn" type="button" onclick="openLoginModal()" class="lg-btn-liquid inline-flex items-center gap-1.5 min-h-[38px] px-3.5 rounded-full text-xs font-bold bg-[var(--surface-1)] border border-[var(--line-strong)] text-[var(--text-primary)] hover:border-[var(--line-accent)] transition-colors">
-                        <i data-lucide="log-in" class="w-3.5 h-3.5"></i>
-                        <span>ورود</span>
-                    </button>
-
-                    <button id="nav-signup-btn" type="button" onclick="openSignupModal()" class="lg-btn-liquid lg-keep-dark inline-flex items-center gap-1.5 min-h-[38px] px-3.5 rounded-full text-xs font-extrabold bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[#0b0e13] border border-white/15 transition-colors">
-                        <i data-lucide="user-plus" class="w-3.5 h-3.5"></i>
-                        <span>ثبت‌نام</span>
-                    </button>
-
-                    <button id="nav-switch-car-btn" type="button" onclick="switchCarModal()" data-force-hidden="true" class="lg-btn-liquid inline-flex items-center gap-1.5 min-h-[38px] px-3.5 rounded-full text-xs font-bold bg-[var(--accent-soft)] border border-[var(--line-accent)] text-[var(--accent-text)] hover:opacity-90 transition-opacity">
-                        <i data-lucide="repeat" class="w-3.5 h-3.5"></i>
-                        <span>سوئیچ خودرو</span>
-                    </button>
-                </div>
+    <!-- منوی بالایی (نوار هدر شیشه‌ای: همبرگری/تم راست، دکمه‌های کاربری چپ) -->
+    <nav class="lg-desktop-shift absolute top-0 inset-x-0 z-50 py-3 px-4">
+        <div class="max-w-md mx-auto flex items-center justify-between gap-2">
+            <!-- سمت راست: همبرگری موبایل + کنترل تم -->
+            <div class="flex items-center gap-1.5">
+                <button type="button" onclick="openHamburgerMenu()" aria-label="منو" class="lg-mobile-menu-btn lg-icon-pill lg-btn-liquid !p-0 w-9 h-9">
+                    <i data-lucide="menu" class="w-4 h-4"></i>
+                </button>
+                <button type="button" data-theme-toggle onclick="KomeTheme.toggle()" class="lg-icon-pill !p-0 w-9 h-9" title="حالت شب/روز">
+                    <span data-theme-icon><i data-lucide="sun" class="w-4 h-4"></i></span>
+                </button>
             </div>
-        </nav>
-    </header>
 
-    <!-- پس‌زمینه تیره و سایدبار شناور باز و بسته (Collapsible Hairline Sidebar) -->
+            <!-- سمت چپ: دکمه‌های ورود، ثبت‌نام و سوئیچ خودرو -->
+            <div class="flex items-center gap-1.5">
+                <button id="nav-login-btn" onclick="openLoginModal()" class="lg-btn-liquid flex items-center gap-1.5 bg-slate-900/80 backdrop-blur-xl border border-slate-700/80 text-slate-200 hover:text-white px-3 py-1.5 rounded-full text-[11px] font-bold transition-all shadow-md">
+                    <i data-lucide="log-in" class="w-3.5 h-3.5"></i>
+                    <span>ورود</span>
+                </button>
+
+                <button id="nav-signup-btn" onclick="openSignupModal()" class="lg-btn-liquid flex items-center gap-1.5 bg-amber-500/15 backdrop-blur-xl border border-amber-500/45 text-amber-400 hover:bg-amber-500/25 px-3 py-1.5 rounded-full text-[11px] font-bold transition-all shadow-md">
+                    <i data-lucide="user-plus" class="w-3.5 h-3.5"></i>
+                    <span>ثبت‌نام</span>
+                </button>
+
+                <button id="nav-switch-car-btn" onclick="switchCarModal()" data-force-hidden="true" class="lg-btn-liquid flex items-center gap-1.5 bg-slate-900/80 backdrop-blur-xl border border-amber-500/35 text-amber-400 hover:text-white px-3 py-1.5 rounded-full text-[11px] font-bold transition-all shadow-md">
+                    <i data-lucide="repeat" class="w-3.5 h-3.5"></i>
+                    <span>سوئیچ خودرو</span>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- پس‌زمینه تیره و سایدبار شناور شیشه‌ای باز و بسته (Collapsible Glassy Sidebar) -->
     <div id="hamburger-backdrop" class="lg-sidebar-backdrop" onclick="closeHamburgerMenu()"></div>
-    <aside id="hamburger-drawer" class="lg-sidebar" aria-label="منوی کناری اتوسرویس کومه">
+    <aside id="hamburger-drawer" class="lg-sidebar" aria-label="سایدبار اصلی اتوسرویس کومه">
         <button type="button" class="lg-sidebar-toggle" onclick="toggleSidebarExpand()" aria-label="باز و بسته کردن منو">
             <i data-lucide="chevron-left" class="w-4 h-4"></i>
         </button>
 
-        <!-- پروفایل کاربر در بالای منو (تراز راست مطابق RTL) -->
+        <!-- پروفایل کاربر در بالای منو (کلیک برای ورود به صفحه پروفایل) -->
         <div class="lg-sb-profile-top">
             <button type="button" data-sb-profile="true" onclick="navigateFromMenu('profile')" class="lg-sb-profile-btn" title="پروفایل کاربری و خودروهای من">
-                <div id="sb-profile-avatar" class="w-11 h-11 rounded-full bg-[var(--accent-soft)] border border-[var(--line-accent)] flex items-center justify-center text-[var(--accent-text)] font-black text-base shrink-0">
-                    <i data-lucide="user" class="w-5 h-5"></i>
+                <div id="sb-profile-avatar" class="w-14 h-14 rounded-full bg-amber-500/20 border-2 border-amber-500/55 flex items-center justify-center text-amber-400 font-black text-lg shrink-0 shadow-lg shadow-amber-500/15">
+                    <i data-lucide="user" class="w-7 h-7"></i>
                 </div>
-                <div class="lg-sb-profile-meta min-w-0 flex-1 text-right">
-                    <div id="sb-profile-name" class="text-[13px] font-black text-[var(--text-primary)] truncate">پروفایل کاربری</div>
-                    <div id="sb-profile-sub" class="text-[11px] text-[var(--accent-text)] font-semibold truncate mt-0.5">مدیریت اطلاعات و خودروها</div>
+                <div class="lg-sb-profile-meta min-w-0 flex-1 text-left">
+                    <div id="sb-profile-name" class="text-[13px] font-black text-white truncate">پروفایل کاربری</div>
+                    <div id="sb-profile-sub" class="text-[10px] text-amber-400/90 font-bold truncate mt-0.5">مدیریت اطلاعات و خودروها</div>
                 </div>
             </button>
         </div>
 
         <!-- نوار جستجوی سریع -->
         <button type="button" class="lg-sb-search" onclick="closeHamburgerMenu(); KomeCmdK.open();">
-            <i data-lucide="search" class="w-4 h-4 text-[var(--accent-text)] shrink-0"></i>
+            <i data-lucide="search" class="w-4 h-4 text-amber-400 shrink-0"></i>
             <span class="lg-sb-search-text">جستجوی سریع...</span>
         </button>
 
-        <!-- آیتم‌های منو با کپسول متحرک -->
-        <nav class="lg-sb-nav" aria-label="دسترسی سریع صفحات" data-lg-sidebar-nav>
+        <!-- آیتم‌های منو با کپسول شیشه‌ای متحرک -->
+        <nav class="lg-sb-nav" data-lg-sidebar-nav>
             <div class="lg-active-capsule"></div>
 
             <button type="button" data-sb-tab="main" data-tooltip="صفحه اصلی" onclick="navigateFromMenu('main')" class="lg-sb-item active">
@@ -526,489 +576,223 @@
             </button>
         </nav>
 
-        <!-- دکمه نصب اپلیکیشن -->
+        <!-- دکمه نصب اپلیکیشن (برای کاربران داخل اپلیکیشن نصب‌شده پنهان می‌شود) -->
         <div id="sb-pwa-footer" class="lg-sb-footer">
-            <button id="sb-pwa-install-btn" type="button" onclick="closeHamburgerMenu(); if(window.triggerPwaInstall) triggerPwaInstall();" class="kome-btn-primary lg-btn-liquid w-full !text-xs">
+            <button id="sb-pwa-install-btn" type="button" onclick="closeHamburgerMenu(); if(window.triggerPwaInstall) triggerPwaInstall();" class="lg-btn-liquid lg-keep-dark w-full flex items-center justify-center gap-2 bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xs py-2.5 rounded-2xl shadow-lg shadow-amber-500/20">
                 <i data-lucide="download" class="w-4 h-4 shrink-0"></i>
                 <span class="lg-sb-label">نصب اپلیکیشن کومه</span>
             </button>
         </div>
     </aside>
 
-    <!-- تصویر پس‌زمینه تزئینی -->
+    <!-- تصویر پس‌زمینه -->
     <div id="hero-bg-container" class="fixed inset-0 w-full h-full z-10 pointer-events-none overflow-hidden" style="transform:translateZ(0); backface-visibility:hidden;">
-        <div class="absolute inset-0 bg-gradient-to-b from-[#07090d]/95 via-[#07090d]/84 to-[#07090d]/97 z-20"></div>
+        <div class="absolute inset-0 bg-gradient-to-b from-[#030508]/90 via-[#030508]/35 to-[#030508]/95 z-20"></div>
         <img id="hero-bg-image"
              src="https://images.unsplash.com/photo-1615906655593-ad0386982a0f?auto=format&fit=crop&w=1200&q=80"
-             alt=""
-             class="w-full h-full object-cover opacity-25"
-             style="will-change: transform; transform: translateZ(0) scale(1); backface-visibility:hidden;">
+             alt="[تصویر خودرو اسپرت مشکی]"
+             class="w-full h-full object-cover opacity-45"
+             style="will-change: transform, filter; transform: translateZ(0) scale(1); backface-visibility:hidden;">
     </div>
 
-    <!-- کانتینر اصلی با تراز صحیح نسبت به سایدبار دسکتاپ -->
-    <main id="main-content" class="lg-desktop-shift relative z-20 w-full px-4 pt-20 pb-8">
-
     <!-- ==================== صفحه اصلی (پرونده هوشمند) ==================== -->
-    <div id="tab-main" class="tab-content active w-full max-w-md sm:max-w-xl lg:max-w-4xl xl:max-w-5xl mx-auto">
+    <div id="tab-main" class="tab-content active relative z-20 w-full max-w-md mx-auto px-4 pt-20">
 
-        <!-- بخش معرفی (Hero) -->
-        <section id="scene-intro" class="min-h-[78vh] flex flex-col justify-center items-center text-center py-10">
-            <span class="kome-eyebrow mb-5">
-                <span class="w-1.5 h-1.5 rounded-full bg-[var(--accent)]" aria-hidden="true"></span>
-                سامانه هوشمند پرونده و سلامت خودرو
+        <!-- بخش معرفی -->
+        <section id="scene-intro" class="min-h-[80vh] flex flex-col justify-center items-center text-center py-10">
+            <span class="text-[10px] uppercase tracking-widest text-amber-500/80 font-bold mb-3 bg-amber-500/10 px-3 py-1.5 rounded-full border border-amber-500/20">
+                سامانه هوشمند و پرونده سلامت خودرو
             </span>
-            <h1 class="text-[clamp(1.9rem,4.6vw,3rem)] font-black text-[var(--text-primary)] leading-[1.22] mb-4 max-w-2xl">
-                اتوسرویس کومه
-                <span class="block text-[clamp(1.1rem,2.2vw,1.45rem)] font-bold text-[var(--accent-text)] mt-2">اصالت در خدمات، دقت مهندسی در نگهداری</span>
-            </h1>
-            <p class="text-[13.5px] sm:text-sm text-[var(--text-secondary)] max-w-md lg:max-w-lg leading-relaxed mb-8">
-                سوابق رسمی سرویس‌های دوره‌ای، وضعیت فیلترها، زمان‌بندی تعویض بعدی و دفترچه نگهداری خودروی شما در یک ساختار دقیق و همیشه در دسترس.
+            <h2 class="text-3xl font-black text-white leading-tight mb-4">
+                اتو سرویس کومه<br>
+                <span class="text-transparent bg-clip-text bg-gradient-to-r from-amber-400 to-amber-200 text-xl font-bold">اصالت در خدمات، هوشمندی در مدیریت</span>
+            </h2>
+            <p class="text-xs text-slate-400 max-w-xs leading-relaxed mb-10">
+                سوابق سرویس‌های دوره‌ای، سلامت قطعات و دفترچه نگهداری خودروی شما در یکجا.
             </p>
-
-            <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-2.5 w-full max-w-xs sm:max-w-md mb-8">
-                <button type="button" onclick="openBookingModal()" class="kome-btn-primary lg-btn-liquid flex-1">
-                    <i data-lucide="calendar-clock" class="w-4 h-4"></i>
-                    <span>رزرو آنلاین نوبت</span>
-                </button>
-                <a href="#scene-services" class="kome-btn-secondary flex-1">
-                    <i data-lucide="layers" class="w-4 h-4"></i>
-                    <span>۵ سرویس حیاتی</span>
-                </a>
+            <div id="scroll-hint" class="flex flex-col items-center gap-2 animate-bounce">
+                <span class="text-[10px] text-slate-500">مشاهده پرونده (اسکرول کنید)</span>
+                <i data-lucide="chevron-down" class="w-5 h-5 text-amber-500/60"></i>
             </div>
 
             <!-- باکس ویژه بازدید عمومی -->
-            <div id="public-visitor-cta" data-force-hidden="true" class="glass-card p-5 max-w-md w-full text-right mb-8">
-                <div class="flex items-start gap-3">
-                    <span class="w-9 h-9 rounded-xl bg-[var(--accent-soft)] border border-[var(--line-accent)] text-[var(--accent-text)] flex items-center justify-center shrink-0">
-                        <i data-lucide="file-text" class="w-4 h-4"></i>
-                    </span>
-                    <div class="min-w-0 flex-1 space-y-2">
-                        <h2 class="text-[13px] font-extrabold text-[var(--text-primary)]">دسترسی به پرونده خودروی شما</h2>
-                        <p class="text-xs text-[var(--text-muted)] leading-relaxed">
-                            اگر قبلاً به کومه مراجعه کرده‌اید، لینک اختصاصی پرونده پیامک شده است. برای ساخت دفترچه شخصی جدید می‌توانید اکنون ثبت‌نام کنید.
-                        </p>
-                        <div class="pt-1 flex flex-wrap gap-2">
-                            <button type="button" onclick="openSignupModal()" class="kome-btn-primary lg-btn-liquid !min-h-[38px] !px-4 !text-xs">
-                                <i data-lucide="user-plus" class="w-3.5 h-3.5"></i>
-                                ثبت‌نام و ساخت پرونده
-                            </button>
-                            <button type="button" onclick="openLoginModal()" class="kome-btn-secondary !min-h-[38px] !px-4 !text-xs">
-                                ورود با پیامک
-                            </button>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <div id="scroll-hint" class="flex flex-col items-center gap-2.5 mt-2">
-                <span class="text-[11px] font-semibold text-[var(--text-muted)]">برای بررسی جزئیات اسکرول کنید</span>
-                <div class="kome-scroll-line" aria-hidden="true"></div>
-            </div>
-        </section>
-
-        <!-- بخش معرفی بصری: ۵ سرویس حیاتی خودرو (Hairline Isometric Diagrams) -->
-        <section id="scene-services" class="py-12 lg:py-16 kome-hairline-divider">
-            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-7">
-                <div>
-                    <span class="kome-eyebrow mb-3">استاندارد سرویس دوره‌ای</span>
-                    <h2 class="kome-section-title">۵ سرویس حیاتی خودرو</h2>
-                    <p class="kome-section-desc mt-1 max-w-lg">هر سرویس با قطعات اصلی، ثبت دقیق کیلومتر و استاندارد فنی سازنده در پرونده رسمی خودروی شما ثبت می‌شود.</p>
-                </div>
-                <button type="button" onclick="switchTab('products')" class="kome-btn-secondary !min-h-[38px] !px-4 !text-xs self-start sm:self-auto shrink-0">
-                    <span>مشاهده کاتالوگ محصولات</span>
-                    <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
+            <div id="public-visitor-cta" data-force-hidden="true" class="glass-card rounded-2xl p-5 mt-8 max-w-xs">
+                <p class="text-xs text-slate-300 leading-relaxed mb-3">
+                    اگر قبلاً برای خودروی شما در اتوسرویس کومه سرویس ثبت شده است، لینک اختصاصی پرونده‌تان از طریق پیامک برایتان ارسال می‌شود.
+                </p>
+                <p class="text-xs text-slate-300 leading-relaxed mb-4">
+                    اگر بار اول است یا می‌خواهید فقط از دفترچه شخصی نگهداری استفاده کنید، ابتدا ثبت‌نام کنید:
+                </p>
+                <button onclick="openSignupModal()" class="w-full bg-amber-500 hover:bg-amber-400 text-slate-950 font-black py-3 rounded-xl text-xs flex items-center justify-center gap-2">
+                    <i data-lucide="user-plus" class="w-4 h-4"></i>
+                    ثبت‌نام و ساخت پرونده شخصی
                 </button>
-            </div>
-
-            <div class="kome-services-grid">
-                <!-- 01. تعویض روغن موتور -->
-                <article class="kome-service-card is-featured" data-service-card>
-                    <div class="kome-hl-figure-wrap">
-                        <svg class="kome-hl-svg" viewBox="0 0 160 112" aria-hidden="true">
-                            <ellipse cx="80" cy="96" rx="34" ry="8" class="kome-hl-stroke-dim" />
-                            <path d="M50,38 L80,24 L110,38 L110,82 L80,96 L50,82 Z" class="kome-hl-surface-fill" />
-                            <path d="M50,38 L80,52 L110,38" class="kome-hl-stroke" />
-                            <line x1="80" y1="52" x2="80" y2="96" class="kome-hl-stroke-dim" />
-                            <path d="M96,46 L104,42 L104,70 L96,74 Z" class="kome-hl-stroke-dim" />
-                            <line x1="58" y1="54" x2="58" y2="79" class="kome-hl-stroke-dim" />
-                            <line x1="55" y1="62" x2="61" y2="62" class="kome-hl-accent" />
-                            <line x1="55" y1="70" x2="61" y2="70" class="kome-hl-stroke-dim" />
-                            <path d="M68,62 C68,62 63,69 63,72.5 C63,75.5 65.2,78 68,78 C70.8,78 73,75.5 73,72.5 C73,69 68,62 68,62 Z" class="kome-hl-fill-soft" />
-                            <path d="M68,62 C68,62 63,69 63,72.5 C63,75.5 65.2,78 68,78 C70.8,78 73,75.5 73,72.5 C73,69 68,62 68,62 Z" class="kome-hl-accent" />
-                            <g class="kome-hl-part-lift">
-                                <ellipse cx="80" cy="24" rx="11" ry="4.5" class="kome-hl-surface-fill" />
-                                <path d="M69,16 L69,24 C69,26.5 73.9,28.5 80,28.5 C86.1,28.5 91,26.5 91,24 L91,16" class="kome-hl-accent" />
-                                <ellipse cx="80" cy="16" rx="11" ry="4.5" class="kome-hl-accent" />
-                            </g>
-                        </svg>
-                    </div>
-                    <div class="flex items-start justify-between gap-2">
-                        <div>
-                            <span class="text-[11px] font-bold text-[var(--accent-text)] tnum">01</span>
-                            <h3 class="text-[15px] font-extrabold text-[var(--text-primary)] mt-0.5">تعویض روغن موتور</h3>
-                        </div>
-                        <span class="text-[11px] font-bold text-[var(--text-muted)] bg-[var(--surface-3)] border border-[var(--line-default)] px-2.5 py-1 rounded-full shrink-0 tnum">هر ۵٬۰۰۰ تا ۱۰٬۰۰۰ کیلومتر</span>
-                    </div>
-                    <p class="text-xs text-[var(--text-muted)] leading-relaxed mt-2">تخلیه کامل، تطبیق گرانروی SAE و سطح کیفیت API متناسب با پیشرانه، بدون باقی‌مانده و رسوب.</p>
-                    <div class="kome-service-details">
-                        <div class="grid grid-cols-2 gap-2 text-[11px] pt-2 border-t border-[var(--divider)]">
-                            <div><span class="text-[var(--text-subtle)] block">استاندارد پیشنهادی</span><strong class="text-[var(--text-primary)]">API SL تا SN Plus</strong></div>
-                            <div><span class="text-[var(--text-subtle)] block">زمان تقریبی انجام</span><strong class="text-[var(--text-primary)] tnum">۲۰ دقیقه</strong></div>
-                        </div>
-                        <button type="button" onclick="openBookingWithService('تعویض روغن موتور و بررسی گرانروی')" class="kome-btn-primary lg-btn-liquid w-full !min-h-[38px] !text-xs mt-3">رزرو این سرویس</button>
-                    </div>
-                    <button type="button" onclick="toggleServiceCard(this)" aria-expanded="false" class="kome-service-meta-row text-[var(--text-secondary)] hover:text-[var(--accent-text)] transition-colors cursor-pointer">
-                        <span class="font-bold">جزئیات فنی و زمان‌بندی</span>
-                        <i data-lucide="chevron-down" class="kome-service-chevron w-4 h-4"></i>
-                    </button>
-                </article>
-
-                <!-- 02. فیلترهای اصلی (چهارگانه) -->
-                <article class="kome-service-card" data-service-card>
-                    <div class="kome-hl-figure-wrap">
-                        <svg class="kome-hl-svg" viewBox="0 0 160 112" aria-hidden="true">
-                            <ellipse cx="80" cy="94" rx="28" ry="8" class="kome-hl-stroke-dim" />
-                            <path d="M52,58 L52,84 C52,89 64.5,93 80,93 C95.5,93 108,89 108,84 L108,58" class="kome-hl-surface-fill" />
-                            <ellipse cx="80" cy="58" rx="28" ry="9" class="kome-hl-stroke" />
-                            <line x1="60" y1="64" x2="60" y2="88" class="kome-hl-stroke-dim" />
-                            <line x1="70" y1="66" x2="70" y2="91" class="kome-hl-stroke-dim" />
-                            <line x1="80" y1="67" x2="80" y2="92" class="kome-hl-stroke-dim" />
-                            <line x1="90" y1="66" x2="90" y2="91" class="kome-hl-stroke-dim" />
-                            <line x1="100" y1="64" x2="100" y2="88" class="kome-hl-stroke-dim" />
-                            <g class="kome-hl-part-lift">
-                                <ellipse cx="80" cy="44" rx="24" ry="7.5" class="kome-hl-fill-soft" />
-                                <ellipse cx="80" cy="44" rx="24" ry="7.5" class="kome-hl-accent" />
-                                <path d="M58,24 L80,14 L102,24 L102,32 L80,42 L58,32 Z" class="kome-hl-surface-fill" />
-                                <path d="M58,24 L80,34 L102,24" class="kome-hl-stroke" />
-                                <line x1="66" y1="20" x2="88" y2="30" class="kome-hl-stroke-dim" />
-                                <line x1="74" y1="16" x2="96" y2="26" class="kome-hl-stroke-dim" />
-                            </g>
-                        </svg>
-                    </div>
-                    <div class="flex items-start justify-between gap-2">
-                        <div>
-                            <span class="text-[11px] font-bold text-[var(--accent-text)] tnum">02</span>
-                            <h3 class="text-[15px] font-extrabold text-[var(--text-primary)] mt-0.5">پک فیلترهای اصلی</h3>
-                        </div>
-                        <span class="text-[11px] font-bold text-[var(--text-muted)] bg-[var(--surface-3)] border border-[var(--line-default)] px-2.5 py-1 rounded-full shrink-0">۴ فیلتر</span>
-                    </div>
-                    <p class="text-xs text-[var(--text-muted)] leading-relaxed mt-2">تعویض و بازبینی فیلتر روغن، هوا، کابین و صافی بنزین برای محافظت کامل از سیستم سوخت و تنفس موتور.</p>
-                    <div class="kome-service-details">
-                        <div class="grid grid-cols-2 gap-2 text-[11px] pt-2 border-t border-[var(--divider)]">
-                            <div><span class="text-[var(--text-subtle)] block">فیلتر روغن / هوا</span><strong class="text-[var(--text-primary)]">هم‌زمان با سرویس</strong></div>
-                            <div><span class="text-[var(--text-subtle)] block">فیلتر کابین / بنزین</span><strong class="text-[var(--text-primary)] tnum">هر ۱۵٬۰۰۰ کیلومتر</strong></div>
-                        </div>
-                        <button type="button" onclick="openBookingWithService('تعویض فیلتر روغن، هوا، کابین و بنزین')" class="kome-btn-primary lg-btn-liquid w-full !min-h-[38px] !text-xs mt-3">رزرو این سرویس</button>
-                    </div>
-                    <button type="button" onclick="toggleServiceCard(this)" aria-expanded="false" class="kome-service-meta-row text-[var(--text-secondary)] hover:text-[var(--accent-text)] transition-colors cursor-pointer">
-                        <span class="font-bold">جزئیات فنی و زمان‌بندی</span>
-                        <i data-lucide="chevron-down" class="kome-service-chevron w-4 h-4"></i>
-                    </button>
-                </article>
-
-                <!-- 03. روغن گیربکس و واسکازین -->
-                <article class="kome-service-card" data-service-card>
-                    <div class="kome-hl-figure-wrap">
-                        <svg class="kome-hl-svg" viewBox="0 0 160 112" aria-hidden="true">
-                            <ellipse cx="80" cy="84" rx="44" ry="16" class="kome-hl-stroke-dim" />
-                            <ellipse cx="80" cy="70" rx="42" ry="15" class="kome-hl-surface-fill" />
-                            <path d="M38,60 L38,70 C38,78.3 56.8,85 80,85 C103.2,85 122,78.3 122,70 L122,60" class="kome-hl-stroke" />
-                            <ellipse cx="80" cy="60" rx="42" ry="15" class="kome-hl-surface-fill" />
-                            <ellipse cx="80" cy="60" rx="22" ry="8" class="kome-hl-stroke-dim" />
-                            <line x1="80" y1="45" x2="80" y2="52" class="kome-hl-stroke" />
-                            <line x1="80" y1="68" x2="80" y2="75" class="kome-hl-stroke" />
-                            <line x1="38" y1="60" x2="48" y2="60" class="kome-hl-stroke" />
-                            <line x1="112" y1="60" x2="122" y2="60" class="kome-hl-stroke" />
-                            <line x1="50" y1="49" x2="57" y2="52" class="kome-hl-stroke" />
-                            <line x1="103" y1="68" x2="110" y2="71" class="kome-hl-stroke" />
-                            <line x1="110" y1="49" x2="103" y2="52" class="kome-hl-stroke" />
-                            <line x1="57" y1="68" x2="50" y2="71" class="kome-hl-stroke" />
-                            <g class="kome-hl-part-lift">
-                                <path d="M68,26 L68,54 C68,56.5 73.4,58.5 80,58.5 C86.6,58.5 92,56.5 92,54 L92,26" class="kome-hl-surface-fill" />
-                                <ellipse cx="80" cy="26" rx="12" ry="4.5" class="kome-hl-accent" />
-                                <path d="M98,38 A26,11 0 0,1 112,50" class="kome-hl-accent" />
-                                <polyline points="113,45 112,51 106,50" class="kome-hl-accent" />
-                            </g>
-                        </svg>
-                    </div>
-                    <div class="flex items-start justify-between gap-2">
-                        <div>
-                            <span class="text-[11px] font-bold text-[var(--accent-text)] tnum">03</span>
-                            <h3 class="text-[15px] font-extrabold text-[var(--text-primary)] mt-0.5">گیربکس و واسکازین</h3>
-                        </div>
-                        <span class="text-[11px] font-bold text-[var(--text-muted)] bg-[var(--surface-3)] border border-[var(--line-default)] px-2.5 py-1 rounded-full shrink-0 tnum">اتومات و دستی</span>
-                    </div>
-                    <p class="text-xs text-[var(--text-muted)] leading-relaxed mt-2">بررسی سطح و کیفیت واسکازین و روغن گیربکس اتوماتیک (ATF) جهت تعویض دنده نرم و کاهش استهلاک.</p>
-                    <div class="kome-service-details">
-                        <div class="grid grid-cols-2 gap-2 text-[11px] pt-2 border-t border-[var(--divider)]">
-                            <div><span class="text-[var(--text-subtle)] block">دوره پیشنهادی</span><strong class="text-[var(--text-primary)] tnum">۴۰٬۰۰۰ تا ۶۰٬۰۰۰ کیلومتر</strong></div>
-                            <div><span class="text-[var(--text-subtle)] block">زمان تقریبی</span><strong class="text-[var(--text-primary)] tnum">۳۵ دقیقه</strong></div>
-                        </div>
-                        <button type="button" onclick="openBookingWithService('بررسی و تعویض روغن گیربکس / واسکازین')" class="kome-btn-primary lg-btn-liquid w-full !min-h-[38px] !text-xs mt-3">رزرو این سرویس</button>
-                    </div>
-                    <button type="button" onclick="toggleServiceCard(this)" aria-expanded="false" class="kome-service-meta-row text-[var(--text-secondary)] hover:text-[var(--accent-text)] transition-colors cursor-pointer">
-                        <span class="font-bold">جزئیات فنی و زمان‌بندی</span>
-                        <i data-lucide="chevron-down" class="kome-service-chevron w-4 h-4"></i>
-                    </button>
-                </article>
-
-                <!-- 04. سیستم خنک‌کننده و ضدیخ -->
-                <article class="kome-service-card is-wide" data-service-card>
-                    <div class="kome-hl-figure-wrap">
-                        <svg class="kome-hl-svg" viewBox="0 0 160 112" aria-hidden="true">
-                            <path d="M36,42 L106,20 L124,30 L124,74 L54,96 L36,86 Z" class="kome-hl-surface-fill" />
-                            <path d="M36,42 L54,52 L124,30" class="kome-hl-stroke" />
-                            <line x1="54" y1="52" x2="54" y2="96" class="kome-hl-stroke" />
-                            <line x1="66" y1="48" x2="66" y2="92" class="kome-hl-stroke-dim" />
-                            <line x1="78" y1="44" x2="78" y2="88" class="kome-hl-stroke-dim" />
-                            <line x1="90" y1="40" x2="90" y2="84" class="kome-hl-stroke-dim" />
-                            <line x1="102" y1="36" x2="102" y2="80" class="kome-hl-stroke-dim" />
-                            <line x1="114" y1="32" x2="114" y2="76" class="kome-hl-stroke-dim" />
-                            <path d="M62,64 L112,48 L112,62 L62,78" class="kome-hl-accent" />
-                            <g class="kome-hl-part-lift">
-                                <ellipse cx="98" cy="18" rx="9" ry="3.5" class="kome-hl-accent" />
-                                <path d="M89,18 L89,24 C89,25.8 93,27 98,27 C103,27 107,25.8 107,24 L107,18" class="kome-hl-stroke" />
-                            </g>
-                        </svg>
-                    </div>
-                    <div class="flex items-start justify-between gap-2">
-                        <div>
-                            <span class="text-[11px] font-bold text-[var(--accent-text)] tnum">04</span>
-                            <h3 class="text-[15px] font-extrabold text-[var(--text-primary)] mt-0.5">سیستم خنک‌کننده و ضدیخ</h3>
-                        </div>
-                        <span class="text-[11px] font-bold text-[var(--text-muted)] bg-[var(--surface-3)] border border-[var(--line-default)] px-2.5 py-1 rounded-full shrink-0 tnum">سالیانه</span>
-                    </div>
-                    <p class="text-xs text-[var(--text-muted)] leading-relaxed mt-2">شست‌وشوی مدار رادیاتور، هواگیری دقیق و شارژ ضدیخ/ضدجوش استاندارد برای جلوگیری از جوش‌آوردن و خوردگی واشر سرسیلندر.</p>
-                    <div class="kome-service-details">
-                        <div class="grid grid-cols-2 gap-2 text-[11px] pt-2 border-t border-[var(--divider)]">
-                            <div><span class="text-[var(--text-subtle)] block">دوره پیشنهادی</span><strong class="text-[var(--text-primary)] tnum">هر ۱ سال یا ۴۰٬۰۰۰ کیلومتر</strong></div>
-                            <div><span class="text-[var(--text-subtle)] block">زمان تقریبی</span><strong class="text-[var(--text-primary)] tnum">۳۰ دقیقه</strong></div>
-                        </div>
-                        <button type="button" onclick="openBookingWithService('سرویس سیستم خنک‌کننده، رادیاتور و ضدیخ')" class="kome-btn-primary lg-btn-liquid w-full !min-h-[38px] !text-xs mt-3">رزرو این سرویس</button>
-                    </div>
-                    <button type="button" onclick="toggleServiceCard(this)" aria-expanded="false" class="kome-service-meta-row text-[var(--text-secondary)] hover:text-[var(--accent-text)] transition-colors cursor-pointer">
-                        <span class="font-bold">جزئیات فنی و زمان‌بندی</span>
-                        <i data-lucide="chevron-down" class="kome-service-chevron w-4 h-4"></i>
-                    </button>
-                </article>
-
-                <!-- 05. بازرسی شمع و لنت ترمز -->
-                <article class="kome-service-card is-wide" data-service-card>
-                    <div class="kome-hl-figure-wrap">
-                        <svg class="kome-hl-svg" viewBox="0 0 160 112" aria-hidden="true">
-                            <ellipse cx="76" cy="60" rx="38" ry="26" class="kome-hl-surface-fill" />
-                            <ellipse cx="76" cy="60" rx="22" ry="15" class="kome-hl-stroke" />
-                            <ellipse cx="76" cy="60" rx="9" ry="6" class="kome-hl-stroke-dim" />
-                            <circle cx="76" cy="50" r="1.5" class="kome-hl-stroke" />
-                            <circle cx="88" cy="55" r="1.5" class="kome-hl-stroke" />
-                            <circle cx="86" cy="67" r="1.5" class="kome-hl-stroke" />
-                            <circle cx="67" cy="67" r="1.5" class="kome-hl-stroke" />
-                            <circle cx="64" cy="55" r="1.5" class="kome-hl-stroke" />
-                            <line x1="76" y1="38" x2="76" y2="42" class="kome-hl-stroke-dim" />
-                            <line x1="56" y1="43" x2="60" y2="46" class="kome-hl-stroke-dim" />
-                            <line x1="44" y1="56" x2="50" y2="57" class="kome-hl-stroke-dim" />
-                            <line x1="50" y1="73" x2="55" y2="70" class="kome-hl-stroke-dim" />
-                            <line x1="72" y1="82" x2="73" y2="77" class="kome-hl-stroke-dim" />
-                            <g class="kome-hl-part-slide">
-                                <path d="M96,36 C112,38 124,48 124,60 C124,72 112,81 96,83 L92,70 C100,69 106,65 106,60 C106,54 100,50 92,49 Z" class="kome-hl-fill-soft" />
-                                <path d="M96,36 C112,38 124,48 124,60 C124,72 112,81 96,83 L92,70 C100,69 106,65 106,60 C106,54 100,50 92,49 Z" class="kome-hl-accent" />
-                                <line x1="104" y1="42" x2="104" y2="77" class="kome-hl-accent" />
-                            </g>
-                        </svg>
-                    </div>
-                    <div class="flex items-start justify-between gap-2">
-                        <div>
-                            <span class="text-[11px] font-bold text-[var(--accent-text)] tnum">05</span>
-                            <h3 class="text-[15px] font-extrabold text-[var(--text-primary)] mt-0.5">شمع و لنت ترمز</h3>
-                        </div>
-                        <span class="text-[11px] font-bold text-[var(--text-muted)] bg-[var(--surface-3)] border border-[var(--line-default)] px-2.5 py-1 rounded-full shrink-0">ایمنی و احتراق</span>
-                    </div>
-                    <p class="text-xs text-[var(--text-muted)] leading-relaxed mt-2">چکاب ضخامت لنت‌ها، سطح روغن ترمز و بررسی سلامت الکترود شمع‌ها برای حفظ شتاب یکنواخت و توقف مطمئن.</p>
-                    <div class="kome-service-details">
-                        <div class="grid grid-cols-2 gap-2 text-[11px] pt-2 border-t border-[var(--divider)]">
-                            <div><span class="text-[var(--text-subtle)] block">دوره بازرسی</span><strong class="text-[var(--text-primary)] tnum">هر ۱۰٬۰۰۰ کیلومتر</strong></div>
-                            <div><span class="text-[var(--text-subtle)] block">زمان تقریبی</span><strong class="text-[var(--text-primary)] tnum">۲۵ دقیقه</strong></div>
-                        </div>
-                        <button type="button" onclick="openBookingWithService('بازرسی و سرویس شمع، لنت و روغن ترمز')" class="kome-btn-primary lg-btn-liquid w-full !min-h-[38px] !text-xs mt-3">رزرو این سرویس</button>
-                    </div>
-                    <button type="button" onclick="toggleServiceCard(this)" aria-expanded="false" class="kome-service-meta-row text-[var(--text-secondary)] hover:text-[var(--accent-text)] transition-colors cursor-pointer">
-                        <span class="font-bold">جزئیات فنی و زمان‌بندی</span>
-                        <i data-lucide="chevron-down" class="kome-service-chevron w-4 h-4"></i>
-                    </button>
-                </article>
             </div>
         </section>
 
         <!-- بخش اول: اطلاعات و مسافت‌شمار -->
-        <section id="scene-stats" class="py-12 lg:py-16 kome-hairline-divider">
-            <div class="mb-6">
-                <span class="kome-eyebrow mb-3">بخش اول · پرونده خودرو</span>
-                <h2 class="kome-section-title">هویت و کیلومتر فعلی</h2>
+        <section id="scene-stats" class="min-h-[60vh] flex flex-col justify-center py-10">
+            <div class="text-center mb-6">
+                <span class="text-[9px] text-amber-500/80 font-bold tracking-widest uppercase">بخش اول</span>
+                <h3 class="text-lg font-black text-white">پرونده هویت و کیلومتر</h3>
             </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                <div class="glass-card p-5 flex flex-col justify-between min-h-[124px]">
-                    <div class="flex items-center justify-between gap-2">
-                        <span class="text-xs text-[var(--text-muted)] font-semibold">خودرو</span>
-                        <button onclick="switchCarModal()" title="تعویض خودرو" id="stat-switch-btn" data-force-hidden="true" class="text-[var(--accent-text)] hover:opacity-80 transition-opacity p-1">
-                            <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+            <div class="grid grid-cols-3 gap-2.5">
+                <div class="glass-card rounded-2xl p-3.5 flex flex-col justify-between h-28 relative overflow-hidden group">
+                    <div class="flex items-center justify-between">
+                        <span class="text-[9px] text-slate-400 font-medium">خودرو</span>
+                        <button onclick="switchCarModal()" title="تعویض خودرو" id="stat-switch-btn" data-force-hidden="true" class="text-amber-500 hover:text-white transition-colors">
+                            <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
                         </button>
                     </div>
-                    <div class="mt-4">
-                        <span id="car-model" class="text-lg font-black text-[var(--text-primary)] block truncate">پژو 207 i</span>
-                        <span class="text-[11px] text-[var(--accent-text)] font-semibold">پرونده اختصاصی شما</span>
+                    <div>
+                        <span id="car-model" class="text-xs font-black text-white block truncate">پژو 207 i</span>
+                        <span class="text-[8px] text-amber-500/80">پرونده اختصاصی شما</span>
                     </div>
                 </div>
 
-                <div class="glass-card p-5 flex flex-col justify-between min-h-[124px]">
+                <div class="glass-card rounded-2xl p-3.5 flex flex-col justify-between h-28">
                     <div class="flex items-center justify-between">
-                        <span class="text-xs text-[var(--text-muted)] font-semibold">کیلومتر فعلی</span>
-                        <i data-lucide="gauge" class="w-4 h-4 text-[var(--accent-text)]"></i>
+                        <span class="text-[9px] text-slate-400 font-medium">کیلومتر فعلی</span>
+                        <i data-lucide="gauge" class="w-3.5 h-3.5 text-amber-500/70"></i>
                     </div>
-                    <div class="mt-4 flex items-baseline gap-1.5">
-                        <span id="current-km" class="text-2xl font-black text-[var(--text-primary)] tnum">124,500</span>
-                        <span class="text-[11px] text-[var(--text-subtle)] font-bold" dir="ltr">KM</span>
+                    <div>
+                        <span id="current-km" class="text-sm font-black text-white">124,500</span>
+                        <span class="text-[9px] text-slate-400 mr-0.5">KM</span>
                     </div>
                 </div>
 
-                <div class="glass-card p-5 flex flex-col justify-between min-h-[124px]">
+                <div class="glass-card rounded-2xl p-3.5 flex flex-col justify-between h-28">
                     <div class="flex items-center justify-between">
-                        <span class="text-xs text-[var(--text-muted)] font-semibold">سرویس بعدی</span>
-                        <i data-lucide="calendar" class="w-4 h-4 text-[var(--accent-text)]"></i>
+                        <span class="text-[9px] text-slate-400 font-medium">سرویس بعدی</span>
+                        <i data-lucide="calendar" class="w-3.5 h-3.5 text-amber-500/70"></i>
                     </div>
-                    <div class="mt-4 flex items-baseline gap-1.5">
-                        <span id="next-service-km" class="text-2xl font-black text-[var(--accent-text)] tnum">130,000</span>
-                        <span class="text-[11px] text-[var(--text-subtle)] font-bold" dir="ltr">KM</span>
+                    <div>
+                        <span id="next-service-km" class="text-sm font-black text-amber-500">130,000</span>
+                        <span class="text-[9px] text-amber-500/80 mr-0.5">KM</span>
                     </div>
                 </div>
             </div>
         </section>
 
-        <!-- بخش دوم: تحلیل فنی هوشمند (بازطراحی یکدست با هویت کهربایی کومه، بدون بنفش AI) -->
-        <section id="scene-ai" class="py-12 lg:py-16 kome-hairline-divider">
-            <div class="mb-6">
-                <span class="kome-eyebrow mb-3">بخش دوم · عیب‌یابی فنی</span>
-                <h2 class="kome-section-title">تحلیل فنی اوستاکار</h2>
-                <p class="kome-section-desc mt-1">برآورد وضعیت سلامت روغن موتور و پاسخ‌گویی تخصصی به نشانه‌های فنی خودروی شما.</p>
+        <!-- بخش دوم: تحلیل هوش مصنوعی -->
+        <section id="scene-ai" class="min-h-screen flex flex-col justify-center py-12">
+            <div class="text-center mb-6">
+                <span class="text-[9px] text-violet-400 font-bold tracking-widest uppercase">بخش دوم</span>
+                <h3 class="text-lg font-black text-white">تحلیل سلامت هوشمند AI</h3>
             </div>
 
-            <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-                <div class="glass-card p-5 flex flex-col">
-                    <div class="flex items-center justify-between gap-2 pb-4 border-b border-[var(--divider)]">
-                        <span class="text-xs font-bold text-[var(--text-secondary)]">وضعیت عمومی خودرو</span>
-                        <div class="inline-flex items-center gap-2 bg-[var(--emerald-soft)] border border-[var(--emerald-line)] px-3 py-1 rounded-full">
-                            <span class="w-2 h-2 rounded-full bg-[var(--emerald)]"></span>
-                            <span id="car-status-text" class="text-[11px] font-bold text-emerald-400">عالی و آماده سفر</span>
-                        </div>
-                    </div>
-
-                    <div class="py-5">
-                        <div class="flex justify-between items-baseline text-xs mb-2.5">
-                            <span class="text-[var(--text-muted)] font-semibold">سلامت تخمینی روغن موتور</span>
-                            <span id="oil-efficiency-percent" class="font-extrabold text-[var(--accent-text)] tnum">75٪ سلامت</span>
-                        </div>
-                        <div class="w-full bg-[var(--surface-2)] h-2 rounded-full overflow-hidden border border-[var(--line-subtle)]">
-                            <div id="oil-efficiency-bar" class="bg-[var(--accent)] h-full rounded-full transition-all duration-700" style="width: 75%"></div>
-                        </div>
-                    </div>
-
-                    <button id="btn-generate-ai" type="button" onclick="generateAIReport()" class="kome-btn-primary lg-btn-liquid w-full mt-auto">
-                        <i data-lucide="activity" class="w-4 h-4"></i>
-                        <span>دریافت گزارش فنی خودرو</span>
-                    </button>
-
-                    <p class="text-[11px] text-[var(--text-subtle)] text-center mt-2.5 flex items-center justify-center gap-1.5">
-                        <i data-lucide="wifi-off" class="w-3.5 h-3.5"></i>
-                        <span>در صورت اختلال در اتصال سرویس تحلیل، از VPN استفاده کنید.</span>
-                    </p>
-
-                    <div id="ai-report-box" class="mt-4 bg-[var(--surface-2)] border border-[var(--line-default)] rounded-2xl p-4 hidden">
-                        <div class="flex items-center gap-2 mb-2 text-[var(--accent-text)] font-bold text-xs">
-                            <i data-lucide="clipboard-check" class="w-4 h-4"></i>
-                            گزارش فنی اوستاکار — اتوسرویس کومه
-                        </div>
-                        <p id="ai-report-text" class="text-xs text-[var(--text-secondary)] leading-7 whitespace-pre-line"></p>
+            <div class="glass-card rounded-2xl p-5 mb-4">
+                <div class="flex items-center justify-between bg-slate-950/40 border border-slate-800 p-3.5 rounded-xl mb-4">
+                    <span class="text-xs font-medium text-slate-300">وضعیت عمومی خودرو:</span>
+                    <div class="flex items-center gap-2 bg-emerald-500/10 border border-emerald-500/30 px-3 py-1 rounded-full">
+                        <span class="w-2 h-2 rounded-full bg-emerald-500 glow-dot-emerald"></span>
+                        <span id="car-status-text" class="text-[10px] font-bold text-emerald-400">عالی و آماده سفر</span>
                     </div>
                 </div>
 
-                <div class="glass-card p-5 flex flex-col">
-                    <div class="flex items-center justify-between gap-2 pb-4 border-b border-[var(--divider)] mb-4">
-                        <h3 class="text-[13px] text-[var(--text-primary)] font-extrabold flex items-center gap-2">
-                            <i data-lucide="message-square" class="w-4 h-4 text-[var(--accent-text)]"></i>
-                            مشاوره عیب‌یابی سریع
-                        </h3>
-                        <span class="text-[11px] text-[var(--text-subtle)] font-semibold">پاسخ‌دهی تخصصی</span>
+                <div class="mb-4">
+                    <div class="flex justify-between text-xs mb-1.5">
+                        <span class="text-slate-400">سلامت تخمینی روغن موتور</span>
+                        <span id="oil-efficiency-percent" class="font-bold text-amber-500">75٪ سلامت</span>
                     </div>
-
-                    <div class="flex flex-wrap gap-2 mb-4">
-                        <button type="button" onclick="quickAsk('علت صدای تق تق زیر پا موقع ترمز چیه؟')" class="bg-[var(--surface-3)] border border-[var(--line-default)] text-[11px] font-semibold text-[var(--text-secondary)] px-3 py-1.5 rounded-full hover:border-[var(--line-accent)] hover:text-[var(--accent-text)] transition-colors">علت صدای تق تق ترمز</button>
-                        <button type="button" onclick="quickAsk('چرا موتور ماشین لرزش عجیبی توی سلو داره؟')" class="bg-[var(--surface-3)] border border-[var(--line-default)] text-[11px] font-semibold text-[var(--text-secondary)] px-3 py-1.5 rounded-full hover:border-[var(--line-accent)] hover:text-[var(--accent-text)] transition-colors">لرزش موتور در سلو</button>
+                    <div class="w-full bg-slate-950/80 h-2.5 rounded-full overflow-hidden p-0.5 border border-slate-800">
+                        <div id="oil-efficiency-bar" class="bg-gradient-to-r from-amber-600 to-amber-400 h-full rounded-full transition-all duration-1000" style="width: 75%"></div>
                     </div>
+                </div>
 
-                    <div class="flex gap-2 mt-auto">
-                        <label for="ai-chat-input" class="visually-hidden">سوال فنی درباره خودرو</label>
-                        <input id="ai-chat-input" type="text" placeholder="نشانه یا مشکل خودرو را بنویسید..." class="kome-input flex-1">
-                        <button id="btn-ask-ai" type="button" onclick="askAIOvesta()" class="kome-btn-primary lg-btn-liquid !px-5 shrink-0">ارسال</button>
+                <button id="btn-generate-ai" onclick="generateAIReport()" class="w-full bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-500 hover:to-indigo-500 text-white font-bold py-3 px-4 rounded-xl text-xs flex items-center justify-center gap-2 shadow-lg shadow-indigo-500/20 transition-all hover:scale-[1.01] active:scale-95">
+                    <i data-lucide="sparkles" class="w-4 h-4"></i>
+                    <span>تحلیل وضعیت خودرو با هوش مصنوعی</span>
+                </button>
+
+                <p class="text-[10px] text-amber-400/90 text-center mt-2 font-medium flex items-center justify-center gap-1">
+                    <i data-lucide="wifi-off" class="w-3 h-3"></i>
+                    در صورت متصل نشدن AI از VPN استفاده کنید
+                </p>
+
+                <div id="ai-report-box" class="mt-4 bg-slate-950/60 border border-violet-500/20 rounded-xl p-4 hidden">
+                    <div class="flex items-center gap-2 mb-2 text-violet-400 font-bold text-xs">
+                        <i data-lucide="brain-circuit" class="w-4.5 h-4.5"></i>
+                        گزارش تخصصی اوستاکار👨🏻‍🔧 (اتوسرویس کومه)
                     </div>
+                    <p id="ai-report-text" class="text-xs text-slate-300 leading-relaxed text-justify whitespace-pre-line"></p>
+                </div>
+            </div>
 
-                    <p class="text-[11px] text-[var(--text-subtle)] text-center mt-2.5 flex items-center justify-center gap-1.5">
-                        <i data-lucide="wifi-off" class="w-3.5 h-3.5"></i>
-                        <span>در صورت متصل نشدن سرویس، از VPN استفاده کنید.</span>
-                    </p>
+            <div class="glass-card rounded-2xl p-5 border-violet-500/10">
+                <h4 class="text-xs text-slate-400 font-bold mb-3 flex items-center gap-1.5 border-b border-slate-800 pb-3">
+                    <i data-lucide="message-square" class="w-4 h-4 text-violet-400"></i>
+                    دستیار عیب‌یاب هوشمند اوستاکار👨🏻‍🔧
+                </h4>
 
-                    <div id="ai-chat-response-box" class="mt-4 bg-[var(--surface-2)] border border-[var(--line-default)] rounded-2xl p-4 hidden">
-                        <div class="flex items-center justify-between mb-2">
-                            <span class="text-xs text-[var(--accent-text)] font-bold flex items-center gap-1.5">
-                                <i data-lucide="user-cog" class="w-4 h-4"></i>پاسخ اوستاکار
-                            </span>
-                            <button type="button" onclick="clearChat()" class="text-[11px] text-[var(--text-muted)] hover:text-[var(--text-primary)] inline-flex items-center gap-1">
-                                <i data-lucide="refresh-cw" class="w-3 h-3"></i> پاک کردن
-                            </button>
-                        </div>
-                        <p id="ai-chat-response" class="text-xs text-[var(--text-secondary)] leading-7 whitespace-pre-line"></p>
+                <div class="flex flex-wrap gap-1.5 mb-4">
+                    <button onclick="quickAsk('علت صدای تق تق زیر پا موقع ترمز چیه؟')" class="bg-slate-950/80 border border-slate-800 text-[9px] text-slate-300 px-2.5 py-1.5 rounded-lg hover:border-violet-500/50 transition-colors">صدای تق تق ترمز</button>
+                    <button onclick="quickAsk('چرا موتور ماشین لرزش عجیبی توی سلو داره؟')" class="bg-slate-950/80 border border-slate-800 text-[9px] text-slate-300 px-2.5 py-1.5 rounded-lg hover:border-violet-500/50 transition-colors">لرزش موتور</button>
+                </div>
+
+                <div class="flex gap-2">
+                    <input id="ai-chat-input" type="text" placeholder="مشکل خودرو را بنویسید..." class="flex-1 bg-slate-950/90 border border-slate-800 text-xs rounded-xl px-3 py-2.5 text-slate-100 focus:outline-none focus:border-violet-500">
+                    <button id="btn-ask-ai" onclick="askAIOvesta()" class="bg-violet-600 hover:bg-violet-500 text-white font-bold px-4 rounded-xl text-xs transition-colors active:scale-95">بپرس ✨</button>
+                </div>
+
+                <p class="text-[10px] text-amber-400/90 text-center mt-2 font-medium flex items-center justify-center gap-1">
+                    <i data-lucide="wifi-off" class="w-3 h-3"></i>
+                    در صورت متصل نشدن AI از VPN استفاده کنید
+                </p>
+
+                <div id="ai-chat-response-box" class="mt-4 bg-slate-950/60 border border-slate-800 rounded-xl p-4 hidden">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-xs text-violet-400 font-bold flex items-center gap-1.5"><i data-lucide="user-cog" class="w-4 h-4"></i>پاسخ اوستاکار👨🏻‍🔧:</span>
+                        <button onclick="clearChat()" class="text-[9px] text-slate-500 hover:text-slate-300 flex items-center gap-0.5"><i data-lucide="refresh-cw" class="w-3 h-3"></i> پاک کردن</button>
                     </div>
+                    <p id="ai-chat-response" class="text-xs text-slate-300 leading-relaxed text-justify whitespace-pre-line"></p>
                 </div>
             </div>
         </section>
 
         <!-- ==================== بخش سوم: سوابق رسمی اتوسرویس کومه ==================== -->
-        <section id="scene-history" class="py-12 lg:py-16 kome-hairline-divider">
-            <div class="mb-6">
-                <div class="kome-eyebrow mb-3">
-                    <i data-lucide="shield-check" class="w-3.5 h-3.5"></i>
-                    <span>بخش سوم · تایید شده توسط مدیریت</span>
+        <section id="scene-history" class="min-h-screen flex flex-col justify-center py-12">
+
+            <div class="text-center mb-8">
+                <div class="inline-flex items-center gap-1.5 bg-amber-500/10 border border-amber-500/20 px-3.5 py-1.5 rounded-full mb-2">
+                    <i data-lucide="shield-check" class="w-3.5 h-3.5 text-amber-400"></i>
+                    <span class="text-[9px] font-black text-amber-400 uppercase tracking-widest">تایید شده توسط مدیریت</span>
                 </div>
-                <h2 class="kome-section-title">سوابق رسمی اتوسرویس کومه</h2>
-                <p class="kome-section-desc mt-1">آخرین سرویس ثبت‌شده و تایم‌لاین کامل مراجعات رسمی شما در مجموعه.</p>
+                <h3 class="text-xl font-black text-white tracking-tight">سوابق رسمی اتوسرویس کومه</h3>
+                <p class="text-[10px] text-slate-400 mt-1 max-w-xs mx-auto leading-relaxed">
+                    تایم‌لاین پرونده رسمی خدمات و سرویس‌های دوره‌ای ثبت شده در مجموعه
+                </p>
             </div>
 
-            <!-- کارت آخرین سرویس ویژه (ساختار تخت و Hairline بدون لایه‌های تو در توی اضافه) -->
+            <!-- کارت آخرین سرویس ویژه -->
             <div id="featured-service-container" class="mb-8">
-                <div class="glass-card p-5">
-                    <div class="flex items-center justify-between gap-2 pb-3.5 mb-3.5 border-b border-[var(--divider)]">
-                        <div class="flex items-center gap-2.5">
-                            <span class="w-2 h-2 rounded-full bg-[var(--emerald)]"></span>
-                            <span class="text-[13px] font-extrabold text-[var(--text-primary)]">آخرین سرویس ثبت‌شده</span>
+                <div class="glass-card rounded-3xl p-5 border-amber-500/30 relative overflow-hidden shadow-2xl">
+                    <div class="absolute top-0 left-0 w-28 h-28 bg-amber-500/10 rounded-full filter blur-2xl pointer-events-none"></div>
+                    <div class="flex items-center justify-between border-b border-slate-800/80 pb-3 mb-4">
+                        <div class="flex items-center gap-2">
+                            <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 glow-dot-emerald"></span>
+                            <span class="text-xs font-black text-white">آخرین سرویس ثبت‌شده</span>
                         </div>
-                        <span class="text-[11px] font-bold text-[var(--accent-text)] bg-[var(--accent-soft)] px-2.5 py-1 rounded-full border border-[var(--line-accent)] inline-flex items-center gap-1 tnum">
+                        <span class="text-[10px] font-bold text-amber-400 bg-amber-500/10 px-2.5 py-1 rounded-full border border-amber-500/20 flex items-center gap-1">
                             <i data-lucide="calendar" class="w-3 h-3"></i> 1403/05/10
                         </span>
                     </div>
-                    <div class="divide-y divide-[var(--divider)]">
-                        <div class="flex items-center justify-between py-2.5 gap-2">
-                            <div class="flex items-center gap-2 text-[var(--text-muted)] text-xs"><i data-lucide="droplet" class="w-4 h-4 text-[var(--accent-text)]"></i><span>روغن موتور</span></div>
-                            <span class="text-[13px] font-extrabold text-[var(--text-primary)]">لیکومولی 5W30 سوپر پلاس</span>
+                    <div class="space-y-3">
+                        <div class="flex items-center justify-between bg-slate-950/60 p-3 rounded-2xl border border-slate-800/60">
+                            <div class="flex items-center gap-2 text-slate-300 text-xs"><i data-lucide="droplet" class="w-4 h-4 text-amber-500"></i><span>روغن موتور:</span></div>
+                            <span class="text-xs font-black text-white">لیکومولی 5W30 سوپر پلاس</span>
                         </div>
-                        <div class="py-3">
-                            <span class="text-[11px] text-[var(--text-subtle)] font-semibold block mb-2.5">وضعیت فیلترها و مصرفی‌ها</span>
-                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                                <div class="border border-[var(--line-default)] px-3 py-2 rounded-xl flex items-center justify-between">
-                                    <span class="text-xs text-[var(--text-secondary)]">فیلتر روغن</span>
-                                    <span class="text-[11px] font-bold text-emerald-400 inline-flex items-center gap-1"><i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i> تعویض شد</span>
+                        <div class="bg-slate-950/80 p-3.5 rounded-2xl border border-slate-800/80 space-y-2">
+                            <span class="text-[10px] text-slate-400 font-bold block mb-1">وضعیت دقیق فیلترها و مصرفی‌ها:</span>
+                            <div class="grid grid-cols-2 gap-2">
+                                <div class="bg-slate-900/90 border border-emerald-500/30 p-2 rounded-xl flex items-center justify-between">
+                                    <span class="text-[10px] text-slate-300">فیلتر روغن</span>
+                                    <span class="text-[9px] font-bold text-emerald-400 flex items-center gap-1"><i data-lucide="check-circle-2" class="w-3 h-3"></i> تعویض شد</span>
                                 </div>
-                                <div class="border border-[var(--line-default)] px-3 py-2 rounded-xl flex items-center justify-between">
-                                    <span class="text-xs text-[var(--text-secondary)]">فیلتر هوا</span>
-                                    <span class="text-[11px] font-bold text-emerald-400 inline-flex items-center gap-1"><i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i> تعویض شد</span>
+                                <div class="bg-slate-900/90 border border-emerald-500/30 p-2 rounded-xl flex items-center justify-between">
+                                    <span class="text-[10px] text-slate-300">فیلتر هوا</span>
+                                    <span class="text-[9px] font-bold text-emerald-400 flex items-center gap-1"><i data-lucide="check-circle-2" class="w-3 h-3"></i> تعویض شد</span>
                                 </div>
                             </div>
                         </div>
@@ -1018,28 +802,30 @@
 
             <!-- تایم‌لاین سوابق قبلی -->
             <div id="prev-oil-section" class="mb-3">
-                <h3 class="text-[13px] font-extrabold text-[var(--text-secondary)] flex items-center gap-2 mb-3">
-                    <i data-lucide="list" class="w-4 h-4 text-[var(--accent-text)]"></i>
-                    سوابق قبلی تعویض روغن و سرویس
-                </h3>
+                <h4 class="text-xs font-bold text-slate-300 flex items-center gap-1.5 mb-3">
+                    <i data-lucide="list" class="w-3.5 h-3.5 text-amber-500"></i>
+                    جدول سوابق قبلی تعویض روغن
+                </h4>
             </div>
             <div class="relative pl-0 pr-6 mr-1">
-                <div class="absolute top-2 right-2.5 bottom-6 w-px timeline-line rounded-full"></div>
-                <div id="timeline-cards-container" class="space-y-2.5"></div>
+                <div class="absolute top-2 right-2.5 bottom-6 w-0.5 timeline-line rounded-full"></div>
+                <div id="timeline-cards-container" class="space-y-2"></div>
             </div>
         </section>
     </div>
 
     <!-- ==================== صفحه مجزای دفترچه شخصی ==================== -->
-    <div id="tab-notebook" class="tab-content w-full max-w-md sm:max-w-xl lg:max-w-4xl mx-auto">
+    <div id="tab-notebook" class="tab-content relative z-20 w-full max-w-md mx-auto px-4 pt-20">
         <section class="py-6">
             <div class="text-center mb-6">
-                <span class="kome-eyebrow">صفحه اختصاصی مالک خودرو</span>
+                <span class="text-[9px] text-amber-500/80 font-bold tracking-widest uppercase bg-amber-500/10 px-3 py-1 rounded-full border border-amber-500/20">
+                    صفحه اختصاصی مالک خودرو
+                </span>
                 <h3 class="text-xl font-black text-white flex items-center justify-center gap-2 mt-3">
                     <i data-lucide="book-open" class="w-5 h-5 text-amber-500"></i>
                     دفترچه شخصی نگهداری خودرو
                 </h3>
-                <p class="text-[11px] text-slate-400 mt-1 max-w-xs mx-auto">
+                <p class="text-[10px] text-slate-400 mt-1 max-w-xs mx-auto">
                     اطلاعات این صفحه فقط برای شماست و جزو سوابق رسمی اتوسرویس کومه نیست.
                 </p>
             </div>
@@ -1058,34 +844,34 @@
 
                 <form id="personal-service-form" onsubmit="savePersonalService(event)" class="space-y-3.5">
                     <div>
-                        <label class="block text-[11px] text-slate-400 mb-1">نام قطعه یا سرویس *</label>
-                        <input id="personal-part-name" type="text" required placeholder="مثلاً: تعویض لنت ترمز جلو، تسمه تایم، شمع..." class="kome-input">
+                        <label class="block text-[10px] text-slate-400 mb-1">نام قطعه یا سرویس *</label>
+                        <input id="personal-part-name" type="text" required placeholder="مثلاً: تعویض لنت ترمز جلو، تسمه تایم، شمع..." class="w-full bg-slate-950 border border-slate-800 text-xs rounded-xl p-2.5 text-slate-100 focus:border-amber-500 focus:outline-none">
                     </div>
 
                     <div class="grid grid-cols-2 gap-2.5">
                         <div class="relative">
-                            <label class="block text-[11px] text-slate-400 mb-1">تاریخ (تقویم شمسی) *</label>
+                            <label class="block text-[10px] text-slate-400 mb-1">تاریخ (تقویم شمسی) *</label>
                             <input id="personal-date" type="text" readonly onclick="openCalendar('personal-date')" placeholder="انتخاب از تقویم..." required class="w-full bg-slate-950 border border-slate-800 text-xs rounded-xl p-2.5 text-amber-400 cursor-pointer focus:border-amber-500 focus:outline-none font-bold">
                         </div>
                         <div>
-                            <label class="block text-[11px] text-slate-400 mb-1">کیلومتر فعلی *</label>
-                            <input id="personal-km" type="number" placeholder="124500" required class="kome-input">
+                            <label class="block text-[10px] text-slate-400 mb-1">کیلومتر فعلی *</label>
+                            <input id="personal-km" type="number" placeholder="124500" required class="w-full bg-slate-950 border border-slate-800 text-xs rounded-xl p-2.5 text-slate-100 focus:border-amber-500 focus:outline-none">
                         </div>
                     </div>
 
                     <div class="bg-amber-500/5 p-3 rounded-xl border border-amber-500/20">
                         <div class="flex items-center justify-between mb-1">
-                            <label class="text-[11px] text-amber-400 font-bold flex items-center gap-1">
+                            <label class="text-[10px] text-amber-400 font-bold flex items-center gap-1">
                                 <i data-lucide="alert-circle" class="w-3.5 h-3.5"></i>
                                 کیلومتر تعویض بعدی *
                             </label>
                         </div>
-                        <input id="personal-next-km" type="number" required placeholder="مثلاً: ۱۶۴۰۰۰" class="kome-input font-bold border-[var(--line-accent)]">
+                        <input id="personal-next-km" type="number" required placeholder="مثلاً: ۱۶۴۰۰۰" class="w-full bg-slate-950 border border-amber-500/40 text-xs rounded-xl p-2.5 text-white focus:border-amber-400 focus:outline-none placeholder-slate-600 font-bold">
                     </div>
 
                     <div class="grid grid-cols-2 gap-2.5">
                         <div class="relative">
-                            <label class="block text-[11px] text-slate-400 mb-1">وضعیت قطعه *</label>
+                            <label class="block text-[10px] text-slate-400 mb-1">وضعیت قطعه *</label>
                             <input type="hidden" id="personal-status" value="🟢 تعویض شد">
                             <button type="button" onclick="toggleStatusDropdown()" id="status-trigger" class="w-full bg-slate-950 border border-slate-800 text-xs rounded-xl p-2.5 text-slate-100 focus:border-amber-500 focus:outline-none flex items-center justify-between">
                                 <span id="status-trigger-label" class="flex items-center gap-2">
@@ -1110,14 +896,14 @@
                             </div>
                         </div>
                         <div>
-                            <label class="block text-[11px] text-slate-400 mb-1">هزینه (تومان - اختیاری)</label>
-                            <input id="personal-cost" type="number" placeholder="مثلاً: 2500000" class="kome-input">
+                            <label class="block text-[10px] text-slate-400 mb-1">هزینه (تومان - اختیاری)</label>
+                            <input id="personal-cost" type="number" placeholder="مثلاً: 2500000" class="w-full bg-slate-950 border border-slate-800 text-xs rounded-xl p-2.5 text-slate-100 focus:border-amber-500 focus:outline-none">
                         </div>
                     </div>
 
                     <div>
-                        <label class="block text-[11px] text-slate-400 mb-1">توضیحات (اختیاری)</label>
-                        <input id="personal-notes" type="text" placeholder="مثلاً: برند اصلی - خریداری شده از نمایندگی" class="kome-input">
+                        <label class="block text-[10px] text-slate-400 mb-1">توضیحات (اختیاری)</label>
+                        <input id="personal-notes" type="text" placeholder="مثلاً: برند اصلی - خریداری شده از نمایندگی" class="w-full bg-slate-950 border border-slate-800 text-xs rounded-xl p-2.5 text-slate-100 focus:border-amber-500 focus:outline-none">
                     </div>
 
                     <button id="btn-save-personal" type="submit" class="w-full bg-amber-500 hover:bg-amber-400 text-slate-950 font-black py-3 rounded-xl text-xs flex items-center justify-center gap-2 transition-all">
@@ -1134,18 +920,18 @@
                         <i data-lucide="history" class="w-4 h-4 text-amber-500"></i>
                         تاریخچه ثبت شده توسط شما
                     </h4>
-                    <span id="personal-count-badge" class="text-[11px] bg-amber-500/10 text-amber-400 px-2 py-0.5 rounded-full border border-amber-500/20">۰ مورد</span>
+                    <span id="personal-count-badge" class="text-[9px] bg-amber-500/10 text-amber-400 px-2 py-0.5 rounded-full border border-amber-500/20">۰ مورد</span>
                 </div>
                 <div id="personal-history-container" class="space-y-2.5"></div>
             </div>
 
-            <footer class="text-center mt-10 pt-4 border-t border-[var(--divider)]"><p class="text-[11px] text-[var(--text-subtle)]">دفترچه نگهداری شخصی خودرو — اتوسرویس کومه</p></footer>
+            <footer class="text-center mt-10"><p class="text-[9px] text-slate-600">دفترچه نگهداری شخصی خودرو - کومه</p></footer>
         </section>
     </div>
 
     <!-- نوار ابزار متحرک و شناور پایین صفحه -->
     <!-- ==================== صفحه محصولات (۱۰۵ محصول اتوسرویس کومه) ==================== -->
-    <div id="tab-products" class="tab-content w-full max-w-md sm:max-w-xl lg:max-w-5xl mx-auto pb-8 space-y-4">
+    <div id="tab-products" class="tab-content relative z-20 w-full max-w-md mx-auto px-4 pt-20 pb-8 space-y-3">
         <div class="flex items-center justify-between">
             <div>
                 <h2 class="text-lg font-black text-white flex items-center gap-2">
@@ -1169,20 +955,20 @@
         <!-- فیلتر فعال -->
         <div id="catalog-active-filter" class="hidden items-center justify-between bg-amber-500/10 border border-amber-500/30 rounded-xl px-3 py-2 text-[11px]">
             <span class="text-amber-300 font-bold" id="catalog-active-filter-text"></span>
-            <button type="button" onclick="clearCatalogFilter()" class="text-slate-300 hover:text-white flex items-center gap-1 text-[11px] font-bold">
+            <button type="button" onclick="clearCatalogFilter()" class="text-slate-300 hover:text-white flex items-center gap-1 text-[10px] font-bold">
                 <i data-lucide="x" class="w-3 h-3"></i> حذف فیلتر
             </button>
         </div>
 
         <!-- فیلتر سریع کاربرد -->
-        <div id="catalog-quick-pills" class="flex gap-1.5 overflow-x-auto pb-1 pl-7 no-scrollbar kome-scroll-fade-x"></div>
+        <div id="catalog-quick-pills" class="flex gap-1.5 overflow-x-auto pb-1 no-scrollbar"></div>
 
         <!-- لیست کارت‌های محصول -->
-        <div id="catalog-products-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3"></div>
+        <div id="catalog-products-grid" class="grid grid-cols-2 gap-2.5"></div>
     </div>
 
     <!-- ==================== صفحه دسته‌بندی محصولات ==================== -->
-    <div id="tab-categories" class="tab-content w-full max-w-md sm:max-w-xl lg:max-w-4xl mx-auto pb-8 space-y-4">
+    <div id="tab-categories" class="tab-content relative z-20 w-full max-w-md mx-auto px-4 pt-20 pb-8 space-y-4">
         <div class="flex items-center justify-between">
             <div>
                 <h2 class="text-lg font-black text-white flex items-center gap-2">
@@ -1198,7 +984,7 @@
     </div>
 
     <!-- ==================== صفحه مقالات و راهنما ==================== -->
-    <div id="tab-articles" class="tab-content w-full max-w-md sm:max-w-xl lg:max-w-4xl mx-auto pb-8 space-y-4">
+    <div id="tab-articles" class="tab-content relative z-20 w-full max-w-md mx-auto px-4 pt-20 pb-8 space-y-3">
         <div>
             <h2 class="text-lg font-black text-white flex items-center gap-2">
                 <i data-lucide="book-open-text" class="w-5 h-5 text-amber-400"></i>
@@ -1206,11 +992,11 @@
             </h2>
             <p class="text-[11px] text-slate-400 mt-0.5">نکات کاربردی انتخاب روغن موتور و نگهداری خودرو</p>
         </div>
-        <div id="site-articles-list" class="grid grid-cols-1 lg:grid-cols-2 gap-3"></div>
+        <div id="site-articles-list" class="space-y-2.5"></div>
     </div>
 
     <!-- ==================== صفحه پروفایل کاربری و مدیریت خودروها ==================== -->
-    <div id="tab-profile" class="tab-content w-full max-w-md sm:max-w-xl lg:max-w-4xl mx-auto pb-8 space-y-4">
+    <div id="tab-profile" class="tab-content relative z-20 w-full max-w-md mx-auto px-4 pt-20 pb-8 space-y-4">
         <!-- کارت خلاصه پروفایل -->
         <div class="glass-card rounded-3xl p-4 flex items-center gap-3.5 relative overflow-hidden">
             <div class="absolute -top-10 -left-10 w-28 h-28 bg-amber-500/15 rounded-full blur-2xl pointer-events-none"></div>
@@ -1221,8 +1007,8 @@
                 <h2 id="profile-hero-name" class="text-base font-black text-white truncate">کاربر گرامی کومه</h2>
                 <p id="profile-hero-phone" class="text-[11px] text-slate-400 mt-0.5 truncate" dir="ltr">شماره همراه ثبت نشده</p>
                 <div class="flex items-center gap-1.5 mt-1.5 flex-wrap">
-                    <span id="profile-cars-count-badge" class="text-[11px] font-bold text-amber-300 bg-amber-500/15 border border-amber-500/30 px-2 py-0.5 rounded-full">۰ خودرو</span>
-                    <span id="profile-active-car-badge" class="hidden text-[11px] font-bold text-emerald-400 bg-emerald-500/10 border border-emerald-500/25 px-2 py-0.5 rounded-full truncate max-w-[140px]"></span>
+                    <span id="profile-cars-count-badge" class="text-[10px] font-bold text-amber-300 bg-amber-500/15 border border-amber-500/30 px-2 py-0.5 rounded-full">۰ خودرو</span>
+                    <span id="profile-active-car-badge" class="hidden text-[10px] font-bold text-emerald-400 bg-emerald-500/10 border border-emerald-500/25 px-2 py-0.5 rounded-full truncate max-w-[140px]"></span>
                 </div>
             </div>
         </div>
@@ -1234,30 +1020,30 @@
                     <i data-lucide="id-card" class="w-4 h-4 text-amber-400"></i>
                     اطلاعات حساب کاربری
                 </h3>
-                <span class="text-[11px] text-slate-400 font-bold">قابل ویرایش در هر زمان</span>
+                <span class="text-[9px] text-slate-400 font-bold">قابل ویرایش در هر زمان</span>
             </div>
 
             <div class="grid grid-cols-1 gap-2.5">
                 <div>
-                    <label for="prof-name" class="block text-[11px] text-slate-400 mb-1 font-bold">نام و نام خانوادگی</label>
-                    <input id="prof-name" type="text" placeholder="مثلاً: علی محمدی" class="kome-input">
+                    <label for="prof-name" class="block text-[10px] text-slate-400 mb-1 font-bold">نام و نام خانوادگی</label>
+                    <input id="prof-name" type="text" placeholder="مثلاً: علی محمدی" class="w-full bg-slate-950/75 border border-slate-800 rounded-xl px-3 py-2.5 text-xs text-white focus:border-amber-500 focus:outline-none">
                 </div>
                 <div class="grid grid-cols-2 gap-2">
                     <div>
-                        <label for="prof-phone" class="block text-[11px] text-slate-400 mb-1 font-bold">شماره موبایل</label>
+                        <label for="prof-phone" class="block text-[10px] text-slate-400 mb-1 font-bold">شماره موبایل</label>
                         <input id="prof-phone" type="tel" inputmode="numeric" dir="ltr" placeholder="0912..." class="w-full bg-slate-950/75 border border-slate-800 rounded-xl px-3 py-2.5 text-xs text-white text-center font-bold focus:border-amber-500 focus:outline-none">
                     </div>
                     <div>
-                        <label for="prof-city" class="block text-[11px] text-slate-400 mb-1 font-bold">شهر / محله</label>
-                        <input id="prof-city" type="text" placeholder="اختیاری" class="kome-input">
+                        <label for="prof-city" class="block text-[10px] text-slate-400 mb-1 font-bold">شهر / محله</label>
+                        <input id="prof-city" type="text" placeholder="اختیاری" class="w-full bg-slate-950/75 border border-slate-800 rounded-xl px-3 py-2.5 text-xs text-white focus:border-amber-500 focus:outline-none">
                     </div>
                 </div>
                 <div>
-                    <label for="prof-email" class="block text-[11px] text-slate-400 mb-1 font-bold">ایمیل (اختیاری)</label>
+                    <label for="prof-email" class="block text-[10px] text-slate-400 mb-1 font-bold">ایمیل (اختیاری)</label>
                     <input id="prof-email" type="email" dir="ltr" placeholder="example@mail.com" class="w-full bg-slate-950/75 border border-slate-800 rounded-xl px-3 py-2.5 text-xs text-white text-left focus:border-amber-500 focus:outline-none">
                 </div>
                 <div>
-                    <label for="prof-notes" class="block text-[11px] text-slate-400 mb-1 font-bold">توضیحات یا ترجیح شخصی سرویس</label>
+                    <label for="prof-notes" class="block text-[10px] text-slate-400 mb-1 font-bold">توضیحات یا ترجیح شخصی سرویس</label>
                     <textarea id="prof-notes" rows="2" placeholder="مثلاً: فقط روغن تمام سنتتیک ۵W-30 استفاده شود..." class="w-full bg-slate-950/75 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white focus:border-amber-500 focus:outline-none resize-none"></textarea>
                 </div>
             </div>
@@ -1276,7 +1062,7 @@
                         <i data-lucide="car" class="w-4 h-4 text-amber-400"></i>
                         خودروها و پلاک‌های من
                     </h3>
-                    <p class="text-[11px] text-slate-400 mt-0.5">ثبت، ویرایش مدل، کیلومتر، روغن دلخواه و شماره پلاک</p>
+                    <p class="text-[9px] text-slate-400 mt-0.5">ثبت، ویرایش مدل، کیلومتر، روغن دلخواه و شماره پلاک</p>
                 </div>
                 <button type="button" onclick="openProfileCarModal()" class="lg-btn-liquid lg-keep-dark bg-amber-500 hover:bg-amber-400 text-slate-950 font-black px-3 py-2 rounded-xl text-[11px] flex items-center gap-1 shrink-0 shadow-md">
                     <i data-lucide="plus" class="w-3.5 h-3.5"></i>
@@ -1288,11 +1074,9 @@
         </div>
     </div>
 
-    </main>
-
     <!-- ==================== مودال افزودن / ویرایش خودروی کاربر ==================== -->
     <div id="profile-car-modal" class="hidden fixed inset-0 z-[85] bg-black/75 backdrop-blur-md flex items-end sm:items-center justify-center p-3" onclick="if(event.target===this) closeProfileCarModal()">
-        <div class="kome-modal-card max-w-md w-full max-h-[92vh] overflow-y-auto p-5 space-y-3.5" role="dialog" aria-modal="true">
+        <div class="lg-surface-elevated rounded-3xl max-w-md w-full max-h-[92vh] overflow-y-auto p-5 space-y-3.5 shadow-2xl">
             <div class="flex items-center justify-between border-b border-white/10 pb-2.5">
                 <h3 id="pcar-modal-title" class="text-sm font-black text-white flex items-center gap-1.5">
                     <i data-lucide="car" class="w-4 h-4 text-amber-400"></i>
@@ -1307,13 +1091,13 @@
                 <input id="pcar-edit-id" type="hidden" value="">
 
                 <div>
-                    <label for="pcar-model" class="block text-[11px] text-slate-400 mb-1 font-bold">مدل و تیپ خودرو *</label>
-                    <input id="pcar-model" type="text" required placeholder="مثلاً: دنا پلاس توربو، پژو ۲۰۷..." class="kome-input">
+                    <label for="pcar-model" class="block text-[10px] text-slate-400 mb-1 font-bold">مدل و تیپ خودرو *</label>
+                    <input id="pcar-model" type="text" required placeholder="مثلاً: دنا پلاس توربو، پژو ۲۰۷..." class="w-full bg-slate-950/80 border border-slate-800 rounded-xl px-3 py-2.5 text-xs text-white focus:border-amber-500 focus:outline-none">
                 </div>
 
                 <!-- پلاک اختصاصی ایران با حرکت روان خودکار -->
                 <div>
-                    <label class="block text-[11px] text-slate-400 mb-1 font-bold">شماره پلاک خودرو</label>
+                    <label class="block text-[10px] text-slate-400 mb-1 font-bold">شماره پلاک خودرو</label>
                     <div class="plate-box">
                         <div class="plate-ir-strip">I<br>R</div>
                         <input id="pcar-plate-p1" type="text" inputmode="numeric" maxlength="2" placeholder="12" oninput="pcarPlateAutoTab(this, 'pcar-plate-p2', 2)" class="plate-part w-[54px]">
@@ -1325,32 +1109,32 @@
                             <input id="pcar-plate-ir" type="text" inputmode="numeric" maxlength="2" placeholder="11" oninput="pcarPlateAutoTab(this, 'OPEN_LETTER', 2)" class="plate-part w-full text-[13px]">
                         </div>
                     </div>
-                    <p class="text-[11px] text-slate-500 mt-1">ابتدا ۲ رقم اول، سپس ۳ رقم، سپس کد شهر را بزنید و در آخر حرف وسط پلاک را انتخاب کنید.</p>
+                    <p class="text-[9px] text-slate-500 mt-1">ابتدا ۲ رقم اول، سپس ۳ رقم، سپس کد شهر را بزنید و در آخر حرف وسط پلاک را انتخاب کنید.</p>
                 </div>
 
                 <div class="grid grid-cols-3 gap-2">
                     <div>
-                        <label for="pcar-year" class="block text-[11px] text-slate-400 mb-1 font-bold">سال ساخت</label>
+                        <label for="pcar-year" class="block text-[10px] text-slate-400 mb-1 font-bold">سال ساخت</label>
                         <input id="pcar-year" type="text" inputmode="numeric" maxlength="4" placeholder="1402" class="w-full bg-slate-950/80 border border-slate-800 rounded-xl px-2.5 py-2 text-xs text-white text-center focus:border-amber-500 focus:outline-none">
                     </div>
                     <div>
-                        <label for="pcar-color" class="block text-[11px] text-slate-400 mb-1 font-bold">رنگ</label>
+                        <label for="pcar-color" class="block text-[10px] text-slate-400 mb-1 font-bold">رنگ</label>
                         <input id="pcar-color" type="text" placeholder="سفید" class="w-full bg-slate-950/80 border border-slate-800 rounded-xl px-2.5 py-2 text-xs text-white text-center focus:border-amber-500 focus:outline-none">
                     </div>
                     <div>
-                        <label for="pcar-km" class="block text-[11px] text-slate-400 mb-1 font-bold">کیلومتر</label>
+                        <label for="pcar-km" class="block text-[10px] text-slate-400 mb-1 font-bold">کیلومتر</label>
                         <input id="pcar-km" type="number" inputmode="numeric" placeholder="45000" class="w-full bg-slate-950/80 border border-slate-800 rounded-xl px-2 py-2 text-xs text-white text-center focus:border-amber-500 focus:outline-none">
                     </div>
                 </div>
 
                 <div>
-                    <label for="pcar-oil" class="block text-[11px] text-slate-400 mb-1 font-bold">روغن موتور دلخواه / پیشنهادی (اختیاری)</label>
-                    <input id="pcar-oil" type="text" placeholder="مثلاً: بهران سوپر رانا 5W-30" class="kome-input">
+                    <label for="pcar-oil" class="block text-[10px] text-slate-400 mb-1 font-bold">روغن موتور دلخواه / پیشنهادی (اختیاری)</label>
+                    <input id="pcar-oil" type="text" placeholder="مثلاً: بهران سوپر رانا 5W-30" class="w-full bg-slate-950/80 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white focus:border-amber-500 focus:outline-none">
                 </div>
 
                 <div>
-                    <label for="pcar-notes" class="block text-[11px] text-slate-400 mb-1 font-bold">یادداشت خودرو (اختیاری)</label>
-                    <input id="pcar-notes" type="text" placeholder="مثلاً: حساسیت به فیلتر اصلی، تاریخ بیمه..." class="kome-input">
+                    <label for="pcar-notes" class="block text-[10px] text-slate-400 mb-1 font-bold">یادداشت خودرو (اختیاری)</label>
+                    <input id="pcar-notes" type="text" placeholder="مثلاً: حساسیت به فیلتر اصلی، تاریخ بیمه..." class="w-full bg-slate-950/80 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white focus:border-amber-500 focus:outline-none">
                 </div>
 
                 <button type="submit" class="lg-btn-liquid lg-keep-dark w-full bg-gradient-to-r from-amber-500 to-amber-400 text-slate-950 font-black py-3 rounded-2xl text-xs flex items-center justify-center gap-2 shadow-lg shadow-amber-500/20">
@@ -1363,7 +1147,7 @@
 
     <!-- ==================== مودال انتخاب حرف پلاک با تم اختصاصی کومه ==================== -->
     <div id="profile-plate-letter-modal" class="hidden fixed inset-0 z-[95] bg-black/80 backdrop-blur-md flex items-center justify-center p-4" onclick="if(event.target===this) closeProfilePlateLetterPicker()">
-        <div class="kome-modal-card max-w-xs w-full p-4 space-y-3" role="dialog" aria-modal="true">
+        <div class="lg-surface-elevated rounded-3xl max-w-xs w-full p-4 space-y-3 shadow-2xl">
             <div class="flex items-center justify-between border-b border-white/10 pb-2">
                 <span class="text-xs font-black text-amber-400">انتخاب حرف پلاک</span>
                 <button type="button" onclick="closeProfilePlateLetterPicker()" class="w-7 h-7 rounded-full bg-slate-900/70 border border-slate-800 text-slate-400 hover:text-white flex items-center justify-center">
@@ -1376,19 +1160,19 @@
 
     <!-- ==================== مودال جزئیات محصول (گالری چند زاویه با پس‌زمینه سفید) ==================== -->
     <div id="product-detail-modal" class="hidden fixed inset-0 z-[80] bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-3" onclick="if(event.target===this) closeProductDetailModal()">
-        <div class="kome-modal-card max-w-md w-full max-h-[92vh] overflow-y-auto" role="dialog" aria-modal="true">
-            <div class="sticky top-0 z-10 flex items-center justify-between px-4 py-3 bg-[var(--surface-modal)] backdrop-blur-md border-b border-[var(--divider)]">
-                <span id="pd-brand-badge" class="text-[11px] font-black text-amber-300 bg-amber-500/15 border border-amber-500/30 px-2.5 py-1 rounded-full"></span>
+        <div class="bg-[#080d1a] border border-amber-500/35 rounded-3xl max-w-md w-full max-h-[92vh] overflow-y-auto shadow-2xl">
+            <div class="sticky top-0 z-10 flex items-center justify-between px-4 py-3 bg-[#080d1a]/95 backdrop-blur-md border-b border-slate-800/80">
+                <span id="pd-brand-badge" class="text-[10px] font-black text-amber-300 bg-amber-500/15 border border-amber-500/30 px-2.5 py-1 rounded-full"></span>
                 <button type="button" onclick="closeProductDetailModal()" class="w-8 h-8 rounded-full bg-slate-900 border border-slate-800 text-slate-400 hover:text-white flex items-center justify-center">
                     <i data-lucide="x" class="w-4 h-4"></i>
                 </button>
             </div>
 
-            <div class="p-4 space-y-3">
-                <!-- گالری استودیویی -->
-                <div class="kome-product-media rounded-2xl min-h-[172px] border border-[var(--studio-tray-border)]">
+            <div class="p-4 space-y-3.5">
+                <!-- گالری سفید رنگ -->
+                <div class="bg-white rounded-2xl p-3 flex items-center justify-center min-h-[210px] relative overflow-hidden">
                     <div id="pd-main-image" class="w-full flex items-center justify-center"></div>
-                    <span id="pd-angle-label" class="absolute bottom-2 left-2 z-20 text-[11px] font-bold bg-slate-900/80 text-white px-2 py-0.5 rounded-full">نمای روبه‌رو</span>
+                    <span id="pd-angle-label" class="absolute bottom-2 left-2 text-[9px] font-bold bg-slate-900/80 text-white px-2 py-0.5 rounded-full">نمای روبه‌رو</span>
                 </div>
                 <div id="pd-thumbs-row" class="flex gap-2 overflow-x-auto pb-1"></div>
 
@@ -1405,7 +1189,7 @@
                 </div>
 
                 <!-- جدول مشخصات فنی -->
-                <div class="grid grid-cols-2 gap-1.5 text-[11px]">
+                <div class="grid grid-cols-2 gap-1.5 text-[10px]">
                     <div class="bg-slate-950 border border-slate-800/80 rounded-xl p-2">
                         <span class="text-slate-500 block">گرانروی (SAE)</span>
                         <strong id="pd-sae" class="text-white font-black" dir="ltr"></strong>
@@ -1426,24 +1210,24 @@
 
                 <!-- توضیحات بلند -->
                 <div class="bg-slate-950/70 border border-slate-800/80 rounded-2xl p-3 space-y-1">
-                    <div class="text-[11px] font-black text-amber-400">توضیحات تکمیلی</div>
+                    <div class="text-[10px] font-black text-amber-400">توضیحات تکمیلی</div>
                     <p id="pd-long-desc" class="text-[11px] text-slate-300 leading-relaxed"></p>
                 </div>
 
-                <button type="button" onclick="closeProductDetailModal(); openModal('contact-modal');" class="kome-btn-primary lg-btn-liquid w-full">
+                <a href="tel:09120000000" onclick="closeProductDetailModal()" class="w-full bg-amber-500 hover:bg-amber-400 text-slate-950 font-black py-2.5 rounded-xl text-xs flex items-center justify-center gap-1.5">
                     <i data-lucide="phone-call" class="w-4 h-4"></i>
-                    استعلام قیمت و موجودی از اتوسرویس کومه
-                </button>
+                    استعلام قیمت و موجودی از اتو سرویس کومه
+                </a>
             </div>
         </div>
     </div>
 
     <!-- ==================== مودال مطالعه مقاله ==================== -->
     <div id="article-detail-modal" class="hidden fixed inset-0 z-[80] bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-3" onclick="if(event.target===this) closeArticleDetailModal()">
-        <div class="kome-modal-card max-w-md w-full max-h-[90vh] overflow-y-auto p-5 space-y-3" role="dialog" aria-modal="true">
+        <div class="bg-[#080d1a] border border-amber-500/35 rounded-3xl max-w-md w-full max-h-[90vh] overflow-y-auto p-5 space-y-3 shadow-2xl">
             <div class="flex items-start justify-between gap-2 border-b border-slate-800 pb-2.5">
                 <div>
-                    <span id="ad-category" class="text-[11px] text-amber-400 font-bold"></span>
+                    <span id="ad-category" class="text-[10px] text-amber-400 font-bold"></span>
                     <h3 id="ad-title" class="text-sm font-black text-white mt-0.5 leading-snug"></h3>
                 </div>
                 <button type="button" onclick="closeArticleDetailModal()" class="text-slate-400 hover:text-white shrink-0"><i data-lucide="x" class="w-4 h-4"></i></button>
@@ -1452,40 +1236,40 @@
         </div>
     </div>
 
-    <div id="bottom-float-nav-wrap" class="lg-desktop-shift fixed bottom-4 inset-x-3 z-40 pointer-events-none">
-        <nav aria-label="ناوبری سریع پایین" class="lg-float-nav pointer-events-auto max-w-md mx-auto p-1.5 flex items-center justify-between gap-1" data-lg-float-nav>
+    <div id="bottom-float-nav-wrap" class="lg-desktop-shift fixed bottom-4 inset-x-3 z-40 max-w-md mx-auto">
+        <div class="lg-float-nav p-2 flex items-center justify-between" data-lg-float-nav>
             <div class="lg-nav-pill-bg"></div>
 
-            <button id="nav-btn-main" type="button" onclick="switchTab('main')" class="active relative z-10 flex flex-col items-center justify-center min-h-[46px] min-w-[56px] py-1.5 px-2.5 text-[var(--accent-text)] transition-colors rounded-xl">
-                <i data-lucide="home" class="w-4 h-4 mb-0.5"></i>
-                <span class="text-[11px] font-bold whitespace-nowrap">اصلی</span>
+            <button id="nav-btn-main" onclick="switchTab('main')" class="active relative z-10 flex flex-col items-center justify-center py-1.5 px-3 text-amber-500 transition-colors rounded-2xl">
+                <i data-lucide="home" class="w-4 h-4 mb-1"></i>
+                <span class="text-[9px] font-bold">اصلی</span>
             </button>
 
-            <button id="nav-btn-notebook" type="button" onclick="switchTab('notebook')" class="relative z-10 flex flex-col items-center justify-center min-h-[46px] min-w-[56px] py-1.5 px-2.5 text-[var(--text-muted)] hover:text-[var(--accent-text)] transition-colors rounded-xl">
-                <i data-lucide="book-open" class="w-4 h-4 mb-0.5"></i>
-                <span class="text-[11px] font-bold whitespace-nowrap">دفترچه</span>
+            <button id="nav-btn-notebook" onclick="switchTab('notebook')" class="relative z-10 flex flex-col items-center justify-center py-1.5 px-3 text-slate-400 hover:text-amber-400 transition-colors rounded-2xl">
+                <i data-lucide="book-open" class="w-4 h-4 mb-1"></i>
+                <span class="text-[9px] font-bold">دفترچه شخصی</span>
             </button>
 
-            <button type="button" onclick="openBookingModal()" class="lg-btn-liquid kome-btn-primary relative z-10 !min-h-[44px] !px-4 !rounded-2xl !text-xs mx-0.5 whitespace-nowrap">
+            <button onclick="openBookingModal()" class="lg-btn-liquid relative z-10 bg-gradient-to-r from-amber-500 to-amber-400 text-slate-950 font-black py-2.5 px-3.5 rounded-2xl flex items-center justify-center gap-1.5 text-xs shadow-lg shadow-amber-500/25 mx-1">
                 <i data-lucide="clock" class="w-3.5 h-3.5"></i>
-                <span>رزرو نوبت</span>
+                <span class="text-[11px]">رزرو نوبت</span>
             </button>
 
-            <button type="button" onclick="openModal('contact-modal')" class="relative z-10 flex flex-col items-center justify-center min-h-[46px] min-w-[52px] py-1.5 px-2 text-[var(--text-muted)] hover:text-[var(--accent-text)] transition-colors rounded-xl">
-                <i data-lucide="phone-call" class="w-4 h-4 mb-0.5"></i>
-                <span class="text-[11px] font-bold whitespace-nowrap">تماس</span>
+            <button onclick="openModal('contact-modal')" class="relative z-10 flex flex-col items-center justify-center py-1.5 px-2.5 text-slate-400 hover:text-amber-400 transition-colors rounded-2xl">
+                <i data-lucide="phone-call" class="w-4 h-4 mb-1"></i>
+                <span class="text-[9px] font-bold">تماس</span>
             </button>
 
-            <button type="button" onclick="openModal('navigation-modal')" class="relative z-10 flex flex-col items-center justify-center min-h-[46px] min-w-[56px] py-1.5 px-2 text-[var(--text-muted)] hover:text-[var(--accent-text)] transition-colors rounded-xl">
-                <i data-lucide="map-pin" class="w-4 h-4 mb-0.5"></i>
-                <span class="text-[11px] font-bold whitespace-nowrap">مسیریابی</span>
+            <button onclick="openModal('navigation-modal')" class="relative z-10 flex flex-col items-center justify-center py-1.5 px-2.5 text-slate-400 hover:text-amber-400 transition-colors rounded-2xl">
+                <i data-lucide="map-pin" class="w-4 h-4 mb-1"></i>
+                <span class="text-[9px] font-bold">مسیریابی</span>
             </button>
-        </nav>
+        </div>
     </div>
 
     <!-- مدال کامل رزرو نوبت آنلاین -->
     <div id="booking-modal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-md hidden items-center justify-center p-4 z-50">
-        <div class="kome-modal-card p-6 max-w-sm w-full space-y-4 max-h-[90vh] overflow-y-auto" role="dialog" aria-modal="true">
+        <div class="bg-slate-900 border border-amber-500/30 p-6 rounded-3xl max-w-sm w-full space-y-4 max-h-[90vh] overflow-y-auto">
             <div class="flex items-center justify-between border-b border-slate-800 pb-3">
                 <h4 class="text-sm font-bold text-white flex items-center gap-2">
                     <i data-lucide="calendar-plus" class="w-4 h-4 text-amber-500"></i>
@@ -1500,43 +1284,43 @@
 
             <form id="booking-form" onsubmit="submitBookingForm(event)" class="space-y-3">
                 <div>
-                    <label class="block text-[11px] text-slate-400 mb-1">نام و نام خانوادگی *</label>
-                    <input id="booking-name" required placeholder="مثلاً: علی محمدی" class="kome-input">
+                    <label class="block text-[10px] text-slate-400 mb-1">نام و نام خانوادگی *</label>
+                    <input id="booking-name" required placeholder="مثلاً: علی محمدی" class="w-full bg-slate-950 border border-slate-800 text-xs rounded-xl p-2.5 text-slate-100 focus:border-amber-500 focus:outline-none">
                 </div>
 
                 <div>
-                    <label class="block text-[11px] text-slate-400 mb-1">شماره تماس جهت هماهنگی *</label>
-                    <input id="booking-phone" type="tel" required placeholder="09123456789" class="kome-input">
+                    <label class="block text-[10px] text-slate-400 mb-1">شماره تماس جهت هماهنگی *</label>
+                    <input id="booking-phone" type="tel" required placeholder="09123456789" class="w-full bg-slate-950 border border-slate-800 text-xs rounded-xl p-2.5 text-slate-100 focus:border-amber-500 focus:outline-none">
                 </div>
 
                 <div>
-                    <label class="block text-[11px] text-slate-400 mb-1">مدل و نوع خودرو *</label>
-                    <input id="booking-car" required placeholder="مثلاً: پژو 206 تیپ 5" class="kome-input">
+                    <label class="block text-[10px] text-slate-400 mb-1">مدل و نوع خودرو *</label>
+                    <input id="booking-car" required placeholder="مثلاً: پژو 206 تیپ 5" class="w-full bg-slate-950 border border-slate-800 text-xs rounded-xl p-2.5 text-slate-100 focus:border-amber-500 focus:outline-none">
                 </div>
 
                 <div class="grid grid-cols-2 gap-2">
                     <div class="relative">
-                        <label class="block text-[11px] text-slate-400 mb-1">تاریخ پیشنهادی *</label>
+                        <label class="block text-[10px] text-slate-400 mb-1">تاریخ پیشنهادی *</label>
                         <input id="booking-date" readonly required onclick="openCalendar('booking-date')" placeholder="انتخاب از تقویم..." class="w-full bg-slate-950 border border-slate-800 text-xs rounded-xl p-2.5 text-amber-400 cursor-pointer focus:border-amber-500 focus:outline-none font-bold">
                     </div>
                     <div>
-                        <label class="block text-[11px] text-slate-400 mb-1">ساعت پیشنهادی *</label>
+                        <label class="block text-[10px] text-slate-400 mb-1">ساعت پیشنهادی *</label>
                         <button type="button" onclick="openTimePicker()" class="w-full bg-slate-950 border border-slate-800 text-xs rounded-xl p-2.5 text-slate-100 focus:border-amber-500 focus:outline-none flex items-center justify-between">
-                            <span id="booking-time-label" class="text-[var(--text-subtle)]">انتخاب ساعت...</span>
+                            <span id="booking-time-label" class="text-slate-500">انتخاب ساعت...</span>
                             <i data-lucide="clock" class="w-3.5 h-3.5 text-amber-500"></i>
                         </button>
                         <input type="hidden" id="booking-time">
                     </div>
                 </div>
 
-                <p class="text-[11px] text-amber-400/80 bg-amber-500/5 border border-amber-500/10 p-2 rounded-xl flex items-center gap-1.5">
+                <p class="text-[10px] text-amber-400/80 bg-amber-500/5 border border-amber-500/10 p-2 rounded-xl flex items-center gap-1.5">
                     <i data-lucide="clock-4" class="w-3.5 h-3.5 shrink-0"></i>
                     <span>ساعات کاری اتوسرویس کومه: از ۸:۰۰ صبح تا ۲۰:۰۰</span>
                 </p>
 
                 <div>
-                    <label class="block text-[11px] text-slate-400 mb-1">توضیحات و نوع سرویس مدنظر</label>
-                    <textarea id="booking-notes" rows="2" placeholder="مثلاً: تعویض روغن موتور و فیلترها..." class="kome-input resize-none"></textarea>
+                    <label class="block text-[10px] text-slate-400 mb-1">توضیحات و نوع سرویس مدنظر</label>
+                    <textarea id="booking-notes" rows="2" placeholder="مثلاً: تعویض روغن موتور و فیلترها..." class="w-full bg-slate-950 border border-slate-800 text-xs rounded-xl p-2.5 text-slate-100 focus:border-amber-500 focus:outline-none resize-none"></textarea>
                 </div>
 
                 <button id="btn-submit-booking" type="submit" class="w-full bg-amber-500 hover:bg-amber-400 text-slate-950 font-black py-3 rounded-xl text-xs flex items-center justify-center gap-2 shadow-lg transition-all">
@@ -1546,7 +1330,7 @@
             </form>
 
             <div class="border-t border-slate-800 pt-3 text-center">
-                <span class="text-[11px] text-slate-400 block mb-2">ترجیح می‌دهید تلفنی نوبت بگیرید؟</span>
+                <span class="text-[10px] text-slate-400 block mb-2">ترجیح می‌دهید تلفنی نوبت بگیرید؟</span>
                 <button onclick="closeModal('booking-modal'); openModal('contact-modal');" class="w-full bg-slate-950 border border-amber-500/30 text-amber-400 hover:bg-amber-500/10 font-bold py-2.5 rounded-xl text-xs flex items-center justify-center gap-2 transition-colors">
                     <i data-lucide="phone-call" class="w-4 h-4"></i>
                     تماس مستقیم با مدیریت اتو سرویس
@@ -1557,7 +1341,7 @@
 
     <!-- مدال تماس با ما -->
     <div id="contact-modal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-md hidden items-center justify-center p-4 z-50">
-        <div class="kome-modal-card p-6 max-w-sm w-full space-y-4" role="dialog" aria-modal="true">
+        <div class="bg-slate-900 border border-amber-500/30 p-6 rounded-3xl max-w-sm w-full space-y-4">
             <div class="flex items-center justify-between border-b border-slate-800 pb-3">
                 <h4 class="text-sm font-bold text-white flex items-center gap-2">
                     <i data-lucide="phone" class="w-4 h-4 text-amber-500"></i>
@@ -1577,7 +1361,7 @@
                         </div>
                         <div class="flex flex-col text-right">
                             <span class="text-xs font-bold text-white">بیژن کومه</span>
-                            <span class="text-[11px] text-slate-400">09127674705</span>
+                            <span class="text-[10px] text-slate-400">09127674705</span>
                         </div>
                     </div>
                     <span class="text-xs font-bold text-amber-400 bg-amber-500/10 px-3 py-1.5 rounded-xl border border-amber-500/20 group-hover:bg-amber-500 group-hover:text-slate-950 transition-colors">تماس</span>
@@ -1590,7 +1374,7 @@
                         </div>
                         <div class="flex flex-col text-right">
                             <span class="text-xs font-bold text-white">جواد کومه</span>
-                            <span class="text-[11px] text-slate-400">09125687215</span>
+                            <span class="text-[10px] text-slate-400">09125687215</span>
                         </div>
                     </div>
                     <span class="text-xs font-bold text-amber-400 bg-amber-500/10 px-3 py-1.5 rounded-xl border border-amber-500/20 group-hover:bg-amber-500 group-hover:text-slate-950 transition-colors">تماس</span>
@@ -1603,7 +1387,7 @@
 
     <!-- مدال مسیریابی -->
     <div id="navigation-modal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-md hidden items-center justify-center p-4 z-50">
-        <div class="kome-modal-card p-6 max-w-sm w-full space-y-4" role="dialog" aria-modal="true">
+        <div class="bg-slate-900 border border-amber-500/30 p-6 rounded-3xl max-w-sm w-full space-y-4">
             <div class="flex items-center justify-between border-b border-slate-800 pb-3">
                 <h4 class="text-sm font-bold text-white flex items-center gap-2">
                     <i data-lucide="map-pin" class="w-4 h-4 text-amber-500"></i>
@@ -1653,7 +1437,7 @@
 
     <!-- مدال سوئیچ خودرو -->
     <div id="switch-car-modal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-md hidden items-center justify-center p-4 z-50">
-        <div class="kome-modal-card p-5 max-w-sm w-full space-y-4" role="dialog" aria-modal="true">
+        <div class="bg-slate-900 border border-amber-500/30 p-5 rounded-3xl max-w-sm w-full space-y-4">
             <div class="flex items-center justify-between border-b border-slate-800 pb-3">
                 <h4 class="text-xs font-bold text-white flex items-center gap-2">
                     <i data-lucide="car" class="w-4 h-4 text-amber-500"></i>
@@ -1671,12 +1455,12 @@
 
     <!-- مودال نظرسنجی رضایت -->
     <div id="survey-modal" class="modal-backdrop hidden">
-        <div class="kome-modal-card p-6 max-w-sm w-full space-y-4" role="dialog" aria-modal="true">
+        <div class="bg-slate-900 border border-amber-500/30 p-6 rounded-3xl max-w-sm w-full space-y-4">
             <div class="flex items-center justify-between">
                 <h4 class="text-sm font-bold text-white flex items-center gap-2"><i data-lucide="heart-handshake" class="w-4 h-4 text-amber-500"></i> رضایت شما از کومه</h4>
                 <button onclick="closeModal('survey-modal')" class="text-slate-500 hover:text-white"><i data-lucide="x" class="w-4 h-4"></i></button>
             </div>
-            <p class="text-[11px] text-slate-400 leading-relaxed">سرویس اخیر خودروی شما چطور بود؟ امتیاز و نظر شما به بهبود کیفیت خدمات کمک می‌کند.</p>
+            <p class="text-[11px] text-slate-400 leading-relaxed">سرویس اخیر خودروتون چطور بود؟ نظرتون برامون خیلی مهمه 🙏</p>
 
             <div class="lg-liquid-rating w-full py-2" id="survey-stars">
                 <button type="button" onclick="setSurveyRating(1)" class="survey-star text-slate-600">★</button>
@@ -1686,7 +1470,7 @@
                 <button type="button" onclick="setSurveyRating(5)" class="survey-star text-slate-600">★</button>
             </div>
 
-            <textarea id="survey-comment" rows="3" placeholder="اگه نکته یا پیشنهادی دارید بنویسید (اختیاری)..." class="kome-input resize-none"></textarea>
+            <textarea id="survey-comment" rows="3" placeholder="اگه نکته یا پیشنهادی دارید بنویسید (اختیاری)..." class="w-full bg-slate-950 border border-slate-800 text-xs rounded-xl p-2.5 text-slate-100 focus:border-amber-500 focus:outline-none resize-none"></textarea>
 
             <div class="flex gap-2 pt-1">
                 <button onclick="closeModal('survey-modal')" class="flex-1 bg-slate-800 hover:bg-slate-700 text-slate-300 py-2.5 rounded-xl text-xs font-bold transition-colors">انصراف</button>
@@ -1697,16 +1481,16 @@
 
     <!-- مودال تقویم شمسی اختصاصی -->
     <div id="calendar-modal" class="modal-backdrop hidden">
-        <div class="kome-modal-card p-5 max-w-xs w-full space-y-4" role="dialog" aria-modal="true">
+        <div class="bg-slate-900 border border-amber-500/30 p-5 rounded-3xl max-w-xs w-full space-y-4">
             <div class="flex items-center justify-between">
                 <button class="cal-nav-btn" onclick="calChangeMonth(1)"><i data-lucide="chevron-right" class="w-4 h-4"></i></button>
                 <div class="flex flex-col items-center">
                     <span id="cal-month-label" class="text-sm font-black text-white"></span>
-                    <span id="cal-year-label" class="text-[11px] text-amber-500/70 font-bold"></span>
+                    <span id="cal-year-label" class="text-[10px] text-amber-500/70 font-bold"></span>
                 </div>
                 <button class="cal-nav-btn" onclick="calChangeMonth(-1)"><i data-lucide="chevron-left" class="w-4 h-4"></i></button>
             </div>
-            <div class="grid grid-cols-7 gap-1 text-center text-[11px] text-slate-500 font-bold pb-1 border-b border-slate-800">
+            <div class="grid grid-cols-7 gap-1 text-center text-[9px] text-slate-500 font-bold pb-1 border-b border-slate-800">
                 <span>ش</span><span>ی</span><span>د</span><span>س</span><span>چ</span><span>پ</span><span>ج</span>
             </div>
             <div id="cal-grid" class="grid grid-cols-7 gap-1"></div>
@@ -1719,7 +1503,7 @@
 
     <!-- مودال انتخابگر ساعت اسکرولی -->
     <div id="time-modal" class="modal-backdrop hidden">
-        <div class="kome-modal-card p-5 max-w-xs w-full space-y-4" role="dialog" aria-modal="true">
+        <div class="bg-slate-900 border border-amber-500/30 p-5 rounded-3xl max-w-xs w-full space-y-4">
             <div class="text-center">
                 <i data-lucide="clock" class="w-5 h-5 text-amber-500 mx-auto mb-1"></i>
                 <h4 class="text-xs font-bold text-white">ساعت پیشنهادی نوبت را انتخاب کنید</h4>
@@ -1734,8 +1518,8 @@
                 </div>
             </div>
             <div class="grid grid-cols-2 gap-3 -mt-2">
-                <span class="text-center text-[11px] text-slate-500 font-bold">دقیقه</span>
-                <span class="text-center text-[11px] text-slate-500 font-bold">ساعت</span>
+                <span class="text-center text-[9px] text-slate-500 font-bold">دقیقه</span>
+                <span class="text-center text-[9px] text-slate-500 font-bold">ساعت</span>
             </div>
             <div class="flex gap-2 pt-1">
                 <button onclick="closeModal('time-modal')" class="flex-1 bg-slate-800 hover:bg-slate-700 text-slate-300 py-2.5 rounded-xl text-[11px] font-bold transition-colors">انصراف</button>
@@ -1746,7 +1530,7 @@
 
     <!-- ==================== مودال ورود با شماره موبایل (OTP Fusion شیشه دودی) ==================== -->
     <div id="login-modal" class="modal-backdrop hidden">
-        <div class="kome-modal-card p-6 max-w-sm w-full space-y-4" role="dialog" aria-modal="true">
+        <div class="lg-surface-elevated p-6 rounded-3xl max-w-sm w-full space-y-4">
             <div class="flex items-center justify-between">
                 <h4 class="text-sm font-black text-white flex items-center gap-2"><i data-lucide="log-in" class="w-4 h-4 text-amber-500"></i> ورود به پرونده خودرو</h4>
                 <button onclick="closeModal('login-modal')" class="text-slate-500 hover:text-white"><i data-lucide="x" class="w-4 h-4"></i></button>
@@ -1756,7 +1540,7 @@
             <!-- مرحله ۱: شماره موبایل -->
             <div id="login-step-1" class="space-y-3">
                 <p class="text-[11px] text-slate-400">لینک پرونده‌تون رو گم کردید؟ شماره موبایلی که باهاش ثبت‌نام کردید رو وارد کنید:</p>
-                <input id="login-phone" type="tel" dir="ltr" placeholder="09123456789" class="kome-input text-center font-bold tracking-wider tnum">
+                <input id="login-phone" type="tel" dir="ltr" placeholder="09123456789" class="w-full bg-slate-950 border border-slate-800 text-xs rounded-2xl p-3 text-center font-bold tracking-wider text-slate-100 focus:border-amber-500 focus:outline-none">
                 <button id="btn-send-login-otp" onclick="sendLoginOtp()" class="lg-btn-liquid w-full bg-amber-500 hover:bg-amber-400 text-slate-950 font-black py-3 rounded-2xl text-xs shadow-lg shadow-amber-500/20">ارسال کد تایید</button>
             </div>
 
@@ -1766,14 +1550,14 @@
                 <input id="login-otp" type="hidden" maxlength="4">
                 <div id="login-otp-fusion"></div>
                 <button id="btn-verify-login-otp" onclick="verifyLoginOtp()" class="lg-btn-liquid w-full bg-amber-500 hover:bg-amber-400 text-slate-950 font-black py-3 rounded-2xl text-xs shadow-lg shadow-amber-500/20">تایید و ورود به سیستم</button>
-                <button onclick="document.getElementById('login-step-1').classList.remove('hidden');document.getElementById('login-step-2').classList.add('hidden');" class="w-full text-slate-500 hover:text-amber-400 text-[11px] font-bold">بازگشت و اصلاح شماره</button>
+                <button onclick="document.getElementById('login-step-1').classList.remove('hidden');document.getElementById('login-step-2').classList.add('hidden');" class="w-full text-slate-500 hover:text-amber-400 text-[10px] font-bold">بازگشت و اصلاح شماره</button>
             </div>
         </div>
     </div>
 
     <!-- ==================== مودال ثبت‌نام پرونده شخصی (OTP Fusion شیشه دودی) ==================== -->
     <div id="signup-modal" class="modal-backdrop hidden">
-        <div class="kome-modal-card p-6 max-w-sm w-full space-y-4 max-h-[90vh] overflow-y-auto" role="dialog" aria-modal="true">
+        <div class="lg-surface-elevated p-6 rounded-3xl max-w-sm w-full space-y-4 max-h-[90vh] overflow-y-auto">
             <div class="flex items-center justify-between">
                 <h4 class="text-sm font-black text-white flex items-center gap-2"><i data-lucide="user-plus" class="w-4 h-4 text-amber-500"></i> ثبت‌نام پرونده شخصی</h4>
                 <button onclick="closeModal('signup-modal')" class="text-slate-500 hover:text-white"><i data-lucide="x" class="w-4 h-4"></i></button>
@@ -1784,16 +1568,16 @@
             <!-- مرحله ۱: اطلاعات پایه -->
             <div id="signup-step-1" class="space-y-3">
                 <div>
-                    <label class="block text-[11px] text-slate-400 mb-1">نام و نام‌خانوادگی *</label>
-                    <input id="signup-name" placeholder="مثلاً: رضا شریفی" class="kome-input">
+                    <label class="block text-[10px] text-slate-400 mb-1">نام و نام‌خانوادگی *</label>
+                    <input id="signup-name" placeholder="مثلاً: رضا شریفی" class="w-full bg-slate-950 border border-slate-800 text-xs rounded-2xl p-2.5 text-slate-100 focus:border-amber-500 focus:outline-none">
                 </div>
                 <div>
-                    <label class="block text-[11px] text-slate-400 mb-1">شماره موبایل *</label>
-                    <input id="signup-phone" type="tel" dir="ltr" placeholder="09123456789" class="kome-input text-center font-bold tracking-wider tnum">
+                    <label class="block text-[10px] text-slate-400 mb-1">شماره موبایل *</label>
+                    <input id="signup-phone" type="tel" dir="ltr" placeholder="09123456789" class="w-full bg-slate-950 border border-slate-800 text-xs rounded-2xl p-2.5 text-center font-bold tracking-wider text-slate-100 focus:border-amber-500 focus:outline-none">
                 </div>
                 <div>
-                    <label class="block text-[11px] text-slate-400 mb-1">مدل خودرو *</label>
-                    <input id="signup-car-model" placeholder="مثلاً: پژو 207" class="kome-input">
+                    <label class="block text-[10px] text-slate-400 mb-1">مدل خودرو *</label>
+                    <input id="signup-car-model" placeholder="مثلاً: پژو 207" class="w-full bg-slate-950 border border-slate-800 text-xs rounded-2xl p-2.5 text-slate-100 focus:border-amber-500 focus:outline-none">
                 </div>
                 <button id="btn-send-otp" onclick="sendSignupOtp()" class="lg-btn-liquid w-full bg-amber-500 hover:bg-amber-400 text-slate-950 font-black py-3 rounded-2xl text-xs shadow-lg shadow-amber-500/20">ارسال کد تایید پیامکی</button>
             </div>
@@ -1804,7 +1588,7 @@
                 <input id="signup-otp" type="hidden" maxlength="4">
                 <div id="signup-otp-fusion"></div>
                 <button id="btn-verify-otp" onclick="verifySignupOtp()" class="lg-btn-liquid w-full bg-amber-500 hover:bg-amber-400 text-slate-950 font-black py-3 rounded-2xl text-xs shadow-lg shadow-amber-500/20">تایید و ساخت پرونده</button>
-                <button onclick="backToSignupStep1()" class="w-full text-slate-500 hover:text-amber-400 text-[11px] font-bold">بازگشت و اصلاح شماره</button>
+                <button onclick="backToSignupStep1()" class="w-full text-slate-500 hover:text-amber-400 text-[10px] font-bold">بازگشت و اصلاح شماره</button>
             </div>
         </div>
     </div>
@@ -1838,66 +1622,13 @@
         }
         function openModal(id) {
             const m = document.getElementById(id);
-            if (!m) return;
             m.classList.remove('hidden');
             m.classList.add('flex');
-            document.body.classList.add('kome-modal-open');
         }
         function closeModal(id) {
             const m = document.getElementById(id);
-            if (!m) return;
             m.classList.add('hidden');
             m.classList.remove('flex');
-            if (!document.querySelector('.modal-backdrop.flex, #profile-car-modal:not(.hidden), #product-detail-modal:not(.hidden), #article-detail-modal:not(.hidden), #ios-install-modal:not(.hidden), #profile-plate-letter-modal:not(.hidden)')) {
-                document.body.classList.remove('kome-modal-open');
-            }
-        }
-        function toggleServiceCard(btn) {
-            const card = btn.closest('[data-service-card]');
-            if (!card) return;
-            const isOpen = card.classList.toggle('open');
-            btn.setAttribute('aria-expanded', String(isOpen));
-            if (window.KomeSound) KomeSound.click();
-        }
-        function openBookingWithService(serviceLabel) {
-            const notes = document.getElementById('booking-notes');
-            if (notes && serviceLabel) notes.value = serviceLabel;
-            openBookingModal();
-        }
-        // Backdrop click & Escape key close for all modals
-        document.addEventListener('click', (e) => {
-            if (e.target.classList && (e.target.classList.contains('modal-backdrop') || ['booking-modal', 'contact-modal', 'navigation-modal', 'switch-car-modal'].includes(e.target.id))) {
-                closeModal(e.target.id);
-            }
-        });
-        document.addEventListener('keydown', (e) => {
-            if (e.key !== 'Escape') return;
-            document.querySelectorAll('.modal-backdrop.flex, #booking-modal.flex, #contact-modal.flex, #navigation-modal.flex, #switch-car-modal.flex').forEach(el => closeModal(el.id));
-            if (typeof closeProductDetailModal === 'function') closeProductDetailModal();
-            if (typeof closeArticleDetailModal === 'function') closeArticleDetailModal();
-            if (typeof closeProfileCarModal === 'function') closeProfileCarModal();
-            if (typeof closeProfilePlateLetterPicker === 'function') closeProfilePlateLetterPicker();
-            if (typeof closeIosInstallModal === 'function') closeIosInstallModal();
-            document.body.classList.remove('kome-modal-open');
-        });
-        // Subtle sticky header surface on scroll
-        window.addEventListener('scroll', () => {
-            const nav = document.getElementById('storefront-top-nav');
-            if (nav) nav.classList.toggle('scrolled', window.scrollY > 24);
-        }, { passive: true });
-        // Pointer-responsive Hairline isometric diagrams (compositor-safe, respects reduced motion)
-        if (!window.matchMedia || !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-            document.addEventListener('pointermove', (e) => {
-                const card = e.target.closest && e.target.closest('.kome-service-card');
-                if (!card) return;
-                const r = card.getBoundingClientRect();
-                const nx = ((e.clientX - r.left) / r.width) * 2 - 1;
-                const ny = ((e.clientY - r.top) / r.height) * 2 - 1;
-                card.style.setProperty('--hl-x', nx.toFixed(2));
-                card.style.setProperty('--hl-y', ny.toFixed(2));
-                card.style.setProperty('--hl-mx', `${Math.round(e.clientX - r.left)}px`);
-                card.style.setProperty('--hl-my', `${Math.round(e.clientY - r.top)}px`);
-            }, { passive: true });
         }
 
         // ============================================================
@@ -2205,7 +1936,7 @@
                         <i data-lucide="car" class="w-4 h-4 text-amber-500"></i>
                         <span class="text-xs font-bold text-white">${c.model}</span>
                     </div>
-                    <span class="text-[11px] text-amber-400 font-bold">${c.token === CAR_TOKEN ? 'پرونده فعال' : 'انتخاب'}</span>
+                    <span class="text-[10px] text-amber-400 font-bold">${c.token === CAR_TOKEN ? 'پرونده فعال' : 'انتخاب'}</span>
                 </a>
             `).join('');
         }
@@ -2214,7 +1945,7 @@
             if (userCars.length > 1) {
                 openModal('switch-car-modal');
             } else {
-                if (window.KomeToast) KomeToast.show('تنها یک خودرو با این شماره در سیستم ثبت شده است.', { type: 'error' });
+                alert('تنها یک خودرو با این شماره در سیستم ثبت شده است.');
             }
         }
 
@@ -2240,42 +1971,43 @@
 
             if (featured) {
                 const filtersHtml = (featured.filters || []).map(f => `
-                    <div class="border border-[var(--line-default)] px-3 py-2 rounded-xl flex items-center justify-between gap-2">
-                        <span class="text-xs text-[var(--text-secondary)]">${f.name}</span>
-                        <span class="text-[11px] font-bold text-emerald-400 inline-flex items-center gap-1 shrink-0"><i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i> ${f.status || 'تعویض شد'}</span>
+                    <div class="bg-slate-900/90 border border-emerald-500/30 p-2 rounded-xl flex items-center justify-between">
+                        <span class="text-[10px] text-slate-300">${f.name}</span>
+                        <span class="text-[9px] font-bold text-emerald-400 flex items-center gap-1"><i data-lucide="check-circle-2" class="w-3 h-3"></i> ${f.status || 'تعویض شد'}</span>
                     </div>`).join('');
 
                 featuredBox.innerHTML = `
-                <div class="glass-card p-5">
-                    <div class="flex items-center justify-between gap-2 pb-3.5 mb-2 border-b border-[var(--divider)]">
-                        <div class="flex items-center gap-2.5">
-                            <span class="w-2 h-2 rounded-full bg-[var(--emerald)]"></span>
-                            <span class="text-[13px] font-extrabold text-[var(--text-primary)]">آخرین سرویس ثبت‌شده</span>
+                <div class="glass-card rounded-3xl p-5 border-amber-500/30 relative overflow-hidden shadow-2xl">
+                    <div class="absolute top-0 left-0 w-28 h-28 bg-amber-500/10 rounded-full filter blur-2xl pointer-events-none"></div>
+                    <div class="flex items-center justify-between border-b border-slate-800/80 pb-3 mb-4">
+                        <div class="flex items-center gap-2">
+                            <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 glow-dot-emerald"></span>
+                            <span class="text-xs font-black text-white">آخرین سرویس ثبت‌شده</span>
                         </div>
-                        <span class="text-[11px] font-bold text-[var(--accent-text)] bg-[var(--accent-soft)] px-2.5 py-1 rounded-full border border-[var(--line-accent)] inline-flex items-center gap-1 tnum">
+                        <span class="text-[10px] font-bold text-amber-400 bg-amber-500/10 px-2.5 py-1 rounded-full border border-amber-500/20 flex items-center gap-1">
                             <i data-lucide="calendar" class="w-3 h-3"></i> ${featured.service_date}
                         </span>
                     </div>
-                    <div class="divide-y divide-[var(--divider)]">
+                    <div class="space-y-3">
                         ${featured.oil_used ? `
-                        <div class="flex items-center justify-between py-3 gap-2">
-                            <div class="flex items-center gap-2 text-[var(--text-muted)] text-xs"><i data-lucide="droplet" class="w-4 h-4 text-[var(--accent-text)]"></i><span>روغن موتور</span></div>
-                            <span class="text-[13px] font-extrabold text-[var(--text-primary)]">${featured.oil_used}</span>
+                        <div class="flex items-center justify-between bg-slate-950/60 p-3 rounded-2xl border border-slate-800/60">
+                            <div class="flex items-center gap-2 text-slate-300 text-xs"><i data-lucide="droplet" class="w-4 h-4 text-amber-500"></i><span>روغن موتور:</span></div>
+                            <span class="text-xs font-black text-white">${featured.oil_used}</span>
                         </div>` : ''}
                         ${filtersHtml ? `
-                        <div class="py-3">
-                            <span class="text-[11px] text-[var(--text-subtle)] font-semibold block mb-2.5">وضعیت فیلترها و مصرفی‌ها</span>
-                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">${filtersHtml}</div>
+                        <div class="bg-slate-950/80 p-3.5 rounded-2xl border border-slate-800/80 space-y-2">
+                            <span class="text-[10px] text-slate-400 font-bold block mb-1">وضعیت دقیق فیلترها و مصرفی‌ها:</span>
+                            <div class="grid grid-cols-2 gap-2">${filtersHtml}</div>
                         </div>` : ''}
                         ${featured.gearbox_note ? `
-                        <div class="flex items-center justify-between py-2.5 text-xs gap-2">
-                            <span class="text-[var(--text-muted)]">گیربکس / واسکازین</span>
-                            <span class="font-bold text-[var(--text-primary)]">${featured.gearbox_note}</span>
+                        <div class="flex items-center justify-between text-xs px-1 pt-1">
+                            <span class="text-slate-400 text-[11px]">گیربکس / واسکازین:</span>
+                            <span class="font-bold text-slate-200">${featured.gearbox_note}</span>
                         </div>` : ''}
                         ${featured.reason ? `
-                        <div class="flex items-center justify-between py-2.5 text-xs gap-2">
-                            <span class="text-[var(--text-muted)]">علت مراجعه</span>
-                            <span class="font-bold text-[var(--text-primary)]">${featured.reason}</span>
+                        <div class="flex items-center justify-between text-xs px-1">
+                            <span class="text-slate-400 text-[11px]">علت مراجعه:</span>
+                            <span class="font-bold text-white">${featured.reason}</span>
                         </div>` : ''}
                     </div>
                 </div>`;
@@ -2296,7 +2028,7 @@
 
             container.innerHTML = rest.map((s) => {
                 const partsHtml = (s.parts_done || []).map(p => `
-                    <span class="bg-slate-900 border border-slate-800 text-slate-200 text-[11px] px-2.5 py-1 rounded-lg flex items-center gap-1">
+                    <span class="bg-slate-900 border border-slate-800 text-slate-200 text-[10px] px-2.5 py-1 rounded-lg flex items-center gap-1">
                         <i data-lucide="check" class="w-3 h-3 text-emerald-400"></i> ${p.name}
                     </span>`).join('');
                 const rowId = 'srow-' + s.id;
@@ -2312,13 +2044,13 @@
                                 <span class="text-[11px] font-bold text-slate-200">${s.service_date}</span>
                             </div>
                             <div class="flex items-center gap-2">
-                                <span class="text-[11px] font-black text-white bg-slate-800 px-2.5 py-1 rounded-lg border border-slate-700">${Number(s.km_at_service).toLocaleString('fa-IR')} KM</span>
+                                <span class="text-[10px] font-black text-white bg-slate-800 px-2.5 py-1 rounded-lg border border-slate-700">${Number(s.km_at_service).toLocaleString('fa-IR')} KM</span>
                                 <i data-lucide="chevron-down" id="acc-icon-${rowId}" class="w-3.5 h-3.5 text-slate-500 transition-transform duration-300"></i>
                             </div>
                         </button>
                         <div id="${rowId}" class="accordion-content px-3.5">
                             <div class="pb-3.5 pt-1 border-t border-slate-800/80 space-y-2.5">
-                                <span class="bg-amber-500/10 text-amber-400 border border-amber-500/20 px-2.5 py-0.5 rounded-full text-[11px] font-black inline-flex items-center gap-1">
+                                <span class="bg-amber-500/10 text-amber-400 border border-amber-500/20 px-2.5 py-0.5 rounded-full text-[10px] font-black inline-flex items-center gap-1">
                                     <i data-lucide="wrench" class="w-3 h-3"></i> ${s.reason || 'سرویس دوره‌ای'}
                                 </span>
                                 ${s.oil_used ? `<div class="flex items-center justify-between text-[11px]"><span class="text-slate-400">روغن موتور:</span><span class="font-bold text-white">${s.oil_used}</span></div>` : ''}
@@ -2363,10 +2095,16 @@
             if (btnMain && btnNotebook) {
                 btnMain.classList.toggle('active', tabName === 'main');
                 btnNotebook.classList.toggle('active', tabName === 'notebook');
-                const clsActive = "active relative z-10 flex flex-col items-center justify-center min-h-[46px] min-w-[56px] py-1.5 px-2.5 text-[var(--accent-text)] transition-colors rounded-xl";
-                const clsIdle = "relative z-10 flex flex-col items-center justify-center min-h-[46px] min-w-[56px] py-1.5 px-2.5 text-[var(--text-muted)] hover:text-[var(--accent-text)] transition-colors rounded-xl";
-                btnMain.className = (tabName === 'main') ? clsActive : clsIdle;
-                btnNotebook.className = (tabName === 'notebook') ? clsActive : clsIdle;
+                if (tabName === 'main') {
+                    btnMain.className = "active relative z-10 flex flex-col items-center justify-center py-1.5 px-3 text-amber-500 transition-colors rounded-2xl";
+                    btnNotebook.className = "relative z-10 flex flex-col items-center justify-center py-1.5 px-3 text-slate-400 hover:text-amber-400 transition-colors rounded-2xl";
+                } else if (tabName === 'notebook') {
+                    btnNotebook.className = "active relative z-10 flex flex-col items-center justify-center py-1.5 px-3 text-amber-500 transition-colors rounded-2xl";
+                    btnMain.className = "relative z-10 flex flex-col items-center justify-center py-1.5 px-3 text-slate-400 hover:text-amber-400 transition-colors rounded-2xl";
+                } else {
+                    btnMain.className = "relative z-10 flex flex-col items-center justify-center py-1.5 px-3 text-slate-400 hover:text-amber-400 transition-colors rounded-2xl";
+                    btnNotebook.className = "relative z-10 flex flex-col items-center justify-center py-1.5 px-3 text-slate-400 hover:text-amber-400 transition-colors rounded-2xl";
+                }
             }
 
             // Show floating bottom bar strictly on the home page
@@ -2403,12 +2141,12 @@
         }
 
         async function generateAIReport() {
-            if (!CAR_TOKEN) { if (window.KomeToast) KomeToast.show('برای دریافت گزارش فنی، ابتدا ثبت‌نام یا از لینک پرونده وارد شوید.', { type: 'error' }); return; }
+            if (!CAR_TOKEN) { alert('برای تحلیل هوشمند، ابتدا باید ثبت‌نام کنید یا از لینک اختصاصی پرونده‌تان وارد شوید.'); return; }
             const reportBox = document.getElementById("ai-report-box");
             const reportText = document.getElementById("ai-report-text");
             const btn = document.getElementById("btn-generate-ai");
             reportBox.classList.remove("hidden");
-            reportText.innerHTML = `<div class="flex items-center gap-2 text-[var(--accent-text)]"><div class="spinner-ring"></div><span>در حال بررسی وضعیت فنی خودرو...</span></div>`;
+            reportText.innerHTML = `<div class="flex items-center gap-2 text-violet-400"><div class="spinner-ring"></div><span>در حال بررسی و تحلیل هوشمند وضعیت خودرو...</span></div>`;
             btn.disabled = true;
             try {
                 const result = await callAI('report');
@@ -2420,14 +2158,14 @@
         }
 
         async function askAIOvesta() {
-            if (!CAR_TOKEN) { if (window.KomeToast) KomeToast.show('برای گفتگو با اوستاکار، ابتدا ثبت‌نام یا از لینک پرونده وارد شوید.', { type: 'error' }); return; }
+            if (!CAR_TOKEN) { alert('برای گفتگو با اوستاکار، ابتدا باید ثبت‌نام کنید یا از لینک اختصاصی پرونده‌تان وارد شوید.'); return; }
             const inputField = document.getElementById("ai-chat-input");
             const responseBox = document.getElementById("ai-chat-response-box");
             const responseText = document.getElementById("ai-chat-response");
             const question = inputField.value.trim();
             if (!question) return;
             responseBox.classList.remove("hidden");
-            responseText.innerHTML = `<div class="flex items-center gap-2 text-[var(--accent-text)]"><div class="spinner-ring"></div><span>در حال بررسی فنی پرسش شما...</span></div>`;
+            responseText.innerHTML = `<div class="flex items-center gap-2 text-violet-400"><div class="spinner-ring"></div><span>اوستاکار داره روی سوالت فکر می‌کنه... 🛠️</span></div>`;
             try {
                 const result = await callAI('chat', question);
                 responseText.innerText = result;
@@ -2513,23 +2251,23 @@
                     <button onclick="toggleAccordion('${rowId}')" class="w-full flex items-center justify-between p-3 text-right">
                         <span class="text-[11px] font-bold text-white truncate">${log.part_name}</span>
                         <div class="flex items-center gap-2 shrink-0">
-                            <span class="text-[11px] text-slate-500">${log.log_date}</span>
-                            <span class="text-[11px] text-amber-400 font-bold">${Number(log.km_at_log).toLocaleString('fa-IR')} KM</span>
+                            <span class="text-[9px] text-slate-500">${log.log_date}</span>
+                            <span class="text-[9px] text-amber-400 font-bold">${Number(log.km_at_log).toLocaleString('fa-IR')} KM</span>
                             <i data-lucide="chevron-down" id="acc-icon-${rowId}" class="w-3 h-3 text-slate-500 transition-transform duration-300"></i>
                         </div>
                     </button>
                     <div id="${rowId}" class="accordion-content px-3">
                         <div class="pb-3 pt-1 border-t border-slate-800/80 space-y-1.5">
-                            <div class="flex items-center justify-between text-[11px] text-slate-400">
+                            <div class="flex items-center justify-between text-[10px] text-slate-400">
                                 <span>کیلومتر تعویض بعدی:</span>
                                 <span class="text-slate-200 font-bold">${Number(log.next_km).toLocaleString('fa-IR')} KM</span>
                             </div>
-                            <div class="flex items-center justify-between text-[11px] text-slate-400">
+                            <div class="flex items-center justify-between text-[10px] text-slate-400">
                                 <span>وضعیت:</span>
                                 <span class="text-slate-200 font-bold">${log.status}</span>
                             </div>
-                            ${log.cost ? `<div class="flex items-center justify-between text-[11px] text-slate-400"><span>هزینه:</span><span class="text-slate-200 font-bold">${Number(log.cost).toLocaleString('fa-IR')} تومان</span></div>` : ''}
-                            ${log.notes ? `<p class="text-[11px] text-slate-500 pt-1">${log.notes}</p>` : ''}
+                            ${log.cost ? `<div class="flex items-center justify-between text-[10px] text-slate-400"><span>هزینه:</span><span class="text-slate-200 font-bold">${Number(log.cost).toLocaleString('fa-IR')} تومان</span></div>` : ''}
+                            ${log.notes ? `<p class="text-[10px] text-slate-500 pt-1">${log.notes}</p>` : ''}
                         </div>
                     </div>
                 </div>`;
@@ -2785,28 +2523,27 @@
             KomeOtpFusion.mount('signup-otp-fusion', 'signup-otp', { length: 4, onComplete: () => verifySignupOtp() });
         }
 
-        const prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        if (!prefersReducedMotion && window.gsap && window.ScrollTrigger) {
+        if (window.gsap && window.ScrollTrigger) {
             gsap.registerPlugin(ScrollTrigger);
-            document.querySelectorAll('#scene-services, #scene-stats, #scene-ai, #scene-history').forEach(section => {
+            document.querySelectorAll('#scene-stats, #scene-ai, #scene-history').forEach(section => {
                 gsap.from(section, {
                     opacity: 0,
-                    y: 26,
-                    duration: 0.65,
-                    ease: 'power2.out',
-                    clearProps: 'transform,opacity',
-                    scrollTrigger: { trigger: section, start: 'top 88%', once: true }
+                    y: 60,
+                    duration: 1,
+                    ease: 'power3.out',
+                    scrollTrigger: { trigger: section, start: 'top 85%' }
                 });
             });
 
             gsap.to('#hero-bg-image', {
-                scale: 1.1,
+                scale: 1.22,
+                filter: 'blur(7px)',
                 ease: 'none',
                 scrollTrigger: {
                     trigger: document.body,
                     start: 'top top',
                     end: 'bottom bottom',
-                    scrub: 0.5
+                    scrub: 0.8
                 }
             });
         }
@@ -2815,12 +2552,12 @@
     </script>
 
     <!-- بنر نصب وب‌اپلیکیشن (PWA) -->
-    <div id="pwa-install-banner" class="hidden lg-desktop-shift fixed bottom-24 inset-x-4 z-50">
-        <div class="kome-modal-card max-w-md mx-auto p-3 flex items-center gap-3">
+    <div id="pwa-install-banner" class="hidden fixed bottom-24 inset-x-4 z-50 max-w-md mx-auto">
+        <div class="bg-[#080d1a]/95 backdrop-blur-xl border border-amber-500/35 rounded-2xl p-3 shadow-[0_12px_36px_rgba(0,0,0,0.75)] flex items-center gap-3">
             <img src="/icon-192.png" alt="کومه" class="w-11 h-11 rounded-xl border border-amber-500/30 shrink-0 object-cover">
             <div class="flex-1 min-w-0">
                 <div class="text-xs font-black text-white truncate">نصب اپلیکیشن اتو سرویس کومه</div>
-                <div class="text-[11px] text-slate-400 truncate">دسترسی سریع به پرونده خودرو بدون مرورگر</div>
+                <div class="text-[10px] text-slate-400 truncate">دسترسی سریع به پرونده خودرو بدون مرورگر</div>
             </div>
             <button id="pwa-install-btn" onclick="triggerPwaInstall()" class="bg-amber-500 hover:bg-amber-400 active:scale-95 text-slate-950 font-black text-[11px] px-3.5 py-2 rounded-xl shrink-0 transition-all shadow-md">
                 نصب
@@ -2833,7 +2570,7 @@
 
     <!-- راهنمای نصب در آیفون (iOS Safari) -->
     <div id="ios-install-modal" class="hidden fixed inset-0 z-[60] bg-black/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-4" onclick="if(event.target===this) closeIosInstallModal()">
-        <div class="kome-modal-card p-5 max-w-sm w-full space-y-3" role="dialog" aria-modal="true">
+        <div class="bg-[#080d1a] border border-amber-500/35 rounded-3xl p-5 max-w-sm w-full space-y-3 shadow-2xl">
             <div class="flex items-center justify-between border-b border-slate-800 pb-2">
                 <div class="flex items-center gap-2">
                     <img src="/icon-192.png" alt="کومه" class="w-8 h-8 rounded-lg border border-amber-500/30">
@@ -2845,15 +2582,15 @@
             </div>
             <ol class="text-xs text-slate-300 space-y-2.5 leading-relaxed pr-1">
                 <li class="flex items-center gap-2">
-                    <span class="w-5 h-5 rounded-full bg-amber-500/15 border border-amber-500/40 text-amber-400 text-[11px] font-black flex items-center justify-center shrink-0">۱</span>
+                    <span class="w-5 h-5 rounded-full bg-amber-500/15 border border-amber-500/40 text-amber-400 text-[10px] font-black flex items-center justify-center shrink-0">۱</span>
                     <span>دکمه <strong class="text-white">Share</strong> (آیکون مربع با فلش به بالا) را در پایین سافاری بزنید.</span>
                 </li>
                 <li class="flex items-center gap-2">
-                    <span class="w-5 h-5 rounded-full bg-amber-500/15 border border-amber-500/40 text-amber-400 text-[11px] font-black flex items-center justify-center shrink-0">۲</span>
+                    <span class="w-5 h-5 rounded-full bg-amber-500/15 border border-amber-500/40 text-amber-400 text-[10px] font-black flex items-center justify-center shrink-0">۲</span>
                     <span>گزینه <strong class="text-amber-300">Add to Home Screen</strong> را انتخاب کنید.</span>
                 </li>
                 <li class="flex items-center gap-2">
-                    <span class="w-5 h-5 rounded-full bg-amber-500/15 border border-amber-500/40 text-amber-400 text-[11px] font-black flex items-center justify-center shrink-0">۳</span>
+                    <span class="w-5 h-5 rounded-full bg-amber-500/15 border border-amber-500/40 text-amber-400 text-[10px] font-black flex items-center justify-center shrink-0">۳</span>
                     <span>در بالا سمت راست روی <strong class="text-white">Add</strong> بزنید تا آیکون کومه روی گوشی قرار بگیرد.</span>
                 </li>
             </ol>
@@ -3107,7 +2844,7 @@
             if (angleIdx === 3) {
                 return `
                 <svg viewBox="0 0 240 200" class="w-full h-44 select-none" xmlns="http://www.w3.org/2000/svg">
-                  <rect width="240" height="200" fill="#eef0f3"/>
+                  <rect width="240" height="200" fill="#ffffff"/>
                   <rect x="20" y="18" width="200" height="164" rx="16" fill="#f8fafc" stroke="#e2e8f0" stroke-width="2"/>
                   <rect x="20" y="18" width="200" height="34" rx="16" fill="${color}"/>
                   <rect x="20" y="38" width="200" height="14" fill="${color}"/>
@@ -3161,7 +2898,7 @@
 
             return `
             <svg viewBox="0 0 240 200" class="w-full h-36 select-none" xmlns="http://www.w3.org/2000/svg">
-              <rect width="240" height="200" fill="#eef0f3"/>
+              <rect width="240" height="200" fill="#ffffff"/>
               <ellipse cx="120" cy="180" rx="54" ry="8" fill="#0f172a" fill-opacity="0.09"/>
               <g transform="${skew}">
                 ${bodySvg}
@@ -3205,11 +2942,11 @@
             if (!box) return;
             const groups = Array.from(new Set(catalogProducts.map(p => p.usage_group).filter(Boolean)));
             const isAll = !activeCatalogFilter.key;
-            box.innerHTML = `<button type="button" onclick="clearCatalogFilter()" class="shrink-0 px-3 py-1.5 rounded-full text-[11px] font-bold border transition-all ${isAll ? 'bg-amber-500 text-slate-950 border-amber-500' : 'bg-slate-900/90 text-slate-300 border-slate-800 hover:border-amber-500/40'}">همه (${toFaDigits(catalogProducts.length)})</button>` +
+            box.innerHTML = `<button type="button" onclick="clearCatalogFilter()" class="shrink-0 px-3 py-1.5 rounded-full text-[10px] font-bold border transition-all ${isAll ? 'bg-amber-500 text-slate-950 border-amber-500' : 'bg-slate-900/90 text-slate-300 border-slate-800 hover:border-amber-500/40'}">همه (${toFaDigits(catalogProducts.length)})</button>` +
                 groups.map(g => {
                     const active = activeCatalogFilter.key === 'usage_group' && activeCatalogFilter.value === g;
                     const cnt = catalogProducts.filter(p => p.usage_group === g).length;
-                    return `<button type="button" onclick="applyCatalogFilter('usage_group', ${JSON.stringify(g).replace(/"/g, '&quot;')}, 'کاربرد: ' + ${JSON.stringify(g).replace(/"/g, '&quot;')})" class="shrink-0 px-3 py-1.5 rounded-full text-[11px] font-bold border transition-all ${active ? 'bg-amber-500 text-slate-950 border-amber-500' : 'bg-slate-900/90 text-slate-300 border-slate-800 hover:border-amber-500/40'}">${escHtml(g)} (${toFaDigits(cnt)})</button>`;
+                    return `<button type="button" onclick="applyCatalogFilter('usage_group', ${JSON.stringify(g).replace(/"/g, '&quot;')}, 'کاربرد: ' + ${JSON.stringify(g).replace(/"/g, '&quot;')})" class="shrink-0 px-3 py-1.5 rounded-full text-[10px] font-bold border transition-all ${active ? 'bg-amber-500 text-slate-950 border-amber-500' : 'bg-slate-900/90 text-slate-300 border-slate-800 hover:border-amber-500/40'}">${escHtml(g)} (${toFaDigits(cnt)})</button>`;
                 }).join('');
         }
 
@@ -3257,42 +2994,30 @@
 
             grid.innerHTML = list.map(p => {
                 const hasRealImg = p.image_url || (Array.isArray(p.images) && p.images[0]);
-                const fallbackSvg = buildStudioBottleSvg(p, 0);
                 const mediaHtml = hasRealImg
-                    ? `<div class="absolute inset-0 flex items-center justify-center pointer-events-none">${fallbackSvg}</div><img src="${escHtml(p.image_url || p.images[0])}" alt="${escHtml(p.name)}" class="relative z-10 w-full h-32 object-contain opacity-0 transition-opacity duration-300" loading="lazy" onload="this.classList.remove('opacity-0'); if(this.previousElementSibling) this.previousElementSibling.remove();" onerror="this.remove()">`
-                    : fallbackSvg;
+                    ? `<img src="${escHtml(p.image_url || p.images[0])}" alt="${escHtml(p.name)}" class="w-full h-32 object-contain" loading="lazy">`
+                    : buildStudioBottleSvg(p, 0);
                 const priceText = (p.sell_price && Number(p.sell_price) > 0)
                     ? `${toFaDigits(Number(p.sell_price).toLocaleString('fa-IR'))} تومان`
                     : 'استعلام قیمت';
                 return `
-                <article onclick="openProductDetailModal('${escHtml(p.id)}')" class="glass-card overflow-hidden cursor-pointer active:scale-[0.99] flex flex-col p-0">
-                    <div class="kome-product-media h-36">
+                <article onclick="openProductDetailModal('${escHtml(p.id)}')" class="bg-[#080d1a]/95 border border-slate-800/90 hover:border-amber-500/45 rounded-2xl overflow-hidden cursor-pointer active:scale-[0.98] transition-all flex flex-col shadow-lg">
+                    <div class="bg-white p-1.5 flex items-center justify-center relative">
                         ${mediaHtml}
-                        ${p.sae && p.sae !== '—' && !p.sae.includes('نامشخص') ? `<span class="absolute top-2 right-2 z-20 bg-[#0d1118]/90 text-[#f3b537] text-[10px] font-extrabold px-2 py-0.5 rounded-md tnum" dir="ltr">${escHtml(p.sae)}</span>` : ''}
+                        ${p.sae && p.sae !== '—' && !p.sae.includes('نامشخص') ? `<span class="absolute top-1.5 right-1.5 bg-slate-900/90 text-amber-300 text-[9px] font-black px-1.5 py-0.5 rounded-md" dir="ltr">${escHtml(p.sae)}</span>` : ''}
                     </div>
-                    <div class="p-3 flex flex-col flex-1 gap-1.5">
-                        <span class="text-[10.5px] text-[var(--accent-text)] font-bold truncate">${escHtml(p.brand)}</span>
-                        <h3 class="text-xs font-extrabold text-[var(--text-primary)] leading-snug line-clamp-2">${escHtml(p.name)}</h3>
-                        <p class="text-[11px] text-[var(--text-muted)] line-clamp-2 leading-relaxed">${escHtml(p.short_description || p.base_type || '')}</p>
-                        <div class="mt-auto pt-2 border-t border-[var(--divider)] flex items-center justify-between gap-1.5">
-                            <span class="text-[10.5px] text-[var(--text-subtle)] truncate">${escHtml((p.volume || '').split('(')[0].trim())}</span>
-                            <span class="text-[11px] font-extrabold tnum ${p.sell_price ? 'text-emerald-400' : 'text-[var(--accent-text)]'} shrink-0">${priceText}</span>
+                    <div class="p-2.5 flex flex-col flex-1 gap-1">
+                        <span class="text-[9px] text-amber-400 font-bold truncate">${escHtml(p.brand)}</span>
+                        <h3 class="text-[11px] font-black text-white leading-snug line-clamp-2">${escHtml(p.name)}</h3>
+                        <p class="text-[9px] text-slate-400 line-clamp-2 leading-relaxed">${escHtml(p.short_description || p.base_type || '')}</p>
+                        <div class="mt-auto pt-1.5 border-t border-slate-800/80 flex items-center justify-between gap-1">
+                            <span class="text-[9px] text-slate-400 truncate">${escHtml((p.volume || '').split('(')[0].trim())}</span>
+                            <span class="text-[10px] font-black ${p.sell_price ? 'text-emerald-400' : 'text-amber-300'} shrink-0">${priceText}</span>
                         </div>
                     </div>
                 </article>`;
             }).join('');
         }
-
-        window.fallbackProductImg = function(imgEl, productId) {
-            if (!imgEl || !imgEl.parentNode) return;
-            const p = catalogProducts.find(x => x.id === productId);
-            if (!p) { imgEl.remove(); return; }
-            imgEl.onerror = null;
-            const wrap = document.createElement('div');
-            wrap.className = 'w-full h-full flex items-center justify-center';
-            wrap.innerHTML = buildStudioBottleSvg(p, 0);
-            imgEl.replaceWith(wrap);
-        };
 
         function openProductDetailModal(productId) {
             const p = catalogProducts.find(x => x.id === productId);
@@ -3319,18 +3044,18 @@
                 const m = mediaList[idx];
                 if (!m) return;
                 mainBox.innerHTML = m.type === 'url'
-                    ? `<div class="absolute inset-0 flex items-center justify-center pointer-events-none">${buildStudioBottleSvg(p, 0)}</div><img src="${escHtml(m.src)}" alt="${escHtml(p.name)}" class="relative z-10 max-h-40 w-auto object-contain mx-auto opacity-0 transition-opacity duration-300" onload="this.classList.remove('opacity-0'); if(this.previousElementSibling) this.previousElementSibling.remove();" onerror="this.remove()">`
+                    ? `<img src="${escHtml(m.src)}" alt="${escHtml(p.name)}" class="max-h-52 w-auto object-contain mx-auto">`
                     : buildStudioBottleSvg(p, m.angle);
                 if (angleLabel) angleLabel.innerText = m.label;
                 thumbsRow.querySelectorAll('button').forEach((b, bi) => {
                     b.className = bi === idx
-                        ? 'relative bg-[var(--studio-tray-bg)] border-2 border-[var(--accent)] rounded-xl p-1 w-16 h-12 shrink-0 flex items-center justify-center overflow-hidden'
-                        : 'relative bg-[var(--studio-tray-bg)] border border-[var(--line-default)] rounded-xl p-1 w-16 h-12 shrink-0 flex items-center justify-center overflow-hidden opacity-70 hover:opacity-100 transition-opacity';
+                        ? 'bg-white border-2 border-amber-500 rounded-xl p-1 w-16 h-14 shrink-0 flex items-center justify-center overflow-hidden'
+                        : 'bg-white/90 border border-slate-700 rounded-xl p-1 w-16 h-14 shrink-0 flex items-center justify-center overflow-hidden opacity-75 hover:opacity-100';
                 });
             };
 
             thumbsRow.innerHTML = mediaList.map((m, idx) =>
-                `<button type="button" data-idx="${idx}">${m.type === 'url' ? `<div class="absolute inset-0 flex items-center justify-center pointer-events-none opacity-60">${buildStudioBottleSvg(p, 0)}</div><img src="${escHtml(m.src)}" class="relative z-10 w-full h-full object-contain opacity-0 transition-opacity duration-200" onload="this.classList.remove('opacity-0'); if(this.previousElementSibling) this.previousElementSibling.remove();" onerror="this.remove()">` : buildStudioBottleSvg(p, m.angle)}</button>`
+                `<button type="button" data-idx="${idx}">${m.type === 'url' ? `<img src="${escHtml(m.src)}" class="w-full h-full object-contain">` : buildStudioBottleSvg(p, m.angle)}</button>`
             ).join('');
             thumbsRow.querySelectorAll('button').forEach((b, idx) => b.addEventListener('click', () => showMedia(idx)));
             showMedia(0);
@@ -3373,7 +3098,7 @@
                         ${entries.map(([val, cnt]) => `
                             <button type="button" onclick="applyCatalogFilter('${f.key}', ${JSON.stringify(val).replace(/"/g, '&quot;')}, ${JSON.stringify(f.title.replace('بر اساس ', '') + ': ' + val).replace(/"/g, '&quot;')})" class="bg-slate-950/90 hover:bg-amber-500/15 border border-slate-800 hover:border-amber-500/45 text-slate-200 hover:text-amber-300 rounded-xl px-2.5 py-1.5 text-[11px] font-bold flex items-center gap-1.5 transition-all">
                                 <span>${escHtml(val)}</span>
-                                <span class="text-[11px] bg-slate-800 text-amber-400 px-1.5 py-0.5 rounded-full font-black">${toFaDigits(cnt)}</span>
+                                <span class="text-[9px] bg-slate-800 text-amber-400 px-1.5 py-0.5 rounded-full font-black">${toFaDigits(cnt)}</span>
                             </button>
                         `).join('')}
                     </div>
@@ -3388,10 +3113,10 @@
             if (!list) return;
             list.innerHTML = DEFAULT_ARTICLES.map((a, idx) => `
                 <article onclick="openArticleDetailModal(${idx})" class="glass-card rounded-2xl p-3.5 cursor-pointer hover:border-amber-500/45 active:scale-[0.99] transition-all space-y-1.5">
-                    <span class="inline-block text-[11px] font-black text-amber-400 bg-amber-500/10 border border-amber-500/25 px-2 py-0.5 rounded-full">${escHtml(a.category)}</span>
+                    <span class="inline-block text-[9px] font-black text-amber-400 bg-amber-500/10 border border-amber-500/25 px-2 py-0.5 rounded-full">${escHtml(a.category)}</span>
                     <h3 class="text-xs font-black text-white leading-snug">${escHtml(a.title)}</h3>
                     <p class="text-[11px] text-slate-400 leading-relaxed">${escHtml(a.summary)}</p>
-                    <div class="text-[11px] font-bold text-amber-400 flex items-center gap-1 pt-0.5">
+                    <div class="text-[10px] font-bold text-amber-400 flex items-center gap-1 pt-0.5">
                         مطالعه کامل <i data-lucide="chevron-left" class="w-3.5 h-3.5"></i>
                     </div>
                 </article>
@@ -3485,7 +3210,7 @@
                 if (prof.full_name && prof.full_name.trim()) {
                     sbAv.textContent = prof.full_name.trim().charAt(0);
                 } else {
-                    sbAv.innerHTML = '<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>';
+                    sbAv.innerHTML = '<svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>';
                 }
             }
             // Keep booking form prefilled with active profile
@@ -3555,7 +3280,7 @@
                 listEl.innerHTML = `
                     <div class="border border-dashed border-white/15 rounded-2xl p-6 text-center space-y-2">
                         <p class="text-xs font-bold text-slate-400">هنوز خودرویی ثبت نکرده‌اید</p>
-                        <p class="text-[11px] text-slate-500">با زدن «افزودن خودرو»، مدل، کیلومتر و شماره پلاک خودرویتان را همیشه همراه داشته باشید.</p>
+                        <p class="text-[10px] text-slate-500">با زدن «افزودن خودرو»، مدل، کیلومتر و شماره پلاک خودرویتان را همیشه همراه داشته باشید.</p>
                     </div>`;
                 return;
             }
@@ -3567,9 +3292,9 @@
                         <div class="min-w-0 flex-1 space-y-1">
                             <div class="flex items-center gap-2 flex-wrap">
                                 <span class="text-sm font-black text-white">${profEsc(c.model)}</span>
-                                ${isAct ? '<span class="text-[11px] font-black text-emerald-400 bg-emerald-500/15 border border-emerald-500/30 px-2 py-0.5 rounded-full">خودروی اصلی</span>' : ''}
+                                ${isAct ? '<span class="text-[9px] font-black text-emerald-400 bg-emerald-500/15 border border-emerald-500/30 px-2 py-0.5 rounded-full">خودروی اصلی</span>' : ''}
                             </div>
-                            <div class="flex items-center gap-2 flex-wrap text-[11px] text-slate-400">
+                            <div class="flex items-center gap-2 flex-wrap text-[10px] text-slate-400">
                                 ${c.year ? `<span>سال ${profEsc(c.year)}</span>` : ''}
                                 ${c.color ? `<span>• ${profEsc(c.color)}</span>` : ''}
                                 ${c.km ? `<span>• ${Number(profNormDigits(c.km) || 0).toLocaleString('fa-IR')} کیلومتر</span>` : ''}
@@ -3577,18 +3302,18 @@
                         </div>
                         ${formatPlateBadge(c.plate)}
                     </div>
-                    ${c.oil ? `<div class="text-[11px] text-amber-300/90 bg-amber-500/10 border border-amber-500/20 rounded-xl px-2.5 py-1.5">روغن ترجیحی: <strong>${profEsc(c.oil)}</strong></div>` : ''}
-                    ${c.notes ? `<div class="text-[11px] text-slate-400 bg-black/20 rounded-xl px-2.5 py-1.5">${profEsc(c.notes)}</div>` : ''}
+                    ${c.oil ? `<div class="text-[10px] text-amber-300/90 bg-amber-500/10 border border-amber-500/20 rounded-xl px-2.5 py-1.5">روغن ترجیحی: <strong>${profEsc(c.oil)}</strong></div>` : ''}
+                    ${c.notes ? `<div class="text-[10px] text-slate-400 bg-black/20 rounded-xl px-2.5 py-1.5">${profEsc(c.notes)}</div>` : ''}
                     <div class="flex items-center justify-between gap-1.5 pt-2 border-t border-white/10 flex-wrap">
                         <div class="flex items-center gap-1.5">
-                            ${!isAct ? `<button type="button" onclick="setActiveProfileCar('${profEsc(c.id)}')" class="text-[11px] font-bold text-amber-400 bg-amber-500/10 border border-amber-500/30 px-2.5 py-1.5 rounded-xl hover:bg-amber-500/20">انتخاب اصلی</button>` : ''}
-                            <button type="button" onclick="openProfileCarModal('${profEsc(c.id)}')" class="text-[11px] font-bold text-slate-200 bg-white/5 border border-white/15 px-2.5 py-1.5 rounded-xl hover:border-amber-500/40">ویرایش / پلاک</button>
+                            ${!isAct ? `<button type="button" onclick="setActiveProfileCar('${profEsc(c.id)}')" class="text-[10px] font-bold text-amber-400 bg-amber-500/10 border border-amber-500/30 px-2.5 py-1.5 rounded-xl hover:bg-amber-500/20">انتخاب اصلی</button>` : ''}
+                            <button type="button" onclick="openProfileCarModal('${profEsc(c.id)}')" class="text-[10px] font-bold text-slate-200 bg-white/5 border border-white/15 px-2.5 py-1.5 rounded-xl hover:border-amber-500/40">ویرایش / پلاک</button>
                         </div>
                         <div class="lg-split-confirm">
-                            <button type="button" onclick="armSplitConfirm(this.parentElement)" class="lg-split-trigger text-[11px] font-bold text-rose-400 bg-rose-500/10 border border-rose-500/25 px-2.5 py-1.5 rounded-xl">حذف</button>
+                            <button type="button" onclick="armSplitConfirm(this.parentElement)" class="lg-split-trigger text-[10px] font-bold text-rose-400 bg-rose-500/10 border border-rose-500/25 px-2.5 py-1.5 rounded-xl">حذف</button>
                             <div class="lg-split-actions">
-                                <button type="button" onclick="deleteProfileCar('${profEsc(c.id)}'); cancelSplitConfirm(this.closest('.lg-split-confirm'));" class="text-[11px] font-black text-white bg-rose-500 px-2.5 py-1.5 rounded-xl">تایید</button>
-                                <button type="button" onclick="cancelSplitConfirm(this.closest('.lg-split-confirm'))" class="text-[11px] font-bold text-slate-300 bg-white/10 px-2 py-1.5 rounded-xl">لغو</button>
+                                <button type="button" onclick="deleteProfileCar('${profEsc(c.id)}'); cancelSplitConfirm(this.closest('.lg-split-confirm'));" class="text-[10px] font-black text-white bg-rose-500 px-2.5 py-1.5 rounded-xl">تایید</button>
+                                <button type="button" onclick="cancelSplitConfirm(this.closest('.lg-split-confirm'))" class="text-[10px] font-bold text-slate-300 bg-white/10 px-2 py-1.5 rounded-xl">لغو</button>
                             </div>
                         </div>
                     </div>
@@ -3758,7 +3483,11 @@
 
         // پیش‌بارگذاری سبک تعداد محصولات + راه‌اندازی Liquid Glass UI
         window.addEventListener('load', () => {
-            // Desktop rail offset is handled by parent <main class="lg-desktop-shift"> so tabs stay centered.
+            // Apply desktop shift cleanly on all main tab containers
+            ['tab-main', 'tab-notebook', 'tab-products', 'tab-categories', 'tab-articles', 'tab-profile'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.classList.add('lg-desktop-shift');
+            });
             ['btn-save-personal', 'pwa-install-btn'].forEach(id => {
                 const el = document.getElementById(id);
                 if (el) el.classList.add('lg-btn-liquid');
