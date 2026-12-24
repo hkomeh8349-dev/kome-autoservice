@@ -177,10 +177,23 @@ html, body {
 
 /* Light mode harmonization for Tailwind dark classes inside storefront & admin */
 html[data-theme="light"] #hero-bg-container > div {
-  background: linear-gradient(180deg, rgba(238,241,245,0.82) 0%, rgba(238,241,245,0.68) 45%, rgba(238,241,245,0.95) 100%) !important;
+  background: linear-gradient(180deg, rgba(244,246,250,0.42) 0%, rgba(244,246,250,0.08) 48%, rgba(244,246,250,0.52) 100%) !important;
 }
 html[data-theme="light"] #hero-bg-image {
-  opacity: 0.14 !important;
+  opacity: 0.86 !important;
+}
+html[data-theme="light"] #scene-intro h2 {
+  text-shadow: 0 2px 18px rgba(255,255,255,0.95), 0 1px 4px rgba(255,255,255,0.95);
+}
+html[data-theme="light"] #scene-intro p {
+  text-shadow: 0 1px 12px rgba(255,255,255,0.95);
+  color: #0f172a !important;
+  font-weight: 600;
+}
+html[data-theme="light"] #scroll-hint span {
+  color: #0f172a !important;
+  text-shadow: 0 1px 10px rgba(255,255,255,0.95);
+  font-weight: 700;
 }
 html[data-theme="light"] .text-white,
 html[data-theme="light"] .text-slate-100,
@@ -1276,14 +1289,15 @@ html[data-theme="light"] .lg-otp-box {
 .lg-sb-profile-btn {
   display: flex;
   align-items: center;
-  gap: 10px;
+  justify-content: space-between;
+  gap: 12px;
   flex: 1;
   min-width: 0;
-  padding: 8px;
-  border-radius: 18px;
+  padding: 10px 12px;
+  border-radius: 20px;
   background: var(--glass-bg-subtle);
   border: 1px solid var(--glass-border);
-  text-align: right;
+  text-align: left;
   cursor: pointer;
   transition: border-color 0.2s ease, background 0.2s ease, transform 0.22s var(--spring-snappy);
 }
