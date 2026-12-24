@@ -7,17 +7,54 @@
 (function () {
   'use strict';
 
-  /* ---------- 1. Subtle UI Sound Synthesizer (Web Audio API) ---------- */
+  /* ---------- 1. Modern Flagship UI Sound Engine (Web Audio API) ---------- */
+  // Inspired by visionOS / Linear / Arc: optical clicks, pentatonic glass keys,
+  // silky low-pass harmonics, and dynamics compression (0ms latency, zero files).
   const SOUND_KEY = 'kome_sound_muted';
   let audioCtx = null;
+  let masterGain = null;
+  let noiseBuf = null;
   let lastHoverAt = 0;
 
+  function hasSoundToggleUI() {
+    return !!document.querySelector('[data-sound-toggle]');
+  }
+
   function ensureAudio() {
-    if (KomeSound.muted) return null;
+    if (hasSoundToggleUI() && KomeSound.muted) return null;
     try {
       const AC = window.AudioContext || window.webkitAudioContext;
       if (!AC) return null;
-      if (!audioCtx) audioCtx = new AC();
+      if (!audioCtx) {
+        audioCtx = new AC();
+        // Warm studio chain: masterGain -> gentle silk low-pass -> compressor -> destination
+        const comp = audioCtx.createDynamicsCompressor();
+        comp.threshold.value = -16;
+        comp.knee.value = 18;
+        comp.ratio.value = 4;
+        comp.attack.value = 0.003;
+        comp.release.value = 0.14;
+        comp.connect(audioCtx.destination);
+
+        const silkFilter = audioCtx.createBiquadFilter();
+        silkFilter.type = 'lowpass';
+        silkFilter.frequency.value = 6200;
+        silkFilter.Q.value = 0.65;
+        silkFilter.connect(comp);
+
+        masterGain = audioCtx.createGain();
+        masterGain.gain.value = 0.9;
+        masterGain.connect(silkFilter);
+
+        // Precompute short soft noise buffer once for crisp tactile transients
+        const sr = audioCtx.sampleRate;
+        const len = Math.floor(sr * 0.08);
+        noiseBuf = audioCtx.createBuffer(1, len, sr);
+        const data = noiseBuf.getChannelData(0);
+        for (let i = 0; i < len; i++) {
+          data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (sr * 0.018));
+        }
+      }
       if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
       return audioCtx;
     } catch (e) {
@@ -25,15 +62,26 @@
     }
   }
 
+  // Unlock AudioContext on first user gesture so every interaction plays smoothly
+  const unlockAudioOnce = () => {
+    ensureAudio();
+    document.removeEventListener('pointerdown', unlockAudioOnce, true);
+    document.removeEventListener('keydown', unlockAudioOnce, true);
+  };
+  document.addEventListener('pointerdown', unlockAudioOnce, { capture: true, passive: true });
+  document.addEventListener('keydown', unlockAudioOnce, { capture: true, passive: true });
+
   function tone(freq, opts = {}) {
     const ctx = ensureAudio();
-    if (!ctx) return;
+    if (!ctx || !masterGain) return;
     const {
       type = 'sine',
-      duration = 0.075,
-      gain = 0.032,
+      duration = 0.08,
+      gain = 0.04,
       endFreq = null,
-      delay = 0
+      delay = 0,
+      attack = 0.006,
+      filterFreq = null
     } = opts;
     try {
       const now = ctx.currentTime + delay;
@@ -45,18 +93,59 @@
         osc.frequency.exponentialRampToValueAtTime(Math.max(40, endFreq), now + duration);
       }
       g.gain.setValueAtTime(0.0001, now);
-      g.gain.exponentialRampToValueAtTime(gain, now + 0.01);
+      g.gain.linearRampToValueAtTime(gain, now + attack);
       g.gain.exponentialRampToValueAtTime(0.0001, now + duration);
-      osc.connect(g);
-      g.connect(ctx.destination);
+
+      if (filterFreq) {
+        const f = ctx.createBiquadFilter();
+        f.type = 'lowpass';
+        f.frequency.setValueAtTime(filterFreq, now);
+        osc.connect(f);
+        f.connect(g);
+      } else {
+        osc.connect(g);
+      }
+      g.connect(masterGain);
       osc.start(now);
-      osc.stop(now + duration + 0.02);
+      osc.stop(now + duration + 0.03);
     } catch (e) {}
   }
 
+  function airTransient(opts = {}) {
+    const ctx = ensureAudio();
+    if (!ctx || !masterGain || !noiseBuf) return;
+    const { freq = 1900, q = 1.4, gain = 0.025, duration = 0.035, delay = 0, type = 'bandpass' } = opts;
+    try {
+      const now = ctx.currentTime + delay;
+      const src = ctx.createBufferSource();
+      src.buffer = noiseBuf;
+      const flt = ctx.createBiquadFilter();
+      flt.type = type;
+      flt.frequency.setValueAtTime(freq, now);
+      flt.Q.setValueAtTime(q, now);
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(0.0001, now);
+      g.gain.linearRampToValueAtTime(gain, now + 0.003);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+      src.connect(flt);
+      flt.connect(g);
+      g.connect(masterGain);
+      src.start(now);
+      src.stop(now + duration + 0.015);
+    } catch (e) {}
+  }
+
+  const ICON_SVG_VOL_ON = '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path></svg>';
+  const ICON_SVG_VOL_OFF = '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><line x1="23" y1="9" x2="17" y2="15"></line><line x1="17" y1="9" x2="23" y2="15"></line></svg>';
+  const ICON_SVG_SUN = '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path></svg>';
+  const ICON_SVG_MOON = '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>';
+
   const KomeSound = {
     muted: (() => {
-      try { return localStorage.getItem(SOUND_KEY) === '1'; } catch (e) { return false; }
+      try {
+        // Storefront has no mute toggle, so always stay unmuted there
+        return localStorage.getItem(SOUND_KEY) === '1';
+      } catch (e) { return false; }
     })(),
     setMuted(m) {
       this.muted = !!m;
@@ -73,63 +162,89 @@
         btn.setAttribute('aria-pressed', String(!this.muted));
         btn.title = this.muted ? 'روشن کردن افکت صوتی' : 'قطع افکت صوتی';
         const iconWrap = btn.querySelector('[data-sound-icon]');
-        if (iconWrap) {
-          iconWrap.innerHTML = `<i data-lucide="${this.muted ? 'volume-x' : 'volume-2'}" class="w-4 h-4"></i>`;
-        }
+        if (iconWrap) iconWrap.innerHTML = this.muted ? ICON_SVG_VOL_OFF : ICON_SVG_VOL_ON;
         const label = btn.querySelector('[data-sound-label]');
-        if (label) {
-          label.textContent = this.muted ? 'صدا: قطع' : 'صدا: وصل';
-        }
+        if (label) label.textContent = this.muted ? 'صدا: قطع' : 'صدا: وصل';
       });
-      if (window.lucide && typeof lucide.createIcons === 'function') lucide.createIcons();
     },
+    // Tactile frosted-glass haptic tap
     click() {
-      tone(520, { type: 'triangle', duration: 0.048, gain: 0.028, endFreq: 310 });
+      airTransient({ freq: 2400, q: 1.8, gain: 0.032, duration: 0.022 });
+      tone(680, { type: 'sine', duration: 0.048, gain: 0.042, endFreq: 250, attack: 0.002 });
+      tone(1360, { type: 'triangle', duration: 0.024, gain: 0.012, endFreq: 620, attack: 0.002 });
     },
+    // Airy crystalline magnetic tick
     hover() {
       const now = Date.now();
-      if (now - lastHoverAt < 95) return;
+      if (now - lastHoverAt < 120) return;
       lastHoverAt = now;
-      tone(860, { type: 'sine', duration: 0.032, gain: 0.011, endFreq: 980 });
+      tone(1820, { type: 'sine', duration: 0.028, gain: 0.01, endFreq: 2240, attack: 0.003 });
     },
+    // Liquid morph droplet glide
     tab() {
-      tone(420, { type: 'sine', duration: 0.06, gain: 0.026, endFreq: 640 });
+      airTransient({ freq: 1450, q: 0.9, gain: 0.016, duration: 0.055 });
+      tone(370, { type: 'sine', duration: 0.095, gain: 0.036, endFreq: 554.37, attack: 0.008 });
+      tone(554.37, { type: 'sine', duration: 0.11, gain: 0.02, endFreq: 739.99, delay: 0.02, attack: 0.01 });
     },
+    // Spatial glass panel slide
     menu(open) {
       if (open) {
-        tone(280, { type: 'sine', duration: 0.09, gain: 0.028, endFreq: 560 });
+        airTransient({ freq: 1100, q: 0.7, gain: 0.02, duration: 0.09 });
+        tone(246.94, { type: 'sine', duration: 0.14, gain: 0.034, endFreq: 493.88, attack: 0.012 });
+        tone(369.99, { type: 'sine', duration: 0.16, gain: 0.018, endFreq: 659.25, delay: 0.025, attack: 0.014 });
       } else {
-        tone(520, { type: 'sine', duration: 0.08, gain: 0.022, endFreq: 260 });
+        airTransient({ freq: 820, q: 0.8, gain: 0.014, duration: 0.065 });
+        tone(466.16, { type: 'sine', duration: 0.11, gain: 0.026, endFreq: 220, attack: 0.008 });
       }
     },
+    // F-major pentatonic crystal key for OTP digits
     otpDigit(idx) {
-      const pitches = [480, 560, 640, 760];
-      tone(pitches[idx % pitches.length], { type: 'triangle', duration: 0.065, gain: 0.03, endFreq: pitches[idx % pitches.length] * 1.12 });
+      const notes = [698.46, 783.99, 880.0, 1046.5];
+      const f = notes[idx % notes.length];
+      airTransient({ freq: 3200, q: 2.2, gain: 0.014, duration: 0.018 });
+      tone(f, { type: 'sine', duration: 0.16, gain: 0.042, attack: 0.003 });
+      tone(f * 2, { type: 'sine', duration: 0.09, gain: 0.014, attack: 0.003 });
     },
+    // Lush Fmaj9 liquid bloom chord on OTP verified
     otpVerified() {
-      tone(523.25, { type: 'sine', duration: 0.14, gain: 0.042, delay: 0 });
-      tone(659.25, { type: 'sine', duration: 0.16, gain: 0.042, delay: 0.08 });
-      tone(783.99, { type: 'sine', duration: 0.24, gain: 0.045, delay: 0.17 });
-      tone(1046.5, { type: 'sine', duration: 0.34, gain: 0.035, delay: 0.27 });
+      const chord = [523.25, 659.25, 783.99, 987.77, 1174.66];
+      chord.forEach((f, i) => {
+        tone(f, { type: 'sine', duration: 0.42 + i * 0.06, gain: 0.032, delay: i * 0.055, attack: 0.008 });
+        tone(f * 2, { type: 'triangle', duration: 0.22, gain: 0.009, delay: i * 0.055, attack: 0.005 });
+      });
     },
+    // Warm double-marimba confirm
     success() {
-      tone(587.33, { type: 'sine', duration: 0.11, gain: 0.035, delay: 0 });
-      tone(880, { type: 'sine', duration: 0.18, gain: 0.032, delay: 0.07 });
+      tone(523.25, { type: 'sine', duration: 0.14, gain: 0.038, delay: 0, attack: 0.005 });
+      tone(783.99, { type: 'sine', duration: 0.24, gain: 0.036, delay: 0.075, attack: 0.005 });
+      tone(1567.98, { type: 'sine', duration: 0.12, gain: 0.01, delay: 0.08, attack: 0.004 });
     },
+    // Velvet lock chime for saving profile/cars
+    save() {
+      airTransient({ freq: 2600, q: 1.5, gain: 0.015, duration: 0.02 });
+      tone(587.33, { type: 'sine', duration: 0.15, gain: 0.034, attack: 0.004 });
+      tone(880.0, { type: 'sine', duration: 0.28, gain: 0.034, delay: 0.06, attack: 0.006 });
+      tone(1174.66, { type: 'sine', duration: 0.26, gain: 0.018, delay: 0.11, attack: 0.006 });
+    },
+    // Refined muted glass thud on error (never harsh)
     error() {
-      tone(220, { type: 'sawtooth', duration: 0.12, gain: 0.022, endFreq: 165, delay: 0 });
-      tone(175, { type: 'sawtooth', duration: 0.16, gain: 0.02, endFreq: 130, delay: 0.09 });
+      tone(220, { type: 'triangle', duration: 0.14, gain: 0.048, endFreq: 146.83, filterFreq: 520, attack: 0.004 });
+      tone(174.61, { type: 'triangle', duration: 0.18, gain: 0.042, endFreq: 123.47, delay: 0.09, filterFreq: 460, attack: 0.004 });
     },
+    // Smooth liquid rewind
     undo() {
-      tone(620, { type: 'sine', duration: 0.08, gain: 0.028, endFreq: 420 });
+      tone(740, { type: 'sine', duration: 0.11, gain: 0.03, endFreq: 392, attack: 0.006 });
     },
+    // Celestial pentatonic glass harp for star rating
     star(n) {
-      const base = 420 + (n - 1) * 95;
-      tone(base, { type: 'sine', duration: 0.12, gain: 0.035, endFreq: base * 1.15 });
+      const harp = [523.25, 587.33, 659.25, 783.99, 880.0];
+      const f = harp[Math.max(0, Math.min(4, (n || 1) - 1))];
+      tone(f, { type: 'sine', duration: 0.24, gain: 0.038, attack: 0.004 });
+      tone(f * 2, { type: 'sine', duration: 0.14, gain: 0.013, attack: 0.004 });
     },
     sphere() {
-      tone(320, { type: 'sine', duration: 0.22, gain: 0.035, endFreq: 680 });
-      tone(640, { type: 'sine', duration: 0.26, gain: 0.028, delay: 0.12, endFreq: 960 });
+      tone(329.63, { type: 'sine', duration: 0.24, gain: 0.035, endFreq: 659.25 });
+      tone(659.25, { type: 'sine', duration: 0.28, gain: 0.028, delay: 0.11, endFreq: 987.77 });
     }
   };
 
@@ -157,15 +272,10 @@
         btn.classList.toggle('active', isLight);
         btn.title = isLight ? 'تغییر به حالت شب' : 'تغییر به حالت روز';
         const iconWrap = btn.querySelector('[data-theme-icon]');
-        if (iconWrap) {
-          iconWrap.innerHTML = `<i data-lucide="${isLight ? 'moon' : 'sun'}" class="w-4 h-4"></i>`;
-        }
+        if (iconWrap) iconWrap.innerHTML = isLight ? ICON_SVG_MOON : ICON_SVG_SUN;
         const label = btn.querySelector('[data-theme-label]');
-        if (label) {
-          label.textContent = isLight ? 'حالت شب' : 'حالت روز';
-        }
+        if (label) label.textContent = isLight ? 'حالت شب' : 'حالت روز';
       });
-      if (window.lucide && typeof lucide.createIcons === 'function') lucide.createIcons();
     }
   };
   // Apply immediately before paint
@@ -252,7 +362,7 @@
       const h = activeBtn.offsetHeight || 42;
       cap.style.opacity = '1';
       cap.style.height = `${h}px`;
-      cap.style.transform = `translateY(${top}px)`;
+      cap.style.transform = `translate3d(0, ${top}px, 0)`;
     },
     moveHorizontalPill(container, activeBtn, pillSelector = '.lg-liquid-tab-pill') {
       if (!container || !activeBtn) return;
