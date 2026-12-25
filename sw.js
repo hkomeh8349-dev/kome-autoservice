@@ -1,7 +1,8 @@
-const CACHE_NAME = 'kome-pwa-v8';
+const CACHE_NAME = 'kome-pwa-v9';
 const STATIC_ASSETS = [
   '/',
   '/index.html',
+  '/hero-bg.jpg',
   '/liquid-glass.css',
   '/liquid-glass.js',
   '/manifest.json',
