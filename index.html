@@ -1297,8 +1297,8 @@
 
             <!-- مرحله ۲: OTP Fusion شیشه دودی -->
             <div id="login-step-2" class="hidden space-y-3.5 text-center">
-                <p class="text-[11px] text-slate-400">کد ۴ رقمی پیامک‌شده به شماره <span id="login-phone-display" class="text-amber-400 font-bold" dir="ltr"></span> را وارد کنید:</p>
-                <input id="login-otp" type="hidden" maxlength="4">
+                <p class="text-[11px] text-slate-400">کد ۶ رقمی پیامک‌شده به شماره <span id="login-phone-display" class="text-amber-400 font-bold" dir="ltr"></span> را وارد کنید:</p>
+                <input id="login-otp" type="hidden" maxlength="6">
                 <div id="login-otp-fusion"></div>
                 <button id="btn-verify-login-otp" onclick="verifyLoginOtp()" class="lg-btn-liquid w-full bg-amber-500 hover:bg-amber-400 text-slate-950 font-black py-3 rounded-2xl text-xs shadow-lg shadow-amber-500/20">تایید و ورود به سیستم</button>
                 <button onclick="document.getElementById('login-step-1').classList.remove('hidden');document.getElementById('login-step-2').classList.add('hidden');" class="w-full text-slate-500 hover:text-amber-400 text-[10px] font-bold">بازگشت و اصلاح شماره</button>
@@ -1335,8 +1335,8 @@
 
             <!-- مرحله ۲: OTP Fusion شیشه دودی -->
             <div id="signup-step-2" class="hidden space-y-3.5 text-center">
-                <p class="text-[11px] text-slate-400">کد ۴ رقمی پیامک‌شده به شماره <span id="signup-phone-display" class="text-amber-400 font-bold" dir="ltr"></span> را وارد کنید:</p>
-                <input id="signup-otp" type="hidden" maxlength="4">
+                <p class="text-[11px] text-slate-400">کد ۶ رقمی پیامک‌شده به شماره <span id="signup-phone-display" class="text-amber-400 font-bold" dir="ltr"></span> را وارد کنید:</p>
+                <input id="signup-otp" type="hidden" maxlength="6">
                 <div id="signup-otp-fusion"></div>
                 <button id="btn-verify-otp" onclick="verifySignupOtp()" class="lg-btn-liquid w-full bg-amber-500 hover:bg-amber-400 text-slate-950 font-black py-3 rounded-2xl text-xs shadow-lg shadow-amber-500/20">تایید و ساخت پرونده</button>
                 <button onclick="backToSignupStep1()" class="w-full text-slate-500 hover:text-amber-400 text-[10px] font-bold">بازگشت و اصلاح شماره</button>
@@ -2174,7 +2174,7 @@
         }
 
         // ============================================================
-        // لاگین و احراز هویت پیامکی (کد ۴ رقمی)
+        // لاگین و احراز هویت پیامکی (کد ۶ رقمی)
         // ============================================================
         function openLoginModal() {
             document.getElementById('login-error').classList.add('hidden');
@@ -2230,8 +2230,8 @@
             document.getElementById('login-error').classList.add('hidden');
             const fusion = window.KomeOtpFusion?.instances['login-otp'];
 
-            if (!code || code.length !== 4) {
-                showLoginError('لطفاً کد تایید ۴ رقمی ارسال‌شده را به صورت کامل وارد کنید.');
+            if (!code || code.length !== 6) {
+                showLoginError('لطفاً کد تایید ۶ رقمی ارسال‌شده را به صورت کامل وارد کنید.');
                 if (fusion) fusion.triggerError();
                 return;
             }
@@ -2328,8 +2328,8 @@
             document.getElementById('signup-error').classList.add('hidden');
             const fusion = window.KomeOtpFusion?.instances['signup-otp'];
 
-            if (!code || code.length !== 4) {
-                showSignupError('لطفاً کد تایید ۴ رقمی ارسال‌شده را وارد کنید.');
+            if (!code || code.length !== 6) {
+                showSignupError('لطفاً کد تایید ۶ رقمی ارسال‌شده را وارد کنید.');
                 if (fusion) fusion.triggerError();
                 return;
             }
@@ -2357,10 +2357,10 @@
             }
         }
 
-        // راه‌اندازی OTP Fusion با تایید خودکار پس از ورود رقم ۴ام
+        // راه‌اندازی OTP Fusion با تایید خودکار پس از ورود رقم ۶ام
         if (window.KomeOtpFusion) {
-            KomeOtpFusion.mount('login-otp-fusion', 'login-otp', { length: 4, onComplete: () => verifyLoginOtp() });
-            KomeOtpFusion.mount('signup-otp-fusion', 'signup-otp', { length: 4, onComplete: () => verifySignupOtp() });
+            KomeOtpFusion.mount('login-otp-fusion', 'login-otp', { length: 6, onComplete: () => verifyLoginOtp() });
+            KomeOtpFusion.mount('signup-otp-fusion', 'signup-otp', { length: 6, onComplete: () => verifySignupOtp() });
         }
 
         if (window.gsap && window.ScrollTrigger) {

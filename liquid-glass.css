@@ -1063,21 +1063,21 @@ html[data-theme="light"] .lg-sidebar {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 10px;
+  gap: 8px;
   transition: gap 0.42s var(--spring-smooth), opacity 0.25s ease, transform 0.35s var(--spring-snappy);
 }
 
 .lg-otp-box {
-  width: 54px;
-  height: 62px;
-  border-radius: 18px;
+  width: clamp(38px, 11vw, 48px);
+  height: 54px;
+  border-radius: 14px;
   background: linear-gradient(160deg, rgba(255, 255, 255, 0.11) 0%, rgba(15, 23, 42, 0.72) 100%);
   backdrop-filter: blur(22px) saturate(190%);
   -webkit-backdrop-filter: blur(22px) saturate(190%);
   border: 1px solid rgba(255, 255, 255, 0.18);
   box-shadow: 0 12px 28px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.22);
   color: #f8fafc;
-  font-size: 26px;
+  font-size: 22px;
   font-weight: 900;
   text-align: center;
   outline: none;

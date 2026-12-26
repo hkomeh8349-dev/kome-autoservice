@@ -1078,11 +1078,12 @@
             <button onclick="closeModal('admin-modal')" class="text-slate-500 hover:text-white"><i data-lucide="x" class="w-4 h-4"></i></button>
         </div>
         <input id="new-admin-name" placeholder="نام و نام‌خانوادگی *" class="w-full bg-slate-950 border border-slate-800 text-xs rounded-xl p-2.5 text-white focus:outline-none">
-        <input id="new-admin-email" type="email" placeholder="ایمیل لاگین *" class="w-full bg-slate-950 border border-slate-800 text-xs rounded-xl p-2.5 text-white focus:outline-none">
+        <input id="new-admin-user-id" type="text" dir="ltr" placeholder="Auth User UUID *" class="w-full bg-slate-950 border border-slate-800 text-xs rounded-xl p-2.5 text-white focus:outline-none font-mono">
+        <p class="text-[10px] text-slate-400 leading-relaxed">ابتدا کاربر را در <span dir="ltr">Authentication → Users</span> بسازید و شناسه UUID آن را اینجا وارد کنید.</p>
         <select id="new-admin-role" class="custom-select w-full">
-            <option value="متصدی سرویس">متصدی سرویس و فاکتور</option>
-            <option value="کارشناس فنی">کارشناس فنی و انبار</option>
-            <option value="ادمین ارشد">ادمین ارشد سیستم</option>
+            <option value="staff">متصدی سرویس (staff)</option>
+            <option value="manager">مدیر داخلی (manager)</option>
+            <option value="owner">ادمین ارشد (owner)</option>
         </select>
         <button onclick="saveNewAdmin()" class="w-full bg-amber-500 font-black py-2.5 rounded-xl text-xs text-slate-950">ثبت ادمین</button>
     </div>
@@ -1238,6 +1239,19 @@ function showToast(msg, type, opts){
 function openModal(id){ const m=document.getElementById(id); m.classList.remove('hidden'); m.classList.add('flex'); lucide.createIcons(); }
 function closeModal(id){ const m=document.getElementById(id); m.classList.add('hidden'); m.classList.remove('flex'); }
 
+const ADMIN_ROLE_LABELS = {
+    owner: 'ادمین ارشد',
+    manager: 'مدیر داخلی',
+    staff: 'متصدی سرویس'
+};
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+function adminRoleLabel(role){
+    return ADMIN_ROLE_LABELS[role] || role || 'متصدی سرویس';
+}
+function getAdminUuid(){
+    return (currentAdmin && UUID_RE.test(String(currentAdmin.id || ''))) ? currentAdmin.id : null;
+}
+
 function syncAdminShellIdentity(){
     const nameEl = document.getElementById('admin-name-label');
     const sbName = document.getElementById('sb-admin-name');
@@ -1245,7 +1259,7 @@ function syncAdminShellIdentity(){
     if(currentAdmin){
         if(nameEl) nameEl.innerText = currentAdmin.full_name;
         if(sbName) sbName.innerText = currentAdmin.full_name;
-        if(sbRole) sbRole.innerText = currentAdmin.role || 'ادمین ارشد';
+        if(sbRole) sbRole.innerText = adminRoleLabel(currentAdmin.role);
     }
     try {
         if(localStorage.getItem('kome_admin_sb_expanded') === '1'){
@@ -1313,8 +1327,23 @@ async function checkAdminAndEnter(){
         showLoginError('نشست کاربری معتبر یافت نشد. لطفاً دوباره وارد شوید.');
         return;
     }
+    const profRes = await sbResult('admin_profiles', {
+        query: `?id=eq.${encodeURIComponent(user.id)}&select=id,full_name,role,is_active&limit=1`
+    });
+    const prof = (profRes.ok && Array.isArray(profRes.data) && profRes.data[0]) ? profRes.data[0] : null;
+    if(!prof || !prof.is_active){
+        try { await supaClient.auth.signOut(); } catch(e){}
+        showLoginError('این حساب کاربری در لیست ادمین‌های فعال ثبت نشده است.');
+        return;
+    }
     isDemoMode = false;
-    currentAdmin = { id: user.id, email: user.email || '', full_name: (user.email || 'ادمین').split('@')[0], role: 'ادمین ارشد' };
+    currentAdmin = {
+        id: prof.id,
+        email: user.email || '',
+        full_name: prof.full_name || (user.email || 'ادمین').split('@')[0],
+        role: prof.role || 'staff',
+        is_active: prof.is_active
+    };
     document.getElementById('login-gate').classList.add('hidden');
     document.getElementById('login-gate').classList.remove('flex');
     document.getElementById('app-shell').classList.remove('hidden');
@@ -1447,16 +1476,12 @@ async function loadAllData(){
         } catch(e){ allProducts = []; }
     }
 
-    let localAdmins = null;
-    try { localAdmins = JSON.parse(localStorage.getItem('kome_admins_local') || 'null'); } catch(e){}
-    if(Array.isArray(admins) && admins.length > 0){
-        allAdmins = admins;
-    } else if(Array.isArray(localAdmins) && localAdmins.length > 0){
-        allAdmins = localAdmins;
-    } else {
-        allAdmins = [
-            { id: '1', full_name: 'مدیریت مرکزی کومه', email: 'admin@komeauto.ir', role: 'ادمین ارشد', is_active: true }
+    if(isDemoMode){
+        allAdmins = (Array.isArray(admins) && admins.length > 0) ? admins : [
+            { id: 'DEMO-OWNER', full_name: 'مدیریت مرکزی کومه', role: 'owner', is_active: true }
         ];
+    } else {
+        allAdmins = Array.isArray(admins) ? admins : [];
     }
 
     allBookings = bookings || [];
@@ -2016,12 +2041,12 @@ async function saveQuickService(){
 
         const custRes = await sbResult('customers', {
             method: 'POST',
-            body: { full_name: newName, phone: phoneInput, created_by: currentAdmin ? currentAdmin.id : 'ADMIN' }
+            body: { full_name: newName, phone: phoneInput, created_by: getAdminUuid() }
         });
         if(custRes.ok && custRes.data && custRes.data[0]){
             const carRes = await sbResult('cars', {
                 method: 'POST',
-                body: { customer_id: custRes.data[0].id, model: newModel, current_km: km, next_service_km: nextKm, created_by: currentAdmin ? currentAdmin.id : 'ADMIN' }
+                body: { customer_id: custRes.data[0].id, model: newModel, current_km: km, next_service_km: nextKm, created_by: getAdminUuid() }
             });
             if(carRes.ok && carRes.data && carRes.data[0]){
                 targetCarObj = { ...carRes.data[0], customer: custRes.data[0] };
@@ -2059,7 +2084,7 @@ async function saveQuickService(){
         final_amount: parseInt(document.getElementById('qs-total').value) || null,
         discount_amount: parseInt(document.getElementById('qs-discount').value) || null,
         is_featured: true,
-        created_by: currentAdmin ? currentAdmin.id : 'ADMIN'
+        created_by: getAdminUuid()
     }});
 
     if(!svcRes.ok){
@@ -2234,7 +2259,7 @@ async function saveProductAdvanced(){
         image_url: imgUrl,
         images: imgUrl ? Array.from(new Set([imgUrl, ...(Array.isArray(existing?.images) ? existing.images : [])])) : (existing?.images || []),
         description: document.getElementById('prd-description').value.trim() || null,
-        created_by: existing?.created_by || (currentAdmin ? currentAdmin.id : 'ADMIN')
+        created_by: existing?.created_by || getAdminUuid()
     };
 
     const res = editId
@@ -2437,7 +2462,7 @@ async function saveArticle(){
     const date = faToday();
     const artObj = { id, title, category, summary, content, imageUrl: imageUrl || '', image_url: imageUrl, date, published: true };
 
-    const dbPayload = { id, title, category, summary, content, image_url: imageUrl, published: true, created_by: currentAdmin ? currentAdmin.id : 'ADMIN' };
+    const dbPayload = { id, title, category, summary, content, image_url: imageUrl, published: true, created_by: getAdminUuid() };
     const res = editId
         ? await sbResult('articles', { method: 'PATCH', query: `?id=eq.${encodeURIComponent(editId)}`, body: dbPayload })
         : await sbResult('articles', { method: 'POST', body: dbPayload });
@@ -2533,7 +2558,9 @@ function renderArticles(){
 }
 
 function openAdminModal(){
-    ['new-admin-name','new-admin-email'].forEach(id => document.getElementById(id).value = '');
+    ['new-admin-name','new-admin-user-id'].forEach(id => document.getElementById(id).value = '');
+    const roleSel = document.getElementById('new-admin-role');
+    if(roleSel) roleSel.value = 'staff';
     openModal('admin-modal');
 }
 
@@ -2543,20 +2570,27 @@ async function saveNewAdmin(){
         return;
     }
     const name = document.getElementById('new-admin-name').value.trim();
-    const email = document.getElementById('new-admin-email').value.trim().toLowerCase();
+    const userId = document.getElementById('new-admin-user-id').value.trim();
     const role = document.getElementById('new-admin-role').value;
-    if(!name || !email){ showToast('⚠️ نام و ایمیل ادمین الزامی است.', 'error'); return; }
+    if(!name || !userId){ showToast('⚠️ نام و شناسه UUID کاربر الزامی است.', 'error'); return; }
+    if(!UUID_RE.test(userId)){
+        showToast('⚠️ فرمت UUID نامعتبر است. شناسه کاربر را از Authentication → Users کپی کنید.', 'error');
+        return;
+    }
+    if(!['owner','manager','staff'].includes(role)){
+        showToast('⚠️ نقش انتخاب‌شده نامعتبر است.', 'error');
+        return;
+    }
 
-    const newAd = { id: 'ADM-' + Date.now(), full_name: name, email, role, is_active: true };
+    const newAd = { id: userId, full_name: name, role, is_active: true };
     const res = await sbResult('admin_profiles', { method: 'POST', body: newAd });
     if(!res.ok){
-        showToast(`⚠️ ذخیره ادمین در Supabase انجام نشد (${res.error || 'خطا'}).`, 'error');
+        showToast(`⚠️ ذخیره ادمین در Supabase انجام نشد (${res.error || 'خطا'}). فقط نقش owner مجاز به افزودن ادمین است.`, 'error');
         return;
     }
     const saved = (Array.isArray(res.data) && res.data[0]) ? res.data[0] : newAd;
     allAdmins.push(saved);
-    try { localStorage.setItem('kome_admins_local', JSON.stringify(allAdmins)); } catch(e){}
-    showToast(`دسترسی برای «${name}» در Supabase ثبت شد (کاربر باید در Supabase Auth هم ایجاد شود).`);
+    showToast(`دسترسی برای «${name}» (${adminRoleLabel(role)}) ثبت شد.`);
     closeModal('admin-modal');
     renderAdmins();
 }
@@ -2575,7 +2609,6 @@ async function toggleAdminActive(id){
         return;
     }
     ad.is_active = nextState;
-    try { localStorage.setItem('kome_admins_local', JSON.stringify(allAdmins)); } catch(e){}
     renderAdmins();
     showToast(nextState ? 'ادمین فعال شد.' : 'دسترسی ادمین موقتاً غیرفعال شد.');
 }
@@ -2587,6 +2620,10 @@ async function deleteAdmin(id){
         showToast('حالت دمو فقط خواندنی است.', 'error');
         return;
     }
+    if(currentAdmin && String(id) === String(currentAdmin.id)){
+        showToast('⚠️ امکان حذف حساب کاربری فعلی خودتان وجود ندارد.', 'error');
+        return;
+    }
     const target = allAdmins[idx];
     const res = await sbResult('admin_profiles', { method: 'DELETE', query: `?id=eq.${encodeURIComponent(id)}` });
     if(!res.ok){
@@ -2594,7 +2631,6 @@ async function deleteAdmin(id){
         return;
     }
     allAdmins.splice(idx, 1);
-    try { localStorage.setItem('kome_admins_local', JSON.stringify(allAdmins)); } catch(e){}
     renderAdmins();
     showToast(`ادمین «${target.full_name}» حذف شد.`);
 }
@@ -2604,11 +2640,13 @@ function renderAdmins(){
     if(!container) return;
 
     document.getElementById('stat-admins-total').innerText = faNum(allAdmins.length);
-    document.getElementById('stat-admins-super').innerText = faNum(allAdmins.filter(a=>a.role==='ادمین ارشد').length);
+    document.getElementById('stat-admins-super').innerText = faNum(allAdmins.filter(a=>a.role==='owner').length);
     document.getElementById('stat-admins-active').innerText = faNum(allAdmins.filter(a=>a.is_active).length);
 
     container.innerHTML = allAdmins.map(a => {
         const aid = lgEsc(a.id);
+        const shortId = String(a.id || '').slice(0, 8);
+        const isSelf = currentAdmin && String(a.id) === String(currentAdmin.id);
         return `
         <div class="glass-card rounded-2xl p-3 flex items-center justify-between gap-2">
             <div class="flex items-center gap-3 min-w-0">
@@ -2617,18 +2655,19 @@ function renderAdmins(){
                 </div>
                 <div class="min-w-0">
                     <span class="text-xs font-bold text-white block truncate">${lgEsc(a.full_name)}</span>
-                    <span class="text-[9px] text-amber-400 mt-0.5 block">${lgEsc(a.role)}${a.email ? ` • <span dir="ltr" class="text-slate-400">${lgEsc(a.email)}</span>` : ''}</span>
+                    <span class="text-[9px] text-amber-400 mt-0.5 block">${lgEsc(adminRoleLabel(a.role))} (<span dir="ltr">${lgEsc(a.role || '')}</span>) • <span dir="ltr" class="text-slate-400 font-mono">${lgEsc(shortId)}…</span></span>
                 </div>
             </div>
             <div class="flex items-center gap-1.5 shrink-0">
                 <button type="button" data-adm-toggle="${aid}" class="text-[9px] px-2 py-0.5 rounded-full border ${a.is_active ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20' : 'bg-slate-800 text-slate-400 border-slate-700'}">${a.is_active ? 'فعال' : 'غیرفعال'}</button>
+                ${isSelf ? '' : `
                 <div class="lg-split-confirm">
                     <button type="button" onclick="armSplitConfirm(this.parentElement)" class="lg-split-trigger lg-stage-btn hover:text-rose-400" title="حذف"><i data-lucide="trash-2" class="w-3 h-3"></i></button>
                     <div class="lg-split-actions">
                         <button type="button" data-adm-del="${aid}" class="px-2 py-1 rounded-lg bg-rose-600 text-white text-[9px] font-black">حذف</button>
                         <button type="button" onclick="cancelSplitConfirm(this.closest('.lg-split-confirm'))" class="px-1.5 py-1 rounded-lg bg-slate-800 text-slate-300 text-[9px]">لغو</button>
                     </div>
-                </div>
+                </div>`}
             </div>
         </div>`;
     }).join('');
@@ -2916,12 +2955,12 @@ async function saveNewCustomer(){
     const km = Math.max(0, parseInt(normalizeDigits(document.getElementById('new-car-km').value), 10) || 0);
     if(!name || !phone || !model){ showToast('⚠️ پر کردن فیلدهای ستاره‌دار الزامی است.', 'error'); return; }
 
-    const custRes = await sbResult('customers', {method:'POST', body:{full_name:name, phone, created_by:currentAdmin?currentAdmin.id:'ADMIN'}});
+    const custRes = await sbResult('customers', {method:'POST', body:{full_name:name, phone, created_by:getAdminUuid()}});
     if(!custRes.ok || !custRes.data || !custRes.data[0]){
         showToast(`⚠️ ثبت مشتری در Supabase انجام نشد (${custRes.error || 'خطا'}).`, 'error');
         return;
     }
-    const carRes = await sbResult('cars', {method:'POST', body:{customer_id:custRes.data[0].id, model, current_km:km, created_by:currentAdmin?currentAdmin.id:'ADMIN'}});
+    const carRes = await sbResult('cars', {method:'POST', body:{customer_id:custRes.data[0].id, model, current_km:km, created_by:getAdminUuid()}});
     if(!carRes.ok){
         showToast(`⚠️ مشتری ثبت شد اما ثبت خودرو ناموفق بود (${carRes.error || 'خطا'}).`, 'error');
         loadAllData();
