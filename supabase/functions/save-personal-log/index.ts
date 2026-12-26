@@ -1,6 +1,7 @@
 // Edge Function: save-personal-log
 // Saves a customer personal maintenance log entry authenticated by the vehicle's access_token.
 // Enforces server-side restriction blocking oil & filter entries (reserved for Kome staff).
+// Sends oil reminder via MeliPayamak service-line pattern 536761 (BaseServiceNumber).
 import { createClient } from "npm:@supabase/supabase-js@2";
 
 const ALLOWED_ORIGINS = new Set([
@@ -8,7 +9,8 @@ const ALLOWED_ORIGINS = new Set([
   "https://www.komeauto.ir",
 ]);
 
-const MELIPAYAMAK_SEND_URL = "https://rest.payamak-panel.com/api/SendSMS/SendSMS";
+const MELIPAYAMAK_PATTERN_URL = "https://rest.payamak-panel.com/api/SendSMS/BaseServiceNumber";
+const OIL_REMINDER_BODY_ID = 536761;
 
 const FORBIDDEN_KEYWORDS = [
   "روغنموتور",
@@ -63,25 +65,23 @@ interface SmsSendResult {
   rawResponse: Record<string, unknown> | null;
 }
 
-async function sendSms(phone: string, text: string): Promise<SmsSendResult> {
+async function sendPatternSms(phone: string, bodyId: number, text: string): Promise<SmsSendResult> {
   try {
     const username = Deno.env.get("MELIPAYAMAK_USERNAME");
     const password = Deno.env.get("MELIPAYAMAK_PASSWORD");
-    const from = Deno.env.get("MELIPAYAMAK_SENDER_NUMBER");
 
     const missing: string[] = [];
     if (!username) missing.push("MELIPAYAMAK_USERNAME");
     if (!password) missing.push("MELIPAYAMAK_PASSWORD");
-    if (!from) missing.push("MELIPAYAMAK_SENDER_NUMBER");
     if (missing.length > 0) {
       console.error("MeliPayamak missing env:", missing.join(","));
       return { ok: false, recId: null, rawResponse: { error: "missing_env", missing } };
     }
 
-    const smsRes = await fetch(MELIPAYAMAK_SEND_URL, {
+    const smsRes = await fetch(MELIPAYAMAK_PATTERN_URL, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ username, password, to: phone, from, text, isflash: false }),
+      body: JSON.stringify({ username, password, to: phone, bodyId, text }),
       signal: AbortSignal.timeout(15000),
     });
 
@@ -96,11 +96,12 @@ async function sendSms(phone: string, text: string): Promise<SmsSendResult> {
 
     const valueStr = smsResult?.Value !== undefined && smsResult?.Value !== null ? String(smsResult.Value).trim() : "";
     const retStatusNum = smsResult?.RetStatus !== undefined && smsResult?.RetStatus !== null ? Number(smsResult.RetStatus) : NaN;
-    const isErrorValue = valueStr !== "" && (valueStr.startsWith("-") || valueStr === "0" || Number(valueStr) <= 0);
+    const isErrorValue = valueStr === "" || valueStr.startsWith("-") || valueStr === "0" || Number(valueStr) <= 0;
     const isOk = smsRes.ok && !isErrorValue && (Number.isNaN(retStatusNum) || retStatusNum === 1);
 
     if (!isOk) {
-      console.error("MeliPayamak SendSMS failed:", {
+      console.error("MeliPayamak BaseServiceNumber failed:", {
+        body_id: bodyId,
         http_status: smsRes.status,
         value: valueStr || null,
         ret_status: Number.isNaN(retStatusNum) ? null : retStatusNum,
@@ -114,7 +115,7 @@ async function sendSms(phone: string, text: string): Promise<SmsSendResult> {
     };
   } catch (err) {
     const errName = err instanceof Error ? err.name : "unknown_error";
-    console.error("MeliPayamak SendSMS exception:", errName);
+    console.error("MeliPayamak BaseServiceNumber exception:", errName);
     return { ok: false, recId: null, rawResponse: { error: "fetch_exception", name: errName } };
   }
 }
@@ -225,7 +226,8 @@ Deno.serve(async (req: Request) => {
       return jsonResponse(req, { error: "خطا در ذخیره‌سازی اطلاعات." }, 500);
     }
 
-    // Send one-time oil reminder SMS if mileage passed next_service_km
+    // Send one-time oil reminder SMS via pattern 536761:
+    // "حواست به روغن ماشینت هست؟ مشاهده سوابق و رزرو نوبت: https://komeauto.ir/{0}"
     if (car.next_service_km && kmAtLog >= Number(car.next_service_km) && !car.oil_reminder_sent) {
       const { data: customer } = await supabase
         .from("customers")
@@ -234,19 +236,17 @@ Deno.serve(async (req: Request) => {
         .maybeSingle();
 
       if (customer?.phone) {
-        const text =
-          `اتوسرویس کومه: طبق دفترچه شخصی شما، کارکرد خودروی «${car.model || "شما"}» ` +
-          `به کیلومتر تعویض روغن رسیده است (${car.next_service_km} کیلومتر). ` +
-          `لطفاً برای سرویس به کومه مراجعه کنید.`;
-
-        const smsResult = await sendSms(customer.phone, text);
+        const pathVar = `car/${token}`;
+        const smsResult = await sendPatternSms(customer.phone, OIL_REMINDER_BODY_ID, pathVar);
         if (smsResult.ok) {
           await supabase.from("cars").update({ oil_reminder_sent: true }).eq("id", car.id);
         }
         const { error: logErr } = await supabase.from("sms_logs").insert({
           car_id: car.id,
           phone: customer.phone,
-          message_preview: text.slice(0, 100),
+          body_id: String(OIL_REMINDER_BODY_ID),
+          params: pathVar,
+          message_preview: "یادآوری سرویس دوره‌ای روغن",
           type: "oil_reminder",
           rec_id: smsResult.recId,
           status: smsResult.ok ? "sent" : "failed",

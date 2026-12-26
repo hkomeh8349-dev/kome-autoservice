@@ -2136,11 +2136,11 @@ async function saveQuickService(){
     // ارسال آنی پیامک فاکتور در صورت وجود شماره و توکن پرونده
     const shareToken = getCarShareToken(targetCarObj);
     const shareUrl = buildCarShareUrl(shareToken);
-    if(targetPhone && shareUrl){
+    if(targetPhone && shareToken){
         const smsRes = await sendSmsWithAuth({
             phone: targetPhone,
             bodyId: '523973',
-            text: `${targetCustomerName};${shareUrl}`,
+            text: `car/${shareToken}`,
             type: 'invoice_link'
         });
         if(smsRes.ok){
@@ -3109,7 +3109,7 @@ async function sendCarLinkSms() {
         const smsRes = await sendSmsWithAuth({
             phone: car.customer.phone,
             bodyId: '523973',
-            text: `${car.customer.full_name || 'مشتری گرامی'};${shareUrl}`,
+            text: `car/${token}`,
             type: 'invoice_link'
         });
 

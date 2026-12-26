@@ -1,7 +1,7 @@
 // Edge Function: check-and-notify
 // Called by an authenticated active admin after recording an official service.
 // 1) Resets oil_reminder_sent when is_oil is true.
-// 2) Sends one-time SMS reminders for due personal_logs items.
+// 2) Sends one-time SMS reminders for due personal_logs items via MeliPayamak pattern 536760 (BaseServiceNumber).
 import { createClient } from "npm:@supabase/supabase-js@2";
 
 const ALLOWED_ORIGINS = new Set([
@@ -9,7 +9,8 @@ const ALLOWED_ORIGINS = new Set([
   "https://www.komeauto.ir",
 ]);
 
-const MELIPAYAMAK_SEND_URL = "https://rest.payamak-panel.com/api/SendSMS/SendSMS";
+const MELIPAYAMAK_PATTERN_URL = "https://rest.payamak-panel.com/api/SendSMS/BaseServiceNumber";
+const PART_REMINDER_BODY_ID = 536760;
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 function buildCorsHeaders(req: Request): Record<string, string> {
@@ -37,25 +38,23 @@ interface SmsSendResult {
   rawResponse: Record<string, unknown> | null;
 }
 
-async function sendSms(phone: string, text: string): Promise<SmsSendResult> {
+async function sendPatternSms(phone: string, bodyId: number, text: string): Promise<SmsSendResult> {
   try {
     const username = Deno.env.get("MELIPAYAMAK_USERNAME");
     const password = Deno.env.get("MELIPAYAMAK_PASSWORD");
-    const from = Deno.env.get("MELIPAYAMAK_SENDER_NUMBER");
 
     const missing: string[] = [];
     if (!username) missing.push("MELIPAYAMAK_USERNAME");
     if (!password) missing.push("MELIPAYAMAK_PASSWORD");
-    if (!from) missing.push("MELIPAYAMAK_SENDER_NUMBER");
     if (missing.length > 0) {
       console.error("MeliPayamak missing env:", missing.join(","));
       return { ok: false, recId: null, rawResponse: { error: "missing_env", missing } };
     }
 
-    const res = await fetch(MELIPAYAMAK_SEND_URL, {
+    const res = await fetch(MELIPAYAMAK_PATTERN_URL, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ username, password, to: phone, from, text, isflash: false }),
+      body: JSON.stringify({ username, password, to: phone, bodyId, text }),
       signal: AbortSignal.timeout(15000),
     });
 
@@ -70,11 +69,12 @@ async function sendSms(phone: string, text: string): Promise<SmsSendResult> {
 
     const valueStr = result?.Value !== undefined && result?.Value !== null ? String(result.Value).trim() : "";
     const retStatusNum = result?.RetStatus !== undefined && result?.RetStatus !== null ? Number(result.RetStatus) : NaN;
-    const isErrorValue = valueStr !== "" && (valueStr.startsWith("-") || valueStr === "0" || Number(valueStr) <= 0);
+    const isErrorValue = valueStr === "" || valueStr.startsWith("-") || valueStr === "0" || Number(valueStr) <= 0;
     const isOk = res.ok && !isErrorValue && (Number.isNaN(retStatusNum) || retStatusNum === 1);
 
     if (!isOk) {
-      console.error("MeliPayamak SendSMS failed:", {
+      console.error("MeliPayamak BaseServiceNumber failed:", {
+        body_id: bodyId,
         http_status: res.status,
         value: valueStr || null,
         ret_status: Number.isNaN(retStatusNum) ? null : retStatusNum,
@@ -88,7 +88,7 @@ async function sendSms(phone: string, text: string): Promise<SmsSendResult> {
     };
   } catch (err) {
     const errName = err instanceof Error ? err.name : "unknown_error";
-    console.error("MeliPayamak SendSMS exception:", errName);
+    console.error("MeliPayamak BaseServiceNumber exception:", errName);
     return { ok: false, recId: null, rawResponse: { error: "fetch_exception", name: errName } };
   }
 }
@@ -153,7 +153,7 @@ Deno.serve(async (req: Request) => {
 
     const { data: car, error: carError } = await supabase
       .from("cars")
-      .select("id, model, customer_id")
+      .select("id, model, customer_id, access_token")
       .eq("id", carId)
       .maybeSingle();
 
@@ -183,25 +183,26 @@ Deno.serve(async (req: Request) => {
       return jsonResponse(req, { error: "خطا در بررسی دفترچه شخصی." }, 500);
     }
 
+    // Pattern 536760:
+    // "مشتری گرامی، طبق سوابق اتوسرویس کومه موعد بررسی یا تعویض قطعه {0} خودروی شما در کیلومتر {1} فرا رسیده است. مشاهده سوابق: https://komeauto.ir/{2}"
     const notifications: string[] = [];
-    if (customer?.phone && dueLogs && dueLogs.length > 0) {
+    if (customer?.phone && car.access_token && dueLogs && dueLogs.length > 0) {
       for (const log of dueLogs) {
-        const partName = log.part_name || "قطعه ثبت‌شده";
-        const nextKm = log.next_km ?? "";
-        const text =
-          `اتوسرویس کومه: طبق دفترچه شخصی شما، کارکرد قطعه «${partName}» ` +
-          `خودروی «${car.model || "شما"}» به کیلومتر تعویض رسیده است ` +
-          `(${nextKm} کیلومتر). لطفاً برای بررسی/تعویض به کومه مراجعه کنید.`;
+        const safePartName = String(log.part_name || "قطعه مصرفی").replace(/;/g, " ").trim().slice(0, 60);
+        const safeNextKm = String(Math.round(Number(log.next_km ?? kmAtService)));
+        const params = `${safePartName};${safeNextKm};car/${car.access_token}`;
 
-        const smsResult = await sendSms(customer.phone, text);
+        const smsResult = await sendPatternSms(customer.phone, PART_REMINDER_BODY_ID, params);
         if (smsResult.ok) {
           await supabase.from("personal_logs").update({ notified: true }).eq("id", log.id);
-          notifications.push(partName);
+          notifications.push(safePartName);
         }
         const { error: logErr } = await supabase.from("sms_logs").insert({
           car_id: carId,
           phone: customer.phone,
-          message_preview: text.slice(0, 100),
+          body_id: String(PART_REMINDER_BODY_ID),
+          params,
+          message_preview: `یادآوری قطعه ${safePartName} (${safeNextKm} کیلومتر)`.slice(0, 100),
           type: "part_reminder",
           rec_id: smsResult.recId,
           status: smsResult.ok ? "sent" : "failed",

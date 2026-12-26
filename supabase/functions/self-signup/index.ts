@@ -1,6 +1,6 @@
 // Edge Function: self-signup
 // Handles public customer OTP flows:
-// 1) action=send_otp             -> generates CSPRNG 6-digit OTP, stores salted SHA-256 hash in otp_codes, sends SMS
+// 1) action=send_otp             -> generates CSPRNG 6-digit OTP, stores salted SHA-256 hash in otp_codes, sends via MeliPayamak pattern 536759
 // 2) action=verify_and_register  -> verifies OTP (attempt-limited, atomic consume), creates customer/car, returns token
 // 3) action=verify_login         -> verifies OTP (attempt-limited, atomic consume), returns customer's active car tokens
 import { createClient } from "npm:@supabase/supabase-js@2";
@@ -10,7 +10,8 @@ const ALLOWED_ORIGINS = new Set([
   "https://www.komeauto.ir",
 ]);
 
-const MELIPAYAMAK_SEND_URL = "https://rest.payamak-panel.com/api/SendSMS/SendSMS";
+const MELIPAYAMAK_PATTERN_URL = "https://rest.payamak-panel.com/api/SendSMS/BaseServiceNumber";
+const OTP_BODY_ID = 536759;
 const OTP_EXPIRY_MINUTES = 5;
 const MAX_OTP_PER_10_MIN = 3;
 const MAX_VERIFY_ATTEMPTS = 5;
@@ -105,25 +106,23 @@ interface SmsSendResult {
   rawResponse: Record<string, unknown> | null;
 }
 
-async function sendSms(phone: string, text: string): Promise<SmsSendResult> {
+async function sendPatternSms(phone: string, bodyId: number, text: string): Promise<SmsSendResult> {
   try {
     const username = Deno.env.get("MELIPAYAMAK_USERNAME");
     const password = Deno.env.get("MELIPAYAMAK_PASSWORD");
-    const from = Deno.env.get("MELIPAYAMAK_SENDER_NUMBER");
 
     const missing: string[] = [];
     if (!username) missing.push("MELIPAYAMAK_USERNAME");
     if (!password) missing.push("MELIPAYAMAK_PASSWORD");
-    if (!from) missing.push("MELIPAYAMAK_SENDER_NUMBER");
     if (missing.length > 0) {
       console.error("MeliPayamak missing env:", missing.join(","));
       return { ok: false, recId: null, rawResponse: { error: "missing_env", missing } };
     }
 
-    const smsRes = await fetch(MELIPAYAMAK_SEND_URL, {
+    const smsRes = await fetch(MELIPAYAMAK_PATTERN_URL, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ username, password, to: phone, from, text, isflash: false }),
+      body: JSON.stringify({ username, password, to: phone, bodyId, text }),
       signal: AbortSignal.timeout(15000),
     });
 
@@ -138,11 +137,12 @@ async function sendSms(phone: string, text: string): Promise<SmsSendResult> {
 
     const valueStr = smsResult?.Value !== undefined && smsResult?.Value !== null ? String(smsResult.Value).trim() : "";
     const retStatusNum = smsResult?.RetStatus !== undefined && smsResult?.RetStatus !== null ? Number(smsResult.RetStatus) : NaN;
-    const isErrorValue = valueStr !== "" && (valueStr.startsWith("-") || valueStr === "0" || Number(valueStr) <= 0);
+    const isErrorValue = valueStr === "" || valueStr.startsWith("-") || valueStr === "0" || Number(valueStr) <= 0;
     const isOk = smsRes.ok && !isErrorValue && (Number.isNaN(retStatusNum) || retStatusNum === 1);
 
     if (!isOk) {
-      console.error("MeliPayamak SendSMS failed:", {
+      console.error("MeliPayamak BaseServiceNumber failed:", {
+        body_id: bodyId,
         http_status: smsRes.status,
         value: valueStr || null,
         ret_status: Number.isNaN(retStatusNum) ? null : retStatusNum,
@@ -156,7 +156,7 @@ async function sendSms(phone: string, text: string): Promise<SmsSendResult> {
     };
   } catch (err) {
     const errName = err instanceof Error ? err.name : "unknown_error";
-    console.error("MeliPayamak SendSMS exception:", errName);
+    console.error("MeliPayamak BaseServiceNumber exception:", errName);
     return { ok: false, recId: null, rawResponse: { error: "fetch_exception", name: errName } };
   }
 }
@@ -280,11 +280,13 @@ Deno.serve(async (req: Request) => {
         return jsonResponse(req, { error: "خطا در ذخیره کد تایید." }, 500);
       }
 
-      const text = `کومه - کد تایید شما: ${code}\nتا ${OTP_EXPIRY_MINUTES} دقیقه معتبر است.`;
-      const smsResult = await sendSms(phone, text);
+      // Pattern 536759: "کد تایید ورود به اتوسرویس کومه: {0} میباشد"
+      const smsResult = await sendPatternSms(phone, OTP_BODY_ID, code);
 
       const { error: logErr } = await supabase.from("sms_logs").insert({
         phone,
+        body_id: String(OTP_BODY_ID),
+        params: null,
         message_preview: "کد تایید ورود/ثبت‌نام (۶ رقمی)",
         type: "otp",
         rec_id: smsResult.recId,
