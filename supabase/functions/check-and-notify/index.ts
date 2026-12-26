@@ -31,12 +31,26 @@ function jsonResponse(req: Request, body: unknown, status = 200) {
   });
 }
 
-async function sendSms(phone: string, text: string): Promise<boolean> {
+interface SmsSendResult {
+  ok: boolean;
+  recId: string | null;
+  rawResponse: Record<string, unknown> | null;
+}
+
+async function sendSms(phone: string, text: string): Promise<SmsSendResult> {
   try {
     const username = Deno.env.get("MELIPAYAMAK_USERNAME");
     const password = Deno.env.get("MELIPAYAMAK_PASSWORD");
     const from = Deno.env.get("MELIPAYAMAK_SENDER_NUMBER");
-    if (!username || !password || !from) return false;
+
+    const missing: string[] = [];
+    if (!username) missing.push("MELIPAYAMAK_USERNAME");
+    if (!password) missing.push("MELIPAYAMAK_PASSWORD");
+    if (!from) missing.push("MELIPAYAMAK_SENDER_NUMBER");
+    if (missing.length > 0) {
+      console.error("MeliPayamak missing env:", missing.join(","));
+      return { ok: false, recId: null, rawResponse: { error: "missing_env", missing } };
+    }
 
     const res = await fetch(MELIPAYAMAK_SEND_URL, {
       method: "POST",
@@ -45,13 +59,37 @@ async function sendSms(phone: string, text: string): Promise<boolean> {
       signal: AbortSignal.timeout(15000),
     });
 
-    const result = await res.json().catch(() => null);
-    if (!res.ok) return false;
-    if (result?.Value !== undefined && String(result.Value).startsWith("0")) return false;
-    if (result?.RetStatus !== undefined && Number(result.RetStatus) !== 1) return false;
-    return true;
-  } catch {
-    return false;
+    const rawText = await res.text().catch(() => "");
+    let result: Record<string, unknown> | null = null;
+    try {
+      const parsed = rawText ? JSON.parse(rawText) : null;
+      result = parsed && typeof parsed === "object" ? parsed : { value: parsed };
+    } catch {
+      result = { http_status: res.status, body_preview: rawText.slice(0, 200) };
+    }
+
+    const valueStr = result?.Value !== undefined && result?.Value !== null ? String(result.Value).trim() : "";
+    const retStatusNum = result?.RetStatus !== undefined && result?.RetStatus !== null ? Number(result.RetStatus) : NaN;
+    const isErrorValue = valueStr !== "" && (valueStr.startsWith("-") || valueStr === "0" || Number(valueStr) <= 0);
+    const isOk = res.ok && !isErrorValue && (Number.isNaN(retStatusNum) || retStatusNum === 1);
+
+    if (!isOk) {
+      console.error("MeliPayamak SendSMS failed:", {
+        http_status: res.status,
+        value: valueStr || null,
+        ret_status: Number.isNaN(retStatusNum) ? null : retStatusNum,
+      });
+    }
+
+    return {
+      ok: isOk,
+      recId: valueStr || null,
+      rawResponse: { http_status: res.status, ...result },
+    };
+  } catch (err) {
+    const errName = err instanceof Error ? err.name : "unknown_error";
+    console.error("MeliPayamak SendSMS exception:", errName);
+    return { ok: false, recId: null, rawResponse: { error: "fetch_exception", name: errName } };
   }
 }
 
@@ -155,19 +193,25 @@ Deno.serve(async (req: Request) => {
           `خودروی «${car.model || "شما"}» به کیلومتر تعویض رسیده است ` +
           `(${nextKm} کیلومتر). لطفاً برای بررسی/تعویض به کومه مراجعه کنید.`;
 
-        const sent = await sendSms(customer.phone, text);
-        if (sent) {
+        const smsResult = await sendSms(customer.phone, text);
+        if (smsResult.ok) {
           await supabase.from("personal_logs").update({ notified: true }).eq("id", log.id);
           notifications.push(partName);
         }
-        await supabase.from("sms_logs").insert({
+        const { error: logErr } = await supabase.from("sms_logs").insert({
           car_id: carId,
           phone: customer.phone,
           message_preview: text.slice(0, 100),
           type: "part_reminder",
-          status: sent ? "sent" : "failed",
+          rec_id: smsResult.recId,
+          status: smsResult.ok ? "sent" : "failed",
+          raw_response: smsResult.rawResponse,
           sent_by: user.id,
+          created_at: new Date().toISOString(),
         });
+        if (logErr) {
+          console.error("sms_logs insert failed:", logErr.code);
+        }
       }
     }
 

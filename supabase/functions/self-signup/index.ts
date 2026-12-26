@@ -99,12 +99,26 @@ async function verifyOtpHash(code: string, storedHash: string): Promise<boolean>
   return timingSafeEqual(hexToBytes(expectedHex), hexToBytes(parts[1]));
 }
 
-async function sendSms(phone: string, text: string): Promise<boolean> {
+interface SmsSendResult {
+  ok: boolean;
+  recId: string | null;
+  rawResponse: Record<string, unknown> | null;
+}
+
+async function sendSms(phone: string, text: string): Promise<SmsSendResult> {
   try {
     const username = Deno.env.get("MELIPAYAMAK_USERNAME");
     const password = Deno.env.get("MELIPAYAMAK_PASSWORD");
     const from = Deno.env.get("MELIPAYAMAK_SENDER_NUMBER");
-    if (!username || !password || !from) return false;
+
+    const missing: string[] = [];
+    if (!username) missing.push("MELIPAYAMAK_USERNAME");
+    if (!password) missing.push("MELIPAYAMAK_PASSWORD");
+    if (!from) missing.push("MELIPAYAMAK_SENDER_NUMBER");
+    if (missing.length > 0) {
+      console.error("MeliPayamak missing env:", missing.join(","));
+      return { ok: false, recId: null, rawResponse: { error: "missing_env", missing } };
+    }
 
     const smsRes = await fetch(MELIPAYAMAK_SEND_URL, {
       method: "POST",
@@ -113,13 +127,37 @@ async function sendSms(phone: string, text: string): Promise<boolean> {
       signal: AbortSignal.timeout(15000),
     });
 
-    const smsResult = await smsRes.json().catch(() => null);
-    if (!smsRes.ok) return false;
-    if (smsResult?.Value !== undefined && String(smsResult.Value).startsWith("0")) return false;
-    if (smsResult?.RetStatus !== undefined && Number(smsResult.RetStatus) !== 1) return false;
-    return true;
-  } catch {
-    return false;
+    const rawText = await smsRes.text().catch(() => "");
+    let smsResult: Record<string, unknown> | null = null;
+    try {
+      const parsed = rawText ? JSON.parse(rawText) : null;
+      smsResult = parsed && typeof parsed === "object" ? parsed : { value: parsed };
+    } catch {
+      smsResult = { http_status: smsRes.status, body_preview: rawText.slice(0, 200) };
+    }
+
+    const valueStr = smsResult?.Value !== undefined && smsResult?.Value !== null ? String(smsResult.Value).trim() : "";
+    const retStatusNum = smsResult?.RetStatus !== undefined && smsResult?.RetStatus !== null ? Number(smsResult.RetStatus) : NaN;
+    const isErrorValue = valueStr !== "" && (valueStr.startsWith("-") || valueStr === "0" || Number(valueStr) <= 0);
+    const isOk = smsRes.ok && !isErrorValue && (Number.isNaN(retStatusNum) || retStatusNum === 1);
+
+    if (!isOk) {
+      console.error("MeliPayamak SendSMS failed:", {
+        http_status: smsRes.status,
+        value: valueStr || null,
+        ret_status: Number.isNaN(retStatusNum) ? null : retStatusNum,
+      });
+    }
+
+    return {
+      ok: isOk,
+      recId: valueStr || null,
+      rawResponse: { http_status: smsRes.status, ...smsResult },
+    };
+  } catch (err) {
+    const errName = err instanceof Error ? err.name : "unknown_error";
+    console.error("MeliPayamak SendSMS exception:", errName);
+    return { ok: false, recId: null, rawResponse: { error: "fetch_exception", name: errName } };
   }
 }
 
@@ -243,8 +281,22 @@ Deno.serve(async (req: Request) => {
       }
 
       const text = `کومه - کد تایید شما: ${code}\nتا ${OTP_EXPIRY_MINUTES} دقیقه معتبر است.`;
-      const smsSent = await sendSms(phone, text);
-      if (!smsSent) {
+      const smsResult = await sendSms(phone, text);
+
+      const { error: logErr } = await supabase.from("sms_logs").insert({
+        phone,
+        message_preview: "کد تایید ورود/ثبت‌نام (۶ رقمی)",
+        type: "otp",
+        rec_id: smsResult.recId,
+        status: smsResult.ok ? "sent" : "failed",
+        raw_response: smsResult.rawResponse,
+        created_at: new Date().toISOString(),
+      });
+      if (logErr) {
+        console.error("sms_logs insert failed:", logErr.code);
+      }
+
+      if (!smsResult.ok) {
         await supabase.from("otp_codes").update({ consumed_at: new Date().toISOString() }).eq("id", insertedOtp.id);
         return jsonResponse(req, { error: "ارسال پیامک ناموفق بود، دوباره امتحان کنید." }, 502);
       }
