@@ -348,6 +348,65 @@ html[data-theme="light"] .bg-slate-950\/70,
 html[data-theme="light"] .bg-slate-950\/60 {
   background-color: rgba(255, 255, 255, 0.88) !important;
 }
+html[data-theme="light"] .bg-slate-800,
+html[data-theme="light"] .bg-slate-800\/80,
+html[data-theme="light"] .bg-slate-800\/90,
+html[data-theme="light"] .bg-slate-700 {
+  background-color: rgba(226, 232, 240, 0.96) !important;
+  color: #0f172a !important;
+  border: 1px solid rgba(15, 23, 42, 0.14) !important;
+}
+html[data-theme="light"] .bg-slate-800:hover,
+html[data-theme="light"] .hover\:bg-slate-700:hover {
+  background-color: rgba(203, 213, 225, 0.98) !important;
+}
+
+/* Vivid mechanic background photo in Dark (Night) Mode too */
+html:not([data-theme="light"]) #hero-bg-container > div {
+  background: linear-gradient(
+    180deg,
+    rgba(3, 5, 8, 0.36) 0%,
+    rgba(3, 5, 8, 0.14) 44%,
+    rgba(3, 5, 8, 0.48) 100%
+  ) !important;
+}
+html:not([data-theme="light"]) #hero-bg-image {
+  opacity: 0.90 !important;
+}
+
+/* Translucent Booking Modal so the background mechanic photo shows through clearly */
+#booking-modal.lg-booking-backdrop {
+  background: rgba(3, 5, 8, 0.22) !important;
+  backdrop-filter: blur(2px) !important;
+  -webkit-backdrop-filter: blur(2px) !important;
+}
+html[data-theme="light"] #booking-modal.lg-booking-backdrop {
+  background: rgba(255, 255, 255, 0.14) !important;
+}
+#booking-modal .lg-booking-card {
+  background: rgba(8, 13, 26, 0.62) !important;
+  backdrop-filter: blur(12px) saturate(140%) !important;
+  -webkit-backdrop-filter: blur(12px) saturate(140%) !important;
+  border: 1px solid rgba(245, 158, 11, 0.38) !important;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.14) !important;
+}
+html[data-theme="light"] #booking-modal .lg-booking-card {
+  background: rgba(255, 255, 255, 0.72) !important;
+  border: 1px solid rgba(217, 119, 6, 0.42) !important;
+  box-shadow: 0 24px 60px rgba(15, 23, 42, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.9) !important;
+}
+#booking-modal .lg-booking-card input,
+#booking-modal .lg-booking-card textarea,
+#booking-modal .lg-booking-card button[onclick="openTimePicker()"],
+#booking-modal .lg-booking-card button[onclick*="contact-modal"] {
+  background-color: rgba(2, 6, 23, 0.56) !important;
+}
+html[data-theme="light"] #booking-modal .lg-booking-card input,
+html[data-theme="light"] #booking-modal .lg-booking-card textarea,
+html[data-theme="light"] #booking-modal .lg-booking-card button[onclick="openTimePicker()"],
+html[data-theme="light"] #booking-modal .lg-booking-card button[onclick*="contact-modal"] {
+  background-color: rgba(255, 255, 255, 0.80) !important;
+}
 html[data-theme="light"] .border-slate-800,
 html[data-theme="light"] .border-slate-800\/80,
 html[data-theme="light"] .border-slate-800\/90,

@@ -176,297 +176,6 @@
 </head>
 <body class="text-slate-100 antialiased selection:bg-amber-500/30 pb-28 lg-has-rail">
 
-    <!-- ==================== صفحه لودینگ حرفه‌ای و لوکس هنگام ورود به برنامه ==================== -->
-    <style>
-        #kome-splash-loader {
-            position: fixed;
-            inset: 0;
-            z-index: 9999;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            padding: 24px;
-            background:
-                radial-gradient(circle at 50% 42%, rgba(245, 158, 11, 0.22) 0%, rgba(245, 158, 11, 0.05) 34%, transparent 62%),
-                radial-gradient(circle at 20% 80%, rgba(56, 189, 248, 0.09) 0%, transparent 45%),
-                linear-gradient(160deg, #04060b 0%, #0a101d 55%, #05080f 100%);
-            overflow: hidden;
-            font-family: 'Vazirmatn', system-ui, sans-serif;
-            transition: opacity 0.55s cubic-bezier(0.16, 1, 0.3, 1), transform 0.55s cubic-bezier(0.16, 1, 0.3, 1), filter 0.55s ease;
-            user-select: none;
-            cursor: pointer;
-        }
-        #kome-splash-loader::before {
-            content: '';
-            position: absolute;
-            inset: 0;
-            background-image:
-                linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
-                linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
-            background-size: 38px 38px;
-            mask-image: radial-gradient(circle at 50% 45%, #000 0%, transparent 72%);
-            -webkit-mask-image: radial-gradient(circle at 50% 45%, #000 0%, transparent 72%);
-            pointer-events: none;
-        }
-        #kome-splash-loader.ksl-hide {
-            opacity: 0;
-            transform: scale(1.06);
-            filter: blur(8px);
-            pointer-events: none;
-        }
-        .ksl-motes { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
-        .ksl-mote {
-            position: absolute;
-            bottom: -16px;
-            width: 4px;
-            height: 4px;
-            border-radius: 50%;
-            background: #fbbf24;
-            box-shadow: 0 0 12px rgba(251, 191, 36, 0.9);
-            opacity: 0;
-            animation: ksl-rise var(--d, 3.8s) linear infinite;
-            animation-delay: var(--dl, 0s);
-        }
-        @keyframes ksl-rise {
-            0% { transform: translate3d(0, 0, 0) scale(0.6); opacity: 0; }
-            18% { opacity: 0.75; }
-            80% { opacity: 0.45; }
-            100% { transform: translate3d(var(--dx, 14px), -105vh, 0) scale(1.2); opacity: 0; }
-        }
-        .ksl-emblem-stage {
-            position: relative;
-            width: 236px;
-            height: 236px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            animation: ksl-pop-in 0.7s cubic-bezier(0.22, 1.35, 0.36, 1) forwards;
-        }
-        @keyframes ksl-pop-in {
-            from { opacity: 0; transform: scale(0.76) translateY(12px); }
-            to { opacity: 1; transform: scale(1) translateY(0); }
-        }
-        .ksl-glow-ring {
-            position: absolute;
-            inset: 8px;
-            border-radius: 50%;
-            background: radial-gradient(circle, rgba(245, 158, 11, 0.28), transparent 68%);
-            filter: blur(18px);
-            animation: ksl-pulse 2.2s ease-in-out infinite;
-        }
-        @keyframes ksl-pulse {
-            0%, 100% { transform: scale(0.92); opacity: 0.7; }
-            50% { transform: scale(1.06); opacity: 1; }
-        }
-        .ksl-svg {
-            position: absolute;
-            inset: 0;
-            width: 100%;
-            height: 100%;
-            transform: rotate(-90deg);
-        }
-        .ksl-spin-outer {
-            transform-origin: center;
-            animation: ksl-spin 14s linear infinite;
-        }
-        @keyframes ksl-spin { to { transform: rotate(360deg); } }
-        .ksl-logo-badge {
-            position: relative;
-            width: 152px;
-            height: 152px;
-            border-radius: 50%;
-            background: radial-gradient(circle at 32% 24%, #ffffff 0%, #f8fafc 70%, #e2e8f0 100%);
-            box-shadow:
-                0 18px 46px rgba(0, 0, 0, 0.65),
-                0 0 0 4px rgba(245, 158, 11, 0.28),
-                0 0 36px rgba(245, 158, 11, 0.35),
-                inset 0 6px 14px rgba(255, 255, 255, 0.9);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding: 16px;
-            overflow: hidden;
-        }
-        .ksl-logo-badge::after {
-            content: '';
-            position: absolute;
-            inset: -40%;
-            background: linear-gradient(120deg, transparent 35%, rgba(255, 255, 255, 0.78) 49%, transparent 62%);
-            transform: translateX(-110%);
-            animation: ksl-sheen 2.1s ease-in-out infinite;
-        }
-        @keyframes ksl-sheen {
-            0% { transform: translateX(-110%); }
-            55%, 100% { transform: translateX(110%); }
-        }
-        .ksl-logo-badge img {
-            width: 100%;
-            height: auto;
-            object-fit: contain;
-            position: relative;
-            z-index: 1;
-        }
-        .ksl-title {
-            margin-top: 24px;
-            font-size: 22px;
-            font-weight: 900;
-            color: #f8fafc;
-            letter-spacing: -0.01em;
-            text-shadow: 0 4px 20px rgba(245, 158, 11, 0.28);
-        }
-        .ksl-sub {
-            margin-top: 4px;
-            font-size: 11px;
-            font-weight: 700;
-            color: #fbbf24;
-            letter-spacing: 0.02em;
-            opacity: 0.9;
-        }
-        .ksl-telemetry {
-            margin-top: 28px;
-            width: 220px;
-            display: flex;
-            flex-direction: column;
-            gap: 8px;
-        }
-        .ksl-track {
-            position: relative;
-            height: 6px;
-            width: 100%;
-            border-radius: 999px;
-            background: rgba(255, 255, 255, 0.09);
-            border: 1px solid rgba(255, 255, 255, 0.08);
-            overflow: hidden;
-        }
-        .ksl-fill {
-            height: 100%;
-            width: 0%;
-            border-radius: 999px;
-            background: linear-gradient(90deg, #b45309, #f59e0b, #fde68a);
-            box-shadow: 0 0 16px rgba(245, 158, 11, 0.85);
-            transition: width 0.08s linear;
-        }
-        .ksl-row {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            font-size: 10px;
-            font-weight: 700;
-            color: #94a3b8;
-            direction: rtl;
-        }
-        .ksl-pct {
-            color: #fde68a;
-            font-weight: 900;
-            font-size: 11px;
-            font-variant-numeric: tabular-nums;
-        }
-        @media (prefers-reduced-motion: reduce) {
-            .ksl-spin-outer, .ksl-mote, .ksl-glow-ring, .ksl-logo-badge::after { animation: none; }
-        }
-    </style>
-
-    <div id="kome-splash-loader" role="status" aria-live="polite" aria-label="در حال بارگذاری اتو سرویس کومه">
-        <div class="ksl-motes" aria-hidden="true">
-            <span class="ksl-mote" style="left:14%;--d:3.4s;--dl:0s;--dx:12px;"></span>
-            <span class="ksl-mote" style="left:28%;--d:4.2s;--dl:0.5s;--dx:-16px;width:3px;height:3px;"></span>
-            <span class="ksl-mote" style="left:52%;--d:3.8s;--dl:0.2s;--dx:18px;"></span>
-            <span class="ksl-mote" style="left:70%;--d:4.5s;--dl:0.7s;--dx:-14px;width:5px;height:5px;"></span>
-            <span class="ksl-mote" style="left:84%;--d:3.6s;--dl:0.3s;--dx:10px;width:3px;height:3px;"></span>
-        </div>
-
-        <div class="ksl-emblem-stage">
-            <div class="ksl-glow-ring"></div>
-            <svg class="ksl-svg" viewBox="0 0 240 240" aria-hidden="true">
-                <defs>
-                    <linearGradient id="kslArcGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                        <stop offset="0%" stop-color="#b45309"/>
-                        <stop offset="50%" stop-color="#f59e0b"/>
-                        <stop offset="100%" stop-color="#fef08a"/>
-                    </linearGradient>
-                </defs>
-                <!-- رینگ تله‌متری چرخان بیرونی -->
-                <g class="ksl-spin-outer">
-                    <circle cx="120" cy="120" r="112" fill="none" stroke="rgba(245,158,11,0.28)" stroke-width="1.5" stroke-dasharray="6 10" />
-                    <circle cx="120" cy="8" r="3" fill="#fde68a" />
-                    <circle cx="232" cy="120" r="2.2" fill="#f59e0b" />
-                </g>
-                <!-- رینگ پایه -->
-                <circle cx="120" cy="120" r="96" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="5" />
-                <!-- رینگ پیشرفت شبیه آمپر دور موتور -->
-                <circle id="ksl-gauge-arc" cx="120" cy="120" r="96" fill="none" stroke="url(#kslArcGrad)" stroke-width="5.5" stroke-linecap="round" stroke-dasharray="603.19" stroke-dashoffset="603.19" style="filter: drop-shadow(0 0 8px rgba(245,158,11,0.75)); transition: stroke-dashoffset 0.08s linear;" />
-            </svg>
-            <div class="ksl-logo-badge">
-                <img src="/kome-logo.png" alt="اتو سرویس کومه">
-            </div>
-        </div>
-
-        <div class="ksl-title">اتو سرویس کومه</div>
-        <div class="ksl-sub">اصالت در خدمات، هوشمندی در مدیریت</div>
-
-        <div class="ksl-telemetry">
-            <div class="ksl-track"><div id="ksl-progress-fill" class="ksl-fill"></div></div>
-            <div class="ksl-row">
-                <span id="ksl-status-text">راه‌اندازی سامانه هوشمند...</span>
-                <span id="ksl-pct" class="ksl-pct">۰٪</span>
-            </div>
-        </div>
-    </div>
-
-    <script>
-        (function () {
-            var splash = document.getElementById('kome-splash-loader');
-            if (!splash) return;
-            var arc = document.getElementById('ksl-gauge-arc');
-            var fill = document.getElementById('ksl-progress-fill');
-            var pctEl = document.getElementById('ksl-pct');
-            var statusEl = document.getElementById('ksl-status-text');
-            var CIRC = 603.19;
-            var faDigits = '۰۱۲۳۴۵۶۷۸۹';
-            var toFa = function (n) { return String(n).replace(/\d/g, function (d) { return faDigits[d]; }); };
-            var start = performance.now();
-            var dur = 1550;
-            var closed = false;
-
-            function closeSplash() {
-                if (closed) return;
-                closed = true;
-                splash.classList.add('ksl-hide');
-                setTimeout(function () {
-                    splash.style.display = 'none';
-                    if (splash.parentNode) splash.parentNode.removeChild(splash);
-                }, 600);
-            }
-
-            splash.addEventListener('click', closeSplash);
-
-            function tick(now) {
-                if (closed) return;
-                var raw = Math.min(1, (now - start) / dur);
-                // Smooth cubic ease-out for luxury ignition feel
-                var p = 1 - Math.pow(1 - raw, 2.4);
-                var pct = Math.round(p * 100);
-                if (arc) arc.style.strokeDashoffset = (CIRC * (1 - p)).toFixed(2);
-                if (fill) fill.style.width = (p * 100).toFixed(1) + '%';
-                if (pctEl) pctEl.textContent = toFa(pct) + '٪';
-                if (statusEl) {
-                    if (pct >= 100) statusEl.textContent = 'خوش آمدید ✓';
-                    else if (pct >= 72) statusEl.textContent = 'همگام‌سازی کاتالوگ...';
-                    else if (pct >= 36) statusEl.textContent = 'آماده‌سازی پرونده خودرو...';
-                }
-                if (raw < 1) {
-                    requestAnimationFrame(tick);
-                } else {
-                    setTimeout(closeSplash, 220);
-                }
-            }
-            requestAnimationFrame(tick);
-            // Hard fallback safety cap
-            setTimeout(closeSplash, 3200);
-        })();
-    </script>
-
     <!-- پس‌زمینه شیشه‌ای زنده (Ambient Liquid Orbs) -->
     <div class="lg-ambient-bg" aria-hidden="true">
         <div class="lg-ambient-orb orb-1"></div>
@@ -587,11 +296,11 @@
 
     <!-- تصویر پس‌زمینه -->
     <div id="hero-bg-container" class="fixed inset-0 w-full h-full z-10 pointer-events-none overflow-hidden" style="transform:translateZ(0); backface-visibility:hidden;">
-        <div class="absolute inset-0 bg-gradient-to-b from-[#030508]/90 via-[#030508]/35 to-[#030508]/95 z-20"></div>
+        <div class="absolute inset-0 bg-gradient-to-b from-[#030508]/35 via-[#030508]/14 to-[#030508]/48 z-20"></div>
         <img id="hero-bg-image"
              src="/hero-bg.jpg"
              alt="اتو سرویس کومه — خدمات تخصصی خودرو"
-             class="w-full h-full object-cover object-center opacity-50"
+             class="w-full h-full object-cover object-center opacity-90"
              style="will-change: transform, filter; transform: translateZ(0) scale(1); backface-visibility:hidden;">
     </div>
 
@@ -1242,12 +951,12 @@
         <div class="lg-float-nav p-2 flex items-center justify-between" data-lg-float-nav>
             <div class="lg-nav-pill-bg"></div>
 
-            <button id="nav-btn-main" onclick="switchTab('main')" class="active relative z-10 flex flex-col items-center justify-center py-1.5 px-3 text-amber-500 transition-colors rounded-2xl">
+            <button id="nav-btn-main" onclick="switchTab('main', { source: 'bottom' })" class="active relative z-10 flex flex-col items-center justify-center py-1.5 px-3 text-amber-500 transition-colors rounded-2xl">
                 <i data-lucide="home" class="w-4 h-4 mb-1"></i>
                 <span class="text-[9px] font-bold">اصلی</span>
             </button>
 
-            <button id="nav-btn-notebook" onclick="switchTab('notebook')" class="relative z-10 flex flex-col items-center justify-center py-1.5 px-3 text-slate-400 hover:text-amber-400 transition-colors rounded-2xl">
+            <button id="nav-btn-notebook" onclick="switchTab('notebook', { source: 'bottom' })" class="relative z-10 flex flex-col items-center justify-center py-1.5 px-3 text-slate-400 hover:text-amber-400 transition-colors rounded-2xl">
                 <i data-lucide="book-open" class="w-4 h-4 mb-1"></i>
                 <span class="text-[9px] font-bold">دفترچه شخصی</span>
             </button>
@@ -1270,8 +979,8 @@
     </div>
 
     <!-- مدال کامل رزرو نوبت آنلاین -->
-    <div id="booking-modal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-md hidden items-center justify-center p-4 z-50">
-        <div class="bg-slate-900 border border-amber-500/30 p-6 rounded-3xl max-w-sm w-full space-y-4 max-h-[90vh] overflow-y-auto">
+    <div id="booking-modal" onclick="if(event.target===this) closeModal('booking-modal')" class="lg-booking-backdrop fixed inset-0 bg-slate-950/25 hidden items-center justify-center p-4 z-50">
+        <div class="lg-booking-card border border-amber-500/35 p-6 rounded-3xl max-w-sm w-full space-y-4 max-h-[90vh] overflow-y-auto">
             <div class="flex items-center justify-between border-b border-slate-800 pb-3">
                 <h4 class="text-sm font-bold text-white flex items-center gap-2">
                     <i data-lucide="calendar-plus" class="w-4 h-4 text-amber-500"></i>
@@ -1622,15 +1331,56 @@
         function applyForceHidden() {
             document.querySelectorAll('[data-force-hidden="true"]').forEach(el => { el.style.display = 'none'; });
         }
-        function openModal(id) {
-            const m = document.getElementById(id);
-            m.classList.remove('hidden');
-            m.classList.add('flex');
+        let currentTab = 'main';
+        let currentTabSource = 'bottom';
+        let _komePopping = false;
+        const KOME_MODAL_STACK_ORDER = [
+            'profile-plate-letter-modal',
+            'profile-car-modal',
+            'calendar-modal',
+            'time-modal',
+            'article-detail-modal',
+            'product-detail-modal',
+            'ios-install-modal',
+            'booking-modal',
+            'contact-modal',
+            'navigation-modal',
+            'switch-car-modal',
+            'survey-modal',
+            'login-modal',
+            'signup-modal'
+        ];
+        function isModalElOpen(el) {
+            return !!el && !el.classList.contains('hidden');
         }
-        function closeModal(id) {
+        function hideModalElById(id) {
             const m = document.getElementById(id);
+            if (!m) return;
             m.classList.add('hidden');
             m.classList.remove('flex');
+        }
+        function getTopOpenModalId() {
+            for (let i = 0; i < KOME_MODAL_STACK_ORDER.length; i++) {
+                const id = KOME_MODAL_STACK_ORDER[i];
+                if (isModalElOpen(document.getElementById(id))) return id;
+            }
+            return null;
+        }
+        function pushKomeModalHistory(id) {
+            if (_komePopping) return;
+            try {
+                history.pushState({ komeView: 'modal', modalId: id, tab: currentTab, source: currentTabSource }, '');
+            } catch (e) {}
+        }
+        function openModal(id) {
+            const m = document.getElementById(id);
+            if (!m) return;
+            m.classList.remove('hidden');
+            m.classList.add('flex');
+            pushKomeModalHistory(id);
+        }
+        function closeModal(id) {
+            hideModalElById(id);
         }
 
         // ============================================================
@@ -2079,7 +1829,12 @@
             }
         }
 
-        function switchTab(tabName) {
+        function switchTab(tabName, opts) {
+            opts = opts || {};
+            const source = opts.source || (tabName === 'main' ? 'bottom' : 'menu');
+            currentTab = tabName;
+            currentTabSource = source;
+
             document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
             const target = document.getElementById('tab-' + tabName);
             if (target) target.classList.add('active');
@@ -2109,10 +1864,23 @@
                 }
             }
 
-            // Show floating bottom bar strictly on the home page
+            // Show floating bottom bar on main, and on notebook ONLY if opened from bottom bar
             const bottomNavWrap = document.getElementById('bottom-float-nav-wrap');
             if (bottomNavWrap) {
-                bottomNavWrap.style.display = (tabName === 'main') ? '' : 'none';
+                const showBottom = (tabName === 'main') || (tabName === 'notebook' && source === 'bottom');
+                bottomNavWrap.style.display = showBottom ? '' : 'none';
+            }
+
+            if (!opts.skipPush && !_komePopping) {
+                try {
+                    const st = history.state;
+                    const nextState = { komeView: 'tab', tab: tabName, source: source };
+                    if (opts.replace) {
+                        history.replaceState(nextState, '');
+                    } else if (!(st && st.komeView === 'tab' && st.tab === tabName && st.source === source)) {
+                        history.pushState(nextState, '');
+                    }
+                } catch (e) {}
             }
 
             if (window.KomeSound) KomeSound.tab();
@@ -2745,8 +2513,14 @@
         function openHamburgerMenu() {
             const backdrop = document.getElementById('hamburger-backdrop');
             const drawer = document.getElementById('hamburger-drawer');
+            const wasOpen = drawer && drawer.classList.contains('mobile-open');
             if (backdrop) backdrop.classList.add('open');
             if (drawer) drawer.classList.add('mobile-open');
+            if (!wasOpen && !_komePopping) {
+                try {
+                    history.pushState({ komeView: 'drawer', tab: currentTab, source: currentTabSource }, '');
+                } catch (e) {}
+            }
             if (window.KomeSound) KomeSound.menu(true);
             if (typeof syncSidebarProfileCard === 'function') syncSidebarProfileCard();
             if (window.KomeSpringCapsule) requestAnimationFrame(() => KomeSpringCapsule.syncAll());
@@ -2773,8 +2547,9 @@
         }
 
         function navigateFromMenu(tabName) {
+            const fromDrawerEntry = !!(history.state && history.state.komeView === 'drawer');
             closeHamburgerMenu();
-            switchTab(tabName);
+            switchTab(tabName, { source: 'menu', replace: fromDrawerEntry });
         }
 
         async function ensureCatalogLoaded() {
@@ -3063,6 +2838,7 @@
             showMedia(0);
 
             document.getElementById('product-detail-modal').classList.remove('hidden');
+            if (typeof pushKomeModalHistory === 'function') pushKomeModalHistory('product-detail-modal');
             if (window.lucide) lucide.createIcons();
         }
 
@@ -3133,6 +2909,7 @@
             document.getElementById('ad-title').innerText = a.title;
             document.getElementById('ad-content').innerText = a.content;
             document.getElementById('article-detail-modal').classList.remove('hidden');
+            if (typeof pushKomeModalHistory === 'function') pushKomeModalHistory('article-detail-modal');
             if (window.lucide) lucide.createIcons();
         }
 
@@ -3370,7 +3147,10 @@
                 ).join('');
             }
             const modal = document.getElementById('profile-plate-letter-modal');
-            if (modal) modal.classList.remove('hidden');
+            if (modal) {
+                modal.classList.remove('hidden');
+                if (typeof pushKomeModalHistory === 'function') pushKomeModalHistory('profile-plate-letter-modal');
+            }
             if (window.KomeSound) KomeSound.menu(true);
         }
         function closeProfilePlateLetterPicker() {
@@ -3405,6 +3185,7 @@
             document.getElementById('pcar-plate-letter').value = letter;
             document.getElementById('pcar-plate-letter-btn').textContent = letter;
             document.getElementById('profile-car-modal').classList.remove('hidden');
+            if (typeof pushKomeModalHistory === 'function') pushKomeModalHistory('profile-car-modal');
             if (window.KomeSound) KomeSound.menu(true);
             setTimeout(() => document.getElementById('pcar-model')?.focus(), 100);
         }
@@ -3483,8 +3264,42 @@
             }
         }
 
+        // مدیریت دکمه برگشت گوشی (Back Button / History API)
+        window.addEventListener('popstate', (e) => {
+            _komePopping = true;
+            try {
+                const drawer = document.getElementById('hamburger-drawer');
+                if (drawer && drawer.classList.contains('mobile-open')) {
+                    closeHamburgerMenu();
+                    return;
+                }
+                const topModalId = typeof getTopOpenModalId === 'function' ? getTopOpenModalId() : null;
+                if (topModalId) {
+                    hideModalElById(topModalId);
+                    return;
+                }
+                const st = e.state;
+                if (st && st.komeView === 'tab' && st.tab) {
+                    switchTab(st.tab, { source: st.source || (st.tab === 'main' ? 'bottom' : 'menu'), skipPush: true });
+                } else if (st && st.tab) {
+                    switchTab(st.tab, { source: st.source || (st.tab === 'main' ? 'bottom' : 'menu'), skipPush: true });
+                } else if (currentTab !== 'main') {
+                    switchTab('main', { source: 'bottom', skipPush: true });
+                }
+            } finally {
+                _komePopping = false;
+            }
+        });
+
         // پیش‌بارگذاری سبک تعداد محصولات + راه‌اندازی Liquid Glass UI
         window.addEventListener('load', () => {
+            // Seed initial history state so Back returns cleanly to home
+            try {
+                if (!history.state || !history.state.komeView) {
+                    history.replaceState({ komeView: 'tab', tab: 'main', source: 'bottom' }, '');
+                }
+            } catch (e) {}
+
             // Apply desktop shift cleanly on all main tab containers
             ['tab-main', 'tab-notebook', 'tab-products', 'tab-categories', 'tab-articles', 'tab-profile'].forEach(id => {
                 const el = document.getElementById(id);
@@ -3512,12 +3327,12 @@
             if (window.KomeCmdK) {
                 KomeCmdK.init(() => {
                     const base = [
-                        { title: 'صفحه اصلی و پرونده خودرو', subtitle: 'نمای کلی و سوابق سرویس', icon: 'home', keywords: 'home main', action: () => switchTab('main') },
-                        { title: 'پروفایل کاربری و خودروهای من', subtitle: 'ویرایش نام، شماره موبایل، خودروها و پلاک', icon: 'user-circle-2', keywords: 'profile car plate پروفایل پلاک خودرو', action: () => switchTab('profile') },
-                        { title: 'کاتالوگ محصولات (۱۰۵ کالا)', subtitle: 'جستجو و مشاهده روغن موتور و مشخصات', icon: 'package', keywords: 'products oil shop', action: () => switchTab('products') },
-                        { title: 'دسته‌بندی جامع محصولات', subtitle: 'بر اساس برند، SAE، API و حجم', icon: 'layout-grid', keywords: 'categories filter', action: () => switchTab('categories') },
-                        { title: 'مقالات و راهنمای تخصصی', subtitle: 'آموزش انتخاب روغن و سرویس', icon: 'book-open-text', keywords: 'articles blog guide', action: () => switchTab('articles') },
-                        { title: 'دفترچه شخصی نگهداری خودرو', subtitle: 'ثبت سرویس و یادآوری شخصی', icon: 'notebook-pen', keywords: 'notebook log', action: () => switchTab('notebook') },
+                        { title: 'صفحه اصلی و پرونده خودرو', subtitle: 'نمای کلی و سوابق سرویس', icon: 'home', keywords: 'home main', action: () => switchTab('main', { source: 'bottom' }) },
+                        { title: 'پروفایل کاربری و خودروهای من', subtitle: 'ویرایش نام، شماره موبایل، خودروها و پلاک', icon: 'user-circle-2', keywords: 'profile car plate پروفایل پلاک خودرو', action: () => switchTab('profile', { source: 'menu' }) },
+                        { title: 'کاتالوگ محصولات (۱۰۵ کالا)', subtitle: 'جستجو و مشاهده روغن موتور و مشخصات', icon: 'package', keywords: 'products oil shop', action: () => switchTab('products', { source: 'menu' }) },
+                        { title: 'دسته‌بندی جامع محصولات', subtitle: 'بر اساس برند، SAE، API و حجم', icon: 'layout-grid', keywords: 'categories filter', action: () => switchTab('categories', { source: 'menu' }) },
+                        { title: 'مقالات و راهنمای تخصصی', subtitle: 'آموزش انتخاب روغن و سرویس', icon: 'book-open-text', keywords: 'articles blog guide', action: () => switchTab('articles', { source: 'menu' }) },
+                        { title: 'دفترچه شخصی نگهداری خودرو', subtitle: 'ثبت سرویس و یادآوری شخصی', icon: 'notebook-pen', keywords: 'notebook log', action: () => switchTab('notebook', { source: 'menu' }) },
                         { title: 'رزرو نوبت آنلاین', subtitle: 'تعیین روز و ساعت مراجعه', icon: 'calendar-clock', keywords: 'booking reserve', action: () => openBookingModal() },
                         { title: 'ورود به پرونده (OTP Fusion)', subtitle: 'احراز هویت پیامکی', icon: 'log-in', keywords: 'login otp', action: () => openLoginModal() },
                         { title: 'تغییر حالت شب / روز', subtitle: 'تنظیم روشنایی شیشه', icon: 'sun', keywords: 'theme dark light', action: () => KomeTheme.toggle() }
@@ -3527,7 +3342,7 @@
                         subtitle: `${p.brand || ''} • ${p.sae || ''} • ${p.volume || ''}`,
                         icon: 'droplet',
                         keywords: `${p.brand || ''} ${p.sae || ''} ${p.api || ''} ${p.usage_group || ''}`,
-                        action: () => { switchTab('products'); setTimeout(() => openProductDetailModal(p.id), 120); }
+                        action: () => { switchTab('products', { source: 'menu' }); setTimeout(() => openProductDetailModal(p.id), 120); }
                     }));
                     return base.concat(prodMatches);
                 });
