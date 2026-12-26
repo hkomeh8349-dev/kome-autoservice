@@ -4,7 +4,47 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <meta name="enamad" content="71752877" />
-    <title>اتوسرویس کومه | Kome Auto Service</title>
+    <title>اتوسرویس کومه | سرویس دوره‌ای، روغن موتور و پرونده هوشمند خودرو</title>
+    <meta name="description" content="اتوسرویس کومه — ارائه خدمات تخصصی تعویض روغن و فیلتر، کاتالوگ ۱۰۵ محصول روغن موتور با استاندارد SAE و API، نوبت‌دهی آنلاین و دفترچه دیجیتال سلامت خودرو." />
+    <link rel="canonical" href="https://komeauto.ir/" />
+
+    <!-- Open Graph / Social Sharing -->
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="fa_IR" />
+    <meta property="og:site_name" content="اتوسرویس کومه" />
+    <meta property="og:title" content="اتوسرویس کومه | سامانه هوشمند و پرونده سلامت خودرو" />
+    <meta property="og:description" content="سوابق سرویس‌های دوره‌ای، کاتالوگ روغن موتور، رزرو نوبت آنلاین و دفترچه نگهداری خودروی شما در یکجا." />
+    <meta property="og:url" content="https://komeauto.ir/" />
+    <meta property="og:image" content="https://komeauto.ir/icon-512.png" />
+
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="اتوسرویس کومه | سامانه هوشمند خودرو" />
+    <meta name="twitter:description" content="خدمات تخصصی تعویض روغن، کاتالوگ ۱۰۵ محصول و نوبت‌دهی آنلاین اتوسرویس کومه." />
+    <meta name="twitter:image" content="https://komeauto.ir/icon-512.png" />
+
+    <!-- Structured Data (LocalBusiness / AutoRepair) -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "AutoRepair",
+      "name": "اتوسرویس کومه",
+      "url": "https://komeauto.ir/",
+      "image": "https://komeauto.ir/icon-512.png",
+      "description": "خدمات تخصصی تعویض روغن، فیلتر، واسکازین و پرونده دیجیتال سلامت خودرو",
+      "telephone": ["+989127674705", "+989125687215"],
+      "address": {
+        "@type": "PostalAddress",
+        "addressLocality": "کرج",
+        "addressCountry": "IR"
+      },
+      "geo": {
+        "@type": "GeoCoordinates",
+        "latitude": 35.859093,
+        "longitude": 50.945634
+      }
+    }
+    </script>
 
     <!-- PWA Meta Tags -->
     <link rel="manifest" href="/manifest.json">
@@ -925,10 +965,10 @@
                     <p id="pd-long-desc" class="text-[11px] text-slate-300 leading-relaxed"></p>
                 </div>
 
-                <a href="tel:09120000000" onclick="closeProductDetailModal()" class="w-full bg-amber-500 hover:bg-amber-400 text-slate-950 font-black py-2.5 rounded-xl text-xs flex items-center justify-center gap-1.5">
+                <button type="button" onclick="closeProductDetailModal(); openModal('contact-modal');" class="w-full bg-amber-500 hover:bg-amber-400 text-slate-950 font-black py-2.5 rounded-xl text-xs flex items-center justify-center gap-1.5">
                     <i data-lucide="phone-call" class="w-4 h-4"></i>
                     استعلام قیمت و موجودی از اتو سرویس کومه
-                </a>
+                </button>
             </div>
         </div>
     </div>
@@ -1317,9 +1357,31 @@
         let currentSurveyServiceId = null;
         let currentSurveyRating = 0;
 
+        function komeEsc(str) {
+            return String(str == null ? '' : str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function komeNotify(msg, type) {
+            if (window.KomeToast && typeof window.KomeToast.show === 'function') {
+                window.KomeToast.show(msg, { type: type === 'error' ? 'error' : 'success' });
+            } else {
+                console.warn('[Kome]', msg);
+            }
+        }
+
         function getCarToken() {
             const params = new URLSearchParams(window.location.search);
-            if (params.get('t')) return params.get('t');
+            const qt = params.get('t');
+            if (qt && qt.trim()) return qt.trim();
+            const m = window.location.pathname.match(/^\/car\/([^/?#]+)\/?$/);
+            if (m && m[1]) {
+                try { return decodeURIComponent(m[1]).trim(); } catch (e) { return m[1].trim(); }
+            }
             return null;
         }
 
@@ -1690,10 +1752,10 @@
             const container = document.getElementById('cars-switch-list');
             if (!container) return;
             container.innerHTML = cars.map(c => `
-                <a href="${window.location.origin}${window.location.pathname}?t=${c.token}" class="flex items-center justify-between bg-slate-950 border border-slate-800 p-3 rounded-2xl hover:border-amber-500/50 transition-all ${c.token === CAR_TOKEN ? 'border-amber-500 bg-amber-500/5' : ''}">
+                <a href="${window.location.origin}/car/${encodeURIComponent(c.token || '')}" class="flex items-center justify-between bg-slate-950 border border-slate-800 p-3 rounded-2xl hover:border-amber-500/50 transition-all ${c.token === CAR_TOKEN ? 'border-amber-500 bg-amber-500/5' : ''}">
                     <div class="flex items-center gap-2">
                         <i data-lucide="car" class="w-4 h-4 text-amber-500"></i>
-                        <span class="text-xs font-bold text-white">${c.model}</span>
+                        <span class="text-xs font-bold text-white">${komeEsc(c.model)}</span>
                     </div>
                     <span class="text-[10px] text-amber-400 font-bold">${c.token === CAR_TOKEN ? 'پرونده فعال' : 'انتخاب'}</span>
                 </a>
@@ -1704,7 +1766,7 @@
             if (userCars.length > 1) {
                 openModal('switch-car-modal');
             } else {
-                alert('تنها یک خودرو با این شماره در سیستم ثبت شده است.');
+                komeNotify('تنها یک خودرو با این شماره در سیستم ثبت شده است.', 'error');
             }
         }
 
@@ -1731,8 +1793,8 @@
             if (featured) {
                 const filtersHtml = (featured.filters || []).map(f => `
                     <div class="bg-slate-900/90 border border-emerald-500/30 p-2 rounded-xl flex items-center justify-between">
-                        <span class="text-[10px] text-slate-300">${f.name}</span>
-                        <span class="text-[9px] font-bold text-emerald-400 flex items-center gap-1"><i data-lucide="check-circle-2" class="w-3 h-3"></i> ${f.status || 'تعویض شد'}</span>
+                        <span class="text-[10px] text-slate-300">${komeEsc(f.name)}</span>
+                        <span class="text-[9px] font-bold text-emerald-400 flex items-center gap-1"><i data-lucide="check-circle-2" class="w-3 h-3"></i> ${komeEsc(f.status || 'تعویض شد')}</span>
                     </div>`).join('');
 
                 featuredBox.innerHTML = `
@@ -1744,14 +1806,14 @@
                             <span class="text-xs font-black text-white">آخرین سرویس ثبت‌شده</span>
                         </div>
                         <span class="text-[10px] font-bold text-amber-400 bg-amber-500/10 px-2.5 py-1 rounded-full border border-amber-500/20 flex items-center gap-1">
-                            <i data-lucide="calendar" class="w-3 h-3"></i> ${featured.service_date}
+                            <i data-lucide="calendar" class="w-3 h-3"></i> ${komeEsc(featured.service_date)}
                         </span>
                     </div>
                     <div class="space-y-3">
                         ${featured.oil_used ? `
                         <div class="flex items-center justify-between bg-slate-950/60 p-3 rounded-2xl border border-slate-800/60">
                             <div class="flex items-center gap-2 text-slate-300 text-xs"><i data-lucide="droplet" class="w-4 h-4 text-amber-500"></i><span>روغن موتور:</span></div>
-                            <span class="text-xs font-black text-white">${featured.oil_used}</span>
+                            <span class="text-xs font-black text-white">${komeEsc(featured.oil_used)}</span>
                         </div>` : ''}
                         ${filtersHtml ? `
                         <div class="bg-slate-950/80 p-3.5 rounded-2xl border border-slate-800/80 space-y-2">
@@ -1761,12 +1823,12 @@
                         ${featured.gearbox_note ? `
                         <div class="flex items-center justify-between text-xs px-1 pt-1">
                             <span class="text-slate-400 text-[11px]">گیربکس / واسکازین:</span>
-                            <span class="font-bold text-slate-200">${featured.gearbox_note}</span>
+                            <span class="font-bold text-slate-200">${komeEsc(featured.gearbox_note)}</span>
                         </div>` : ''}
                         ${featured.reason ? `
                         <div class="flex items-center justify-between text-xs px-1">
                             <span class="text-slate-400 text-[11px]">علت مراجعه:</span>
-                            <span class="font-bold text-white">${featured.reason}</span>
+                            <span class="font-bold text-white">${komeEsc(featured.reason)}</span>
                         </div>` : ''}
                     </div>
                 </div>`;
@@ -1788,9 +1850,9 @@
             container.innerHTML = rest.map((s) => {
                 const partsHtml = (s.parts_done || []).map(p => `
                     <span class="bg-slate-900 border border-slate-800 text-slate-200 text-[10px] px-2.5 py-1 rounded-lg flex items-center gap-1">
-                        <i data-lucide="check" class="w-3 h-3 text-emerald-400"></i> ${p.name}
+                        <i data-lucide="check" class="w-3 h-3 text-emerald-400"></i> ${komeEsc(p.name)}
                     </span>`).join('');
-                const rowId = 'srow-' + s.id;
+                const rowId = 'srow-' + String(s.id || '').replace(/[^a-zA-Z0-9_-]/g, '');
                 return `
                 <div class="relative timeline-item">
                     <div class="absolute -right-6 top-3 w-5 h-5 rounded-full bg-slate-800 border-2 border-slate-600 flex items-center justify-center">
@@ -1800,7 +1862,7 @@
                         <button onclick="toggleAccordion('${rowId}')" class="w-full flex items-center justify-between p-3.5 text-right">
                             <div class="flex items-center gap-2">
                                 <i data-lucide="calendar" class="w-3.5 h-3.5 text-amber-500"></i>
-                                <span class="text-[11px] font-bold text-slate-200">${s.service_date}</span>
+                                <span class="text-[11px] font-bold text-slate-200">${komeEsc(s.service_date)}</span>
                             </div>
                             <div class="flex items-center gap-2">
                                 <span class="text-[10px] font-black text-white bg-slate-800 px-2.5 py-1 rounded-lg border border-slate-700">${Number(s.km_at_service).toLocaleString('fa-IR')} KM</span>
@@ -1810,12 +1872,12 @@
                         <div id="${rowId}" class="accordion-content px-3.5">
                             <div class="pb-3.5 pt-1 border-t border-slate-800/80 space-y-2.5">
                                 <span class="bg-amber-500/10 text-amber-400 border border-amber-500/20 px-2.5 py-0.5 rounded-full text-[10px] font-black inline-flex items-center gap-1">
-                                    <i data-lucide="wrench" class="w-3 h-3"></i> ${s.reason || 'سرویس دوره‌ای'}
+                                    <i data-lucide="wrench" class="w-3 h-3"></i> ${komeEsc(s.reason || 'سرویس دوره‌ای')}
                                 </span>
-                                ${s.oil_used ? `<div class="flex items-center justify-between text-[11px]"><span class="text-slate-400">روغن موتور:</span><span class="font-bold text-white">${s.oil_used}</span></div>` : ''}
+                                ${s.oil_used ? `<div class="flex items-center justify-between text-[11px]"><span class="text-slate-400">روغن موتور:</span><span class="font-bold text-white">${komeEsc(s.oil_used)}</span></div>` : ''}
                                 ${partsHtml ? `<div class="flex flex-wrap gap-1.5">${partsHtml}</div>` : ''}
-                                ${s.gearbox_note ? `<div class="flex items-center justify-between text-[11px]"><span class="text-slate-400">گیربکس:</span><span class="font-bold text-slate-200">${s.gearbox_note}</span></div>` : ''}
-                                ${s.technical_summary ? `<p class="text-[11px] text-slate-300 bg-slate-950/80 p-2.5 rounded-xl border border-slate-800/80 leading-relaxed">${s.technical_summary}</p>` : ''}
+                                ${s.gearbox_note ? `<div class="flex items-center justify-between text-[11px]"><span class="text-slate-400">گیربکس:</span><span class="font-bold text-slate-200">${komeEsc(s.gearbox_note)}</span></div>` : ''}
+                                ${s.technical_summary ? `<p class="text-[11px] text-slate-300 bg-slate-950/80 p-2.5 rounded-xl border border-slate-800/80 leading-relaxed">${komeEsc(s.technical_summary)}</p>` : ''}
                             </div>
                         </div>
                     </div>
@@ -1919,7 +1981,7 @@
         }
 
         async function generateAIReport() {
-            if (!CAR_TOKEN) { alert('برای تحلیل هوشمند، ابتدا باید ثبت‌نام کنید یا از لینک اختصاصی پرونده‌تان وارد شوید.'); return; }
+            if (!CAR_TOKEN) { komeNotify('برای تحلیل هوشمند، ابتدا باید ثبت‌نام کنید یا از لینک اختصاصی پرونده‌تان وارد شوید.', 'error'); return; }
             const reportBox = document.getElementById("ai-report-box");
             const reportText = document.getElementById("ai-report-text");
             const btn = document.getElementById("btn-generate-ai");
@@ -1936,7 +1998,7 @@
         }
 
         async function askAIOvesta() {
-            if (!CAR_TOKEN) { alert('برای گفتگو با اوستاکار، ابتدا باید ثبت‌نام کنید یا از لینک اختصاصی پرونده‌تان وارد شوید.'); return; }
+            if (!CAR_TOKEN) { komeNotify('برای گفتگو با اوستاکار، ابتدا باید ثبت‌نام کنید یا از لینک اختصاصی پرونده‌تان وارد شوید.', 'error'); return; }
             const inputField = document.getElementById("ai-chat-input");
             const responseBox = document.getElementById("ai-chat-response-box");
             const responseText = document.getElementById("ai-chat-response");
@@ -2023,13 +2085,13 @@
                 return;
             }
             container.innerHTML = personalLogs.map((log, idx) => {
-                const rowId = 'plog-' + (log.id || idx);
+                const rowId = 'plog-' + String(log.id || idx).replace(/[^a-zA-Z0-9_-]/g, '');
                 return `
                 <div class="bg-slate-950/60 border border-slate-800 rounded-xl overflow-hidden">
                     <button onclick="toggleAccordion('${rowId}')" class="w-full flex items-center justify-between p-3 text-right">
-                        <span class="text-[11px] font-bold text-white truncate">${log.part_name}</span>
+                        <span class="text-[11px] font-bold text-white truncate">${komeEsc(log.part_name)}</span>
                         <div class="flex items-center gap-2 shrink-0">
-                            <span class="text-[9px] text-slate-500">${log.log_date}</span>
+                            <span class="text-[9px] text-slate-500">${komeEsc(log.log_date)}</span>
                             <span class="text-[9px] text-amber-400 font-bold">${Number(log.km_at_log).toLocaleString('fa-IR')} KM</span>
                             <i data-lucide="chevron-down" id="acc-icon-${rowId}" class="w-3 h-3 text-slate-500 transition-transform duration-300"></i>
                         </div>
@@ -2042,10 +2104,10 @@
                             </div>
                             <div class="flex items-center justify-between text-[10px] text-slate-400">
                                 <span>وضعیت:</span>
-                                <span class="text-slate-200 font-bold">${log.status}</span>
+                                <span class="text-slate-200 font-bold">${komeEsc(log.status)}</span>
                             </div>
                             ${log.cost ? `<div class="flex items-center justify-between text-[10px] text-slate-400"><span>هزینه:</span><span class="text-slate-200 font-bold">${Number(log.cost).toLocaleString('fa-IR')} تومان</span></div>` : ''}
-                            ${log.notes ? `<p class="text-[10px] text-slate-500 pt-1">${log.notes}</p>` : ''}
+                            ${log.notes ? `<p class="text-[10px] text-slate-500 pt-1">${komeEsc(log.notes)}</p>` : ''}
                         </div>
                     </div>
                 </div>`;
@@ -2894,24 +2956,77 @@
             if (window.lucide) lucide.createIcons();
         }
 
-        function renderSiteArticles() {
+        let activeSiteArticles = [...DEFAULT_ARTICLES];
+        let siteArticlesLoaded = false;
+
+        async function loadSiteArticles() {
+            if (siteArticlesLoaded) return activeSiteArticles;
+            let loaded = [];
+            try {
+                const ART_SUPABASE_URL = 'https://ujrsgnrrhxzsgjcuzbrj.supabase.co';
+                const ART_SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InVqcnNnbnJyaHh6c2dqY3V6YnJqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODUxMzk4NTQsImV4cCI6MjEwMDcxNTg1NH0.8E6TfofaPCSMjfgK_NjQAZf7-dOyGSvEhwfKCcgvEGc';
+                const res = await fetch(ART_SUPABASE_URL + '/rest/v1/articles?published=eq.true&select=*&order=created_at.desc', {
+                    headers: {
+                        'apikey': ART_SUPABASE_ANON_KEY,
+                        'Authorization': 'Bearer ' + ART_SUPABASE_ANON_KEY
+                    }
+                });
+                if (res.ok) {
+                    const rows = await res.json();
+                    if (Array.isArray(rows) && rows.length > 0) {
+                        loaded = rows.map(a => ({
+                            category: a.category || 'آموزش و نگهداری خودرو',
+                            title: a.title || '',
+                            summary: a.summary || (String(a.content || '').replace(/\s+/g, ' ').slice(0, 140)),
+                            content: a.content || '',
+                            image_url: a.image_url || a.imageUrl || ''
+                        })).filter(a => a.title);
+                    }
+                }
+            } catch (e) {}
+
+            if (loaded.length === 0) {
+                try {
+                    const localArts = JSON.parse(localStorage.getItem('kome_articles') || '[]');
+                    if (Array.isArray(localArts) && localArts.length > 0) {
+                        loaded = localArts.map(a => ({
+                            category: a.category || 'آموزش و نگهداری خودرو',
+                            title: a.title || '',
+                            summary: a.summary || (String(a.content || '').replace(/\s+/g, ' ').slice(0, 140)),
+                            content: a.content || '',
+                            image_url: a.image_url || a.imageUrl || ''
+                        })).filter(a => a.title);
+                    }
+                } catch (e) {}
+            }
+
+            activeSiteArticles = loaded.length > 0 ? [...loaded, ...DEFAULT_ARTICLES] : [...DEFAULT_ARTICLES];
+            siteArticlesLoaded = true;
+            return activeSiteArticles;
+        }
+
+        async function renderSiteArticles() {
             const list = document.getElementById('site-articles-list');
             if (!list) return;
-            list.innerHTML = DEFAULT_ARTICLES.map((a, idx) => `
+            await loadSiteArticles();
+            list.innerHTML = activeSiteArticles.map((a, idx) => {
+                const safeImg = (a.image_url && (/^https?:\/\//i.test(a.image_url) || a.image_url.startsWith('data:image/') || a.image_url.startsWith('/'))) ? escHtml(a.image_url) : '';
+                return `
                 <article onclick="openArticleDetailModal(${idx})" class="glass-card rounded-2xl p-3.5 cursor-pointer hover:border-amber-500/45 active:scale-[0.99] transition-all space-y-1.5">
+                    ${safeImg ? `<img src="${safeImg}" alt="${escHtml(a.title)}" loading="lazy" class="w-full h-36 object-cover rounded-xl mb-1 border border-slate-800/80">` : ''}
                     <span class="inline-block text-[9px] font-black text-amber-400 bg-amber-500/10 border border-amber-500/25 px-2 py-0.5 rounded-full">${escHtml(a.category)}</span>
                     <h3 class="text-xs font-black text-white leading-snug">${escHtml(a.title)}</h3>
                     <p class="text-[11px] text-slate-400 leading-relaxed">${escHtml(a.summary)}</p>
                     <div class="text-[10px] font-bold text-amber-400 flex items-center gap-1 pt-0.5">
                         مطالعه کامل <i data-lucide="chevron-left" class="w-3.5 h-3.5"></i>
                     </div>
-                </article>
-            `).join('');
+                </article>`;
+            }).join('');
             if (window.lucide) lucide.createIcons();
         }
 
         function openArticleDetailModal(idx) {
-            const a = DEFAULT_ARTICLES[idx];
+            const a = activeSiteArticles[idx] || DEFAULT_ARTICLES[idx];
             if (!a) return;
             document.getElementById('ad-category').innerText = a.category;
             document.getElementById('ad-title').innerText = a.title;

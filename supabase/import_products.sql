@@ -43,8 +43,16 @@ CREATE POLICY "Public read products" ON products
   FOR SELECT USING (true);
 
 DROP POLICY IF EXISTS "Authenticated manage products" ON products;
-CREATE POLICY "Authenticated manage products" ON products
-  FOR ALL TO authenticated USING (true) WITH CHECK (true);
+DO $$
+BEGIN
+  IF EXISTS (SELECT 1 FROM pg_proc WHERE proname = 'is_kome_admin' AND pronamespace = 'public'::regnamespace) THEN
+    DROP POLICY IF EXISTS "Admin manage products" ON products;
+    CREATE POLICY "Admin manage products" ON products
+      FOR ALL TO authenticated
+      USING (public.is_kome_admin())
+      WITH CHECK (public.is_kome_admin());
+  END IF;
+END $$;
 
 INSERT INTO products (id, sku, name, brand, category, series, base_type, volume, volume_group, packaging, usage_group, sae, api, api_group, short_description, description, buy_price, sell_price, stock, image_url, images, created_by)
 VALUES

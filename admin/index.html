@@ -128,11 +128,11 @@
         </div>
         <div id="login-error" class="hidden mb-3 bg-rose-500/10 border border-rose-500/40 text-rose-400 text-[10px] p-2.5 rounded-2xl"></div>
         <div class="space-y-2.5 relative z-10">
-            <input id="login-email" type="email" placeholder="ایمیل کاربری ادمین" value="admin@komeauto.ir" class="w-full bg-slate-950/70 border border-slate-800 text-xs rounded-2xl p-3 text-slate-100 focus:border-amber-500 focus:outline-none">
-            <input id="login-password" type="password" placeholder="رمز عبور" value="123456" class="w-full bg-slate-950/70 border border-slate-800 text-xs rounded-2xl p-3 text-slate-100 focus:border-amber-500 focus:outline-none">
+            <input id="login-email" type="email" autocomplete="username" placeholder="ایمیل کاربری ادمین" class="w-full bg-slate-950/70 border border-slate-800 text-xs rounded-2xl p-3 text-slate-100 focus:border-amber-500 focus:outline-none">
+            <input id="login-password" type="password" autocomplete="current-password" placeholder="رمز عبور" onkeydown="if(event.key==='Enter') handleLogin()" class="w-full bg-slate-950/70 border border-slate-800 text-xs rounded-2xl p-3 text-slate-100 focus:border-amber-500 focus:outline-none">
             <button id="login-btn" onclick="handleLogin()" class="lg-btn-liquid lg-keep-dark w-full bg-amber-500 hover:bg-amber-400 text-slate-950 font-black py-3 rounded-2xl text-xs transition-all flex items-center justify-center gap-2 shadow-lg shadow-amber-500/20">ورود به پنل</button>
-            <button onclick="enterDemoMode()" type="button" class="lg-btn-liquid w-full bg-slate-900/70 hover:bg-slate-800/80 border border-amber-500/30 text-amber-400 font-bold py-2.5 rounded-2xl text-[11px] transition-all flex items-center justify-center gap-1.5">
-                <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> ورود به حالت پیش‌نمایش زنده (دمو)
+            <button onclick="enterDemoMode()" type="button" class="lg-btn-liquid w-full bg-slate-900/70 hover:bg-slate-800/80 border border-amber-500/30 text-amber-400 font-bold py-2.5 rounded-2xl text-[10px] transition-all flex items-center justify-center gap-1.5">
+                <i data-lucide="eye" class="w-3.5 h-3.5"></i> پیش‌نمایش دمو (فقط خواندنی — بدون تغییر دیتابیس)
             </button>
         </div>
         <div class="flex items-center justify-center gap-2 mt-4 pt-3 border-t border-white/10 relative z-10">
@@ -501,6 +501,9 @@
                 </div>
             </div>
 
+            <!-- جستجوی محصولات -->
+            <input id="product-search" oninput="renderProducts()" placeholder="جستجوی نام محصول، برند، کد SKU، گرانروی SAE یا API..." class="w-full bg-slate-950 border border-slate-800 text-xs rounded-xl p-2.5 text-slate-100 focus:border-amber-500 focus:outline-none">
+
             <!-- فیلتر دسته‌بندی محصولات -->
             <div class="flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar" id="product-category-filters"></div>
 
@@ -856,11 +859,12 @@
     <div class="bg-slate-900 border border-amber-500/30 p-5 rounded-3xl max-w-md w-full space-y-3.5 max-h-[92vh] overflow-y-auto">
         <div class="flex items-center justify-between pb-2 border-b border-slate-800">
             <div>
-                <h4 class="text-sm font-bold text-white">ایجاد و ویرایش محصول سئو شده</h4>
+                <h4 id="prd-modal-title" class="text-sm font-bold text-white">ایجاد محصول جدید</h4>
                 <p class="text-[9px] text-slate-500">فیلدهای استاندارد فنی، اتصال به ترب و شیت انبار</p>
             </div>
             <button onclick="closeModal('product-modal')" class="text-slate-500 hover:text-white"><i data-lucide="x" class="w-4 h-4"></i></button>
         </div>
+        <input type="hidden" id="prd-edit-id" value="">
 
         <!-- بند ۹: مرحله اول انتخاب دسته‌بندی با قابلیت افزودن (+) و حذف (-) طبق بند ۶ -->
         <div class="bg-slate-950/70 p-3 rounded-2xl border border-slate-800 space-y-2">
@@ -976,7 +980,7 @@
                 <textarea id="prd-description" rows="2" placeholder="توضیحات فنی، استانداردهای خودروساز و نوع مصرف..." class="w-full bg-slate-950 border border-slate-800 text-xs rounded-xl p-2 text-slate-200 focus:outline-none"></textarea>
             </div>
 
-            <button onclick="saveProductAdvanced()" class="w-full bg-amber-500 hover:bg-amber-400 text-slate-950 font-black py-2.5 rounded-xl text-xs flex items-center justify-center gap-1.5 shadow-lg">
+            <button id="prd-save-btn" onclick="saveProductAdvanced()" class="w-full bg-amber-500 hover:bg-amber-400 text-slate-950 font-black py-2.5 rounded-xl text-xs flex items-center justify-center gap-1.5 shadow-lg">
                 <i data-lucide="check" class="w-4 h-4"></i> ذخیره در دیتابیس محصولات کومه
             </button>
         </div>
@@ -987,9 +991,10 @@
 <div id="article-modal" class="modal-backdrop hidden">
     <div class="bg-slate-900 border border-amber-500/30 p-5 rounded-3xl max-w-md w-full space-y-3 max-h-[92vh] overflow-y-auto">
         <div class="flex items-center justify-between pb-2 border-b border-slate-800">
-            <h4 class="text-sm font-bold text-white flex items-center gap-1.5"><i data-lucide="file-text" class="w-4 h-4 text-amber-500"></i> ثبت و انتشار مقاله جدید</h4>
+            <h4 id="art-modal-title" class="text-sm font-bold text-white flex items-center gap-1.5"><i data-lucide="file-text" class="w-4 h-4 text-amber-500"></i> ثبت و انتشار مقاله جدید</h4>
             <button onclick="closeModal('article-modal')" class="text-slate-500 hover:text-white"><i data-lucide="x" class="w-4 h-4"></i></button>
         </div>
+        <input type="hidden" id="art-edit-id" value="">
         <div>
             <label class="block text-[10px] text-slate-400 mb-1">عنوان مقاله (گوگل پسند) *</label>
             <input id="art-title" placeholder="مثلاً: راهنمای انتخاب بهترین روغن موتور بر اساس استاندارد API" class="w-full bg-slate-950 border border-slate-800 text-xs rounded-xl p-2.5 text-white focus:outline-none">
@@ -1024,7 +1029,7 @@
             <label class="block text-[10px] text-slate-400 mb-1">متن مقاله و نکات کلیدی *</label>
             <textarea id="art-content" rows="6" placeholder="متن کامل یا خلاصه نکات فنی..." class="w-full bg-slate-950 border border-slate-800 text-xs rounded-xl p-2.5 text-slate-200 focus:outline-none"></textarea>
         </div>
-        <button onclick="saveArticle()" class="w-full bg-amber-500 hover:bg-amber-400 text-slate-950 font-black py-2.5 rounded-xl text-xs flex items-center justify-center gap-1.5">
+        <button id="art-save-btn" onclick="saveArticle()" class="w-full bg-amber-500 hover:bg-amber-400 text-slate-950 font-black py-2.5 rounded-xl text-xs flex items-center justify-center gap-1.5">
             <i data-lucide="check" class="w-4 h-4"></i> انتشار مقاله در سایت
         </button>
     </div>
@@ -1090,16 +1095,28 @@
             <h4 id="car-detail-title" class="text-xs font-bold text-white flex items-center gap-1.5"></h4>
             <button onclick="closeModal('car-detail-modal')" class="text-slate-500 hover:text-white"><i data-lucide="x" class="w-4 h-4"></i></button>
         </div>
+        <div id="car-detail-token-warn" class="hidden text-[10px] text-rose-400 bg-rose-500/10 border border-rose-500/30 rounded-xl p-2"></div>
         <div class="bg-slate-950/60 border border-slate-800 rounded-xl p-2.5 flex items-center justify-between gap-2">
-            <span id="car-detail-link" class="text-[9px] text-slate-400 truncate flex-1"></span>
-            <button onclick="copyCarLink()" class="text-amber-400 text-[10px] font-bold shrink-0">کپی لینک</button>
+            <span id="car-detail-link" class="text-[9px] text-slate-400 truncate flex-1" dir="ltr"></span>
+            <button id="btn-copy-car-link" onclick="copyCarLink()" class="text-amber-400 text-[10px] font-bold shrink-0">کپی لینک</button>
         </div>
-        <button id="btn-send-sms" onclick="sendCarLinkSms()" class="w-full bg-amber-500 hover:bg-amber-400 text-slate-950 font-black py-2.5 rounded-xl text-xs flex items-center justify-center gap-1.5">
+        <button id="btn-send-sms" onclick="sendCarLinkSms()" class="w-full bg-amber-500 hover:bg-amber-400 disabled:opacity-50 disabled:cursor-not-allowed text-slate-950 font-black py-2.5 rounded-xl text-xs flex items-center justify-center gap-1.5">
             <i data-lucide="send" class="w-3.5 h-3.5"></i> ارسال پیامک فاکتور (کد ملی‌پیامک ۵۲۳۹۷۳)
         </button>
         <div class="border-t border-slate-800 pt-2">
             <h5 class="text-xs font-bold text-slate-300 mb-2">تاریخچه سرویس‌ها</h5>
             <div id="car-services-history" class="space-y-1.5"></div>
+        </div>
+        <div class="border-t border-slate-800 pt-2.5 flex justify-end">
+            <div id="delete-car-split" class="lg-split-confirm">
+                <button type="button" onclick="armSplitConfirm(this.parentElement)" class="lg-split-trigger text-[10px] font-bold text-rose-400 bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/30 px-3 py-1.5 rounded-xl flex items-center gap-1">
+                    <i data-lucide="trash-2" class="w-3 h-3"></i> حذف پرونده خودرو
+                </button>
+                <div class="lg-split-actions">
+                    <button type="button" onclick="deleteActiveCar(); cancelSplitConfirm(this.closest('.lg-split-confirm'));" class="bg-rose-600 hover:bg-rose-500 text-white text-[10px] font-black px-3 py-1.5 rounded-xl">بله، حذف نهایی</button>
+                    <button type="button" onclick="cancelSplitConfirm(this.closest('.lg-split-confirm'))" class="bg-slate-800 text-slate-300 text-[10px] font-bold px-2.5 py-1.5 rounded-xl">لغو</button>
+                </div>
+            </div>
         </div>
     </div>
 </div>
@@ -1141,6 +1158,7 @@ const CUSTOMER_FILE_BASE_URL = 'https://komeauto.ir';
 
 const supaClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 let currentAdmin = null;
+let isDemoMode = false;
 
 // حذف کامل تمامی داده‌های آزمایشی و پیش‌فرض
 let allCustomers = [], allCars = [], allProducts = [], allAdmins = [], allBookings = [], allAlerts = [], allArticles = [];
@@ -1242,41 +1260,61 @@ function syncAdminShellIdentity(){
 }
 
 function enterDemoMode(){
-    currentAdmin = { id: 'ADM-1', full_name: 'مدیریت اتو سرویس کومه', role: 'ادمین ارشد', is_active: true };
+    isDemoMode = true;
+    currentAdmin = { id: 'DEMO-PREVIEW', full_name: 'حالت پیش‌نمایش دمو (فقط خواندنی)', role: 'نمایش آزمایشی', is_active: true };
     document.getElementById('login-gate').classList.add('hidden');
     document.getElementById('login-gate').classList.remove('flex');
     document.getElementById('app-shell').classList.remove('hidden');
     syncAdminShellIdentity();
     loadAllData();
-    showToast('پنل مدیریت آماده ورود اطلاعات مغازه می‌باشد.');
+    showToast('پیش‌نمایش دمو فعال شد (فقط خواندنی — تغییرات در دیتابیس ذخیره نمی‌شوند).');
+}
+
+function showLoginError(msg){
+    const errBox = document.getElementById('login-error');
+    if(!errBox) return;
+    errBox.innerText = msg;
+    errBox.classList.remove('hidden');
 }
 
 async function handleLogin(){
-    const email = document.getElementById('login-email').value.trim();
-    const password = document.getElementById('login-password').value;
+    const email = (document.getElementById('login-email').value || '').trim();
+    const password = document.getElementById('login-password').value || '';
     const errBox = document.getElementById('login-error');
     const btn = document.getElementById('login-btn');
     errBox.classList.add('hidden');
+
+    if(!email || !password){
+        showLoginError('لطفاً ایمیل و رمز عبور ادمین را وارد کنید.');
+        return;
+    }
+
     btn.disabled = true; btn.innerHTML = '<span class="spinner-ring"></span> در حال بررسی...';
 
     try {
         const { error } = await supaClient.auth.signInWithPassword({ email, password });
         if(error){
-            enterDemoMode();
+            showLoginError('ایمیل یا رمز عبور نادرست است. در صورت نیاز از دکمه «پیش‌نمایش دمو» استفاده کنید.');
+            if(window.KomeSound) KomeSound.error();
             btn.disabled = false; btn.innerText = 'ورود به پنل';
             return;
         }
         await checkAdminAndEnter();
     } catch(e) {
-        enterDemoMode();
+        showLoginError('خطا در ارتباط با سرور احراز هویت. لطفاً اتصال اینترنت را بررسی کنید.');
+        if(window.KomeSound) KomeSound.error();
     }
     btn.disabled = false; btn.innerText = 'ورود به پنل';
 }
 
 async function checkAdminAndEnter(){
     const { data: { user } } = await supaClient.auth.getUser();
-    if(!user) { enterDemoMode(); return; }
-    currentAdmin = { id: user.id, full_name: user.email.split('@')[0], role: 'ادمین ارشد' };
+    if(!user) {
+        showLoginError('نشست کاربری معتبر یافت نشد. لطفاً دوباره وارد شوید.');
+        return;
+    }
+    isDemoMode = false;
+    currentAdmin = { id: user.id, email: user.email || '', full_name: (user.email || 'ادمین').split('@')[0], role: 'ادمین ارشد' };
     document.getElementById('login-gate').classList.add('hidden');
     document.getElementById('login-gate').classList.remove('flex');
     document.getElementById('app-shell').classList.remove('hidden');
@@ -1285,24 +1323,81 @@ async function checkAdminAndEnter(){
 }
 
 async function handleLogout(){
+    isDemoMode = false;
     try { await supaClient.auth.signOut(); } catch(e){}
     location.reload();
 }
 
-async function sb(table, opts){
+async function sbResult(table, opts){
     opts = opts || {};
-    const method = opts.method || 'GET';
+    const method = (opts.method || 'GET').toUpperCase();
+    if(method !== 'GET' && isDemoMode){
+        showToast('حالت دمو فقط خواندنی است. برای تغییر دیتابیس با حساب ادمین وارد شوید.', 'error');
+        return { ok: false, data: null, status: 403, error: 'demo_readonly' };
+    }
     const { data: { session } } = await supaClient.auth.getSession();
+    if(method !== 'GET' && !session){
+        showToast('نشست ادمین معتبر نیست. لطفاً دوباره وارد شوید.', 'error');
+        return { ok: false, data: null, status: 401, error: 'unauthenticated' };
+    }
     const token = session ? session.access_token : SUPABASE_ANON_KEY;
     const url = SUPABASE_URL + '/rest/v1/' + table + (opts.query || '');
     const headers = { 'apikey': SUPABASE_ANON_KEY, 'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json' };
     if(method === 'POST' || method === 'PATCH') headers['Prefer'] = 'return=representation';
     try{
         const res = await fetch(url, { method, headers, body: opts.body ? JSON.stringify(opts.body) : undefined });
-        if(!res.ok) return null;
-        if(method === 'DELETE') return true;
-        return await res.json();
-    }catch(e){ return null; }
+        if(!res.ok){
+            let errText = 'http_' + res.status;
+            try { const ej = await res.json(); errText = ej.message || ej.error || errText; } catch(e){}
+            return { ok: false, data: null, status: res.status, error: errText };
+        }
+        if(method === 'DELETE') return { ok: true, data: true, status: res.status, error: null };
+        const json = await res.json();
+        return { ok: true, data: json, status: res.status, error: null };
+    }catch(e){
+        return { ok: false, data: null, status: 0, error: e.message || 'network_error' };
+    }
+}
+
+async function sb(table, opts){
+    const r = await sbResult(table, opts);
+    return r.ok ? r.data : null;
+}
+
+function getCarShareToken(car){
+    return (car && (car.access_token || car.tracking_token)) ? String(car.access_token || car.tracking_token) : '';
+}
+
+function buildCarShareUrl(token){
+    return token ? `${CUSTOMER_FILE_BASE_URL}/car/${encodeURIComponent(token)}` : '';
+}
+
+async function sendSmsWithAuth({ phone, bodyId, text, type }){
+    if(isDemoMode){
+        return { ok: false, result: null, error: 'حالت دمو فقط خواندنی است.' };
+    }
+    const { data: { session } } = await supaClient.auth.getSession();
+    if(!session || !session.access_token){
+        return { ok: false, result: null, error: 'نشست ادمین معتبر نیست. دوباره وارد شوید.' };
+    }
+    try {
+        const response = await fetch(`${SUPABASE_URL}/functions/v1/send-sms`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'apikey': SUPABASE_ANON_KEY,
+                'Authorization': 'Bearer ' + session.access_token
+            },
+            body: JSON.stringify({ phone, bodyId: String(bodyId), text, type: type || 'invoice_link' })
+        });
+        const result = await response.json().catch(() => ({}));
+        if(response.ok && (result.RetStatus === 1 || Number(result.Value) > 100)){
+            return { ok: true, result, error: null };
+        }
+        return { ok: false, result, error: result.error || result.StrRetStatus || 'خطای پنل پیامک' };
+    } catch(e) {
+        return { ok: false, result: null, error: 'خطا در ارتباط با سرور پیامک.' };
+    }
 }
 
 function switchPage(name){
@@ -1321,29 +1416,68 @@ function switchPage(name){
 }
 
 async function loadAllData(){
-    const [customers, products, admins, bookings, alerts] = await Promise.all([
+    const [customers, products, admins, bookings, alerts, articles] = await Promise.all([
         sb('customers', {query:'?select=*,cars(*)&order=created_at.desc'}),
         sb('products', {query:'?select=*&order=created_at.desc'}),
         sb('admin_profiles', {query:'?select=*&order=created_at'}),
         sb('bookings', {query:'?select=*&order=created_at.desc&limit=30'}),
-        sb('alerts', {query:'?select=*&order=created_at.desc&limit=20'})
+        sb('alerts', {query:'?select=*&order=created_at.desc&limit=20'}),
+        sb('articles', {query:'?select=*&order=created_at.desc'})
     ]);
 
     allCustomers = customers || [];
     allCars = [];
     allCustomers.forEach(c => (c.cars||[]).forEach(car => allCars.push({...car, customer: c})));
 
-    const localSheetProducts = JSON.parse(localStorage.getItem('kome_custom_products'));
-    allProducts = (products && products.length > 0) ? products : (localSheetProducts || []);
-    
-    allAdmins = (admins && admins.length > 0) ? admins : [
-        { id: '1', full_name: 'مدیریت مرکزی کومه', role: 'ادمین ارشد', is_active: true }
-    ];
+    let localSheetProducts = null;
+    try { localSheetProducts = JSON.parse(localStorage.getItem('kome_custom_products') || 'null'); } catch(e){}
+    if(Array.isArray(products) && products.length > 0){
+        allProducts = products;
+    } else if(Array.isArray(localSheetProducts) && localSheetProducts.length > 0){
+        allProducts = localSheetProducts;
+    } else {
+        try {
+            const catRes = await fetch('/products-catalog.json');
+            if(catRes.ok){
+                const catData = await catRes.json();
+                allProducts = Array.isArray(catData) ? catData : [];
+            } else {
+                allProducts = [];
+            }
+        } catch(e){ allProducts = []; }
+    }
+
+    let localAdmins = null;
+    try { localAdmins = JSON.parse(localStorage.getItem('kome_admins_local') || 'null'); } catch(e){}
+    if(Array.isArray(admins) && admins.length > 0){
+        allAdmins = admins;
+    } else if(Array.isArray(localAdmins) && localAdmins.length > 0){
+        allAdmins = localAdmins;
+    } else {
+        allAdmins = [
+            { id: '1', full_name: 'مدیریت مرکزی کومه', email: 'admin@komeauto.ir', role: 'ادمین ارشد', is_active: true }
+        ];
+    }
+
     allBookings = bookings || [];
     allAlerts = alerts || [];
 
-    const savedArticles = localStorage.getItem('kome_articles');
-    allArticles = savedArticles ? JSON.parse(savedArticles) : [];
+    if(Array.isArray(articles) && articles.length > 0){
+        allArticles = articles.map(a => ({
+            id: a.id,
+            title: a.title,
+            category: a.category || 'آموزش و نگهداری خودرو',
+            summary: a.summary || '',
+            content: a.content || '',
+            imageUrl: a.image_url || a.imageUrl || '',
+            date: a.date || (a.created_at ? String(a.created_at).slice(0,10) : '')
+        }));
+    } else {
+        try {
+            const savedArticles = localStorage.getItem('kome_articles');
+            allArticles = savedArticles ? JSON.parse(savedArticles) : [];
+        } catch(e){ allArticles = []; }
+    }
 
     renderCategoryDropdowns();
     renderDashboard();
@@ -1361,18 +1495,21 @@ async function loadAllData(){
 function renderCategoryDropdowns(){
     const prdSelect = document.getElementById('prd-category-select');
     if(prdSelect){
-        prdSelect.innerHTML = productCategories.map(c => `<option value="${c}">${c}</option>`).join('');
+        prdSelect.innerHTML = productCategories.map(c => `<option value="${lgEsc(c)}">${lgEsc(c)}</option>`).join('');
     }
 
     const filterBox = document.getElementById('product-category-filters');
     if(filterBox){
-        filterBox.innerHTML = `<button onclick="filterProductCatalog('all')" class="chip ${activeProductCategoryFilter==='all'?'sel':''}">همه محصولات</button>` + 
-        productCategories.map(c => `<button onclick="filterProductCatalog('${c}')" class="chip ${activeProductCategoryFilter===c?'sel':''}">${c}</button>`).join('');
+        filterBox.innerHTML = `<button type="button" data-cat="all" class="chip ${activeProductCategoryFilter==='all'?'sel':''}">همه محصولات</button>` + 
+        productCategories.map(c => `<button type="button" data-cat="${lgEsc(c)}" class="chip ${activeProductCategoryFilter===c?'sel':''}">${lgEsc(c)}</button>`).join('');
+        filterBox.querySelectorAll('button[data-cat]').forEach(btn => {
+            btn.addEventListener('click', () => filterProductCatalog(btn.dataset.cat));
+        });
     }
 
     const artSelect = document.getElementById('art-category-select');
     if(artSelect){
-        artSelect.innerHTML = articleCategories.map(c => `<option value="${c}">${c}</option>`).join('');
+        artSelect.innerHTML = articleCategories.map(c => `<option value="${lgEsc(c)}">${lgEsc(c)}</option>`).join('');
     }
 }
 
@@ -1550,7 +1687,7 @@ function populateQsOilBrands(){
         brandSelect.innerHTML = `<option value="">-- هنوز روغنی در انبار ثبت نشده --</option>`;
     } else {
         brandSelect.innerHTML = `<option value="">-- انتخاب برند روغن --</option>` + 
-            brands.map(b => `<option value="${b}">${b}</option>`).join('');
+            brands.map(b => `<option value="${lgEsc(b)}">${lgEsc(b)}</option>`).join('');
     }
 
     const prdSelect = document.getElementById('qs-oil-product-select');
@@ -1574,8 +1711,9 @@ function onQsOilBrandChange(){
     prdSelect.disabled = false;
     prdSelect.innerHTML = `<option value="">-- انتخاب مدل روغن --</option>` + 
         brandProducts.map(p => {
-            const extra = [p.series, p.volume ? p.volume+'L':''].filter(Boolean).join(' ');
-            return `<option value="${p.id || p.sku}">${p.name} ${extra} (${p.sae||''} ${p.api||''})</option>`;
+            const extra = [p.series, p.volume ? (String(p.volume).includes('لیتر') ? p.volume : p.volume+'L'):''].filter(Boolean).join(' ');
+            const stockNote = Number(p.stock || 0) > 0 ? ` • موجودی ${faNum(p.stock)}` : '';
+            return `<option value="${lgEsc(p.id || p.sku)}">${lgEsc(p.name)} ${lgEsc(extra)} (${lgEsc(p.sae||'')} ${lgEsc(p.api||'')})${stockNote}</option>`;
         }).join('');
 }
 
@@ -1789,8 +1927,11 @@ function searchQuickServiceCustomer(){
         if(matches.length > 0){
             list.innerHTML = matches.map(c => {
                 const pl = getCarPlate(c);
-                return `<div class="ac-item" onclick='selectQuickCustomer("${c.id}")'><strong>${c.customer?.full_name || 'مشتری'}</strong> (${c.model || 'خودرو'}) — <span dir="ltr">${c.customer?.phone || ''}</span>${pl ? ` <span class="text-amber-400 text-[10px]">• ${pl}</span>` : ''}</div>`;
+                return `<div class="ac-item" data-car-id="${lgEsc(c.id)}"><strong>${lgEsc(c.customer?.full_name || 'مشتری')}</strong> (${lgEsc(c.model || 'خودرو')}) — <span dir="ltr">${lgEsc(c.customer?.phone || '')}</span>${pl ? ` <span class="text-amber-400 text-[10px]">• ${lgEsc(pl)}</span>` : ''}</div>`;
             }).join('');
+            list.querySelectorAll('.ac-item[data-car-id]').forEach(el => {
+                el.addEventListener('click', () => selectQuickCustomer(el.dataset.carId));
+            });
             list.classList.add('show');
 
             // اگر شماره کامل با یک پرونده دقیقاً یکی بود، مستقیم پر شود
@@ -1811,9 +1952,9 @@ function searchQuickServiceCustomer(){
 }
 
 function selectQuickCustomer(carId){
-    const car = allCars.find(c => c.id === carId);
+    const car = allCars.find(c => String(c.id) === String(carId));
     if(!car) return;
-    qsSelectedCarId = carId;
+    qsSelectedCarId = car.id;
     document.getElementById('qs-phone').value = car.customer?.phone || '';
     const existingPlate = getCarPlate(car);
     if(existingPlate){
@@ -1829,6 +1970,11 @@ function selectQuickCustomer(carId){
 }
 
 async function saveQuickService(){
+    if(isDemoMode){
+        showToast('حالت دمو فقط خواندنی است. برای ثبت سرویس و ارسال پیامک با حساب ادمین وارد شوید.', 'error');
+        return;
+    }
+
     const phoneInput = normalizeDigits(document.getElementById('qs-phone').value.trim()).replace(/\s+/g, '');
     const plateVal = getQsPlateValue();
     const km = parseInt(normalizeDigits(document.getElementById('qs-km').value)) || 0;
@@ -1852,31 +1998,41 @@ async function saveQuickService(){
     const btn = document.getElementById('btn-save-quick-service');
     btn.disabled = true; btn.innerHTML = '<span class="spinner-ring"></span> در حال ذخیره و ارسال فاکتور...';
 
+    const restoreBtn = () => {
+        btn.disabled = false;
+        btn.innerHTML = '<i data-lucide="send" class="w-3.5 h-3.5"></i> ثبت و ارسال آنی فاکتور سرویس به همراه لینک سوابق';
+        lucide.createIcons();
+    };
+
     let targetCarId = qsSelectedCarId;
+    let targetCarObj = targetCarId ? allCars.find(c => String(c.id) === String(targetCarId)) : null;
+    let targetPhone = targetCarObj?.customer?.phone || phoneInput;
+    let targetCustomerName = targetCarObj?.customer?.full_name || 'مشتری گرامی';
 
     // اگر شماره جدید بود، ابتدا پرونده مشتری و خودرو را ایجاد کن
     if(!targetCarId){
         const newName = (document.getElementById('qs-new-name')?.value || '').trim() || `مشتری ${phoneInput}`;
         const newModel = (document.getElementById('qs-new-model')?.value || '').trim() || (plateVal ? `خودرو (${plateVal})` : 'خودرو ثبت‌نشده');
 
-        const custRes = await sb('customers', {
+        const custRes = await sbResult('customers', {
             method: 'POST',
             body: { full_name: newName, phone: phoneInput, created_by: currentAdmin ? currentAdmin.id : 'ADMIN' }
         });
-        if(custRes && custRes[0]){
-            const carRes = await sb('cars', {
+        if(custRes.ok && custRes.data && custRes.data[0]){
+            const carRes = await sbResult('cars', {
                 method: 'POST',
-                body: { customer_id: custRes[0].id, model: newModel, current_km: km, next_service_km: nextKm, created_by: currentAdmin ? currentAdmin.id : 'ADMIN' }
+                body: { customer_id: custRes.data[0].id, model: newModel, current_km: km, next_service_km: nextKm, created_by: currentAdmin ? currentAdmin.id : 'ADMIN' }
             });
-            if(carRes && carRes[0]){
-                targetCarId = carRes[0].id;
+            if(carRes.ok && carRes.data && carRes.data[0]){
+                targetCarObj = { ...carRes.data[0], customer: custRes.data[0] };
+                targetCarId = carRes.data[0].id;
+                targetPhone = custRes.data[0].phone || phoneInput;
+                targetCustomerName = custRes.data[0].full_name || newName;
             }
         }
         if(!targetCarId){
-            showToast('⚠️ خطا در ایجاد پرونده مشتری جدید. لطفاً دوباره تلاش کنید.', 'error');
-            btn.disabled = false;
-            btn.innerHTML = '<i data-lucide="send" class="w-3.5 h-3.5"></i> ثبت و ارسال آنی فاکتور سرویس به همراه لینک سوابق';
-            lucide.createIcons();
+            showToast('⚠️ خطا در ایجاد پرونده مشتری جدید در دیتابیس. لطفاً دسترسی Supabase را بررسی کنید.', 'error');
+            restoreBtn();
             return;
         }
     }
@@ -1884,7 +2040,7 @@ async function saveQuickService(){
     // ذخیره پلاک در کش محلی + تلاش برای ذخیره در دیتابیس (اگر ستون plate_number موجود باشد)
     if(plateVal){
         savePlateToCache(targetCarId, plateVal);
-        await sb('cars', { method:'PATCH', query:`?id=eq.${targetCarId}`, body:{ plate_number: plateVal } });
+        await sbResult('cars', { method:'PATCH', query:`?id=eq.${encodeURIComponent(targetCarId)}`, body:{ plate_number: plateVal } });
     }
 
     const technicalParts = [];
@@ -1892,7 +2048,7 @@ async function saveQuickService(){
     const userNote = document.getElementById('qs-notes').value.trim();
     if(userNote) technicalParts.push(userNote);
 
-    await sb('official_services', {method:'POST', body:{
+    const svcRes = await sbResult('official_services', {method:'POST', body:{
         car_id: targetCarId,
         service_date: document.getElementById('qs-date').value,
         km_at_service: km,
@@ -1906,24 +2062,105 @@ async function saveQuickService(){
         created_by: currentAdmin ? currentAdmin.id : 'ADMIN'
     }});
 
-    await sb('cars', {method:'PATCH', query:`?id=eq.${targetCarId}`, body:{ current_km: km, next_service_km: nextKm }});
+    if(!svcRes.ok){
+        showToast('⚠️ خطا در ثبت سرویس در دیتابیس: ' + (svcRes.error || 'خطای نامشخص'), 'error');
+        restoreBtn();
+        return;
+    }
 
-    showToast(qsSelectedCarId ? 'فاکتور سرویس با موفقیت ثبت شد.' : 'پرونده مشتری جدید ایجاد و سرویس ثبت شد.');
+    await sbResult('cars', {method:'PATCH', query:`?id=eq.${encodeURIComponent(targetCarId)}`, body:{ current_km: km, next_service_km: nextKm }});
+
+    // کسر ۱ واحد از موجودی روغن انتخاب‌شده در انبار (در صورت مثبت بودن موجودی)
+    let stockNote = '';
+    if(qsSelectedOilProduct && Number(qsSelectedOilProduct.stock || 0) > 0){
+        const newStock = Math.max(0, Number(qsSelectedOilProduct.stock) - 1);
+        const stRes = await sbResult('products', {
+            method: 'PATCH',
+            query: `?id=eq.${encodeURIComponent(qsSelectedOilProduct.id)}`,
+            body: { stock: newStock }
+        });
+        if(stRes.ok){
+            qsSelectedOilProduct.stock = newStock;
+            try { localStorage.setItem('kome_custom_products', JSON.stringify(allProducts)); } catch(e){}
+            stockNote = ` • موجودی انبار: ${faNum(newStock)}`;
+        }
+    }
+
+    // ارسال آنی پیامک فاکتور در صورت وجود شماره و توکن پرونده
+    const shareToken = getCarShareToken(targetCarObj);
+    const shareUrl = buildCarShareUrl(shareToken);
+    if(targetPhone && shareUrl){
+        const smsRes = await sendSmsWithAuth({
+            phone: targetPhone,
+            bodyId: '523973',
+            text: `${targetCustomerName};${shareUrl}`,
+            type: 'invoice_link'
+        });
+        if(smsRes.ok){
+            showToast(`✅ سرویس ثبت شد و پیامک لینک سوابق ارسال گردید${stockNote}.`);
+        } else {
+            showToast(`سرویس ثبت شد${stockNote}، اما ارسال پیامک انجام نشد: ${smsRes.error}`, 'error');
+        }
+    } else {
+        showToast((qsSelectedCarId ? 'سرویس با موفقیت ثبت شد' : 'پرونده مشتری جدید ایجاد و سرویس ثبت شد') + stockNote + (!shareUrl ? ' (توکن لینک پیامک هنوز در دیتابیس تعریف نشده).' : '.'));
+    }
+
     closeModal('quick-service-modal');
     loadAllData();
-    btn.disabled = false;
-    btn.innerHTML = '<i data-lucide="send" class="w-3.5 h-3.5"></i> ثبت و ارسال آنی فاکتور سرویس به همراه لینک سوابق';
-    lucide.createIcons();
+    restoreBtn();
 }
 
 function startProductCreationFlow(){
     renderCategoryDropdowns();
-    ['prd-sku','prd-name','prd-brand','prd-series','prd-volume','prd-sae','prd-api','prd-buy','prd-sell','prd-stock','prd-image-url','prd-description'].forEach(id => {
+    const editIdEl = document.getElementById('prd-edit-id');
+    if(editIdEl) editIdEl.value = '';
+    const titleEl = document.getElementById('prd-modal-title');
+    if(titleEl) titleEl.innerText = 'ایجاد محصول جدید';
+    const saveBtn = document.getElementById('prd-save-btn');
+    if(saveBtn) saveBtn.innerHTML = '<i data-lucide="check" class="w-4 h-4"></i> ذخیره در دیتابیس محصولات کومه';
+
+    ['prd-sku','prd-name','prd-brand','prd-series','prd-volume','prd-sae','prd-api','prd-buy','prd-sell','prd-image-url','prd-description'].forEach(id => {
         const el = document.getElementById(id);
         if(el) el.value = '';
     });
+    const stockEl = document.getElementById('prd-stock');
+    if(stockEl) stockEl.value = '0';
     document.getElementById('prd-profit-display').innerText = '۰ تومان';
     document.getElementById('prd-margin-display').innerText = '۰٪';
+    onProductCategoryFlowChange();
+    openModal('product-modal');
+}
+
+function editProduct(id){
+    const p = allProducts.find(x => String(x.id) === String(id));
+    if(!p) return;
+    renderCategoryDropdowns();
+    const catSel = document.getElementById('prd-category-select');
+    if(catSel && p.category){
+        if(!Array.from(catSel.options).some(o => o.value === p.category)){
+            const opt = document.createElement('option');
+            opt.value = p.category; opt.textContent = p.category;
+            catSel.appendChild(opt);
+        }
+        catSel.value = p.category;
+    }
+    document.getElementById('prd-edit-id').value = p.id;
+    document.getElementById('prd-modal-title').innerText = 'ویرایش محصول';
+    document.getElementById('prd-save-btn').innerHTML = '<i data-lucide="check" class="w-4 h-4"></i> ذخیره تغییرات محصول';
+
+    document.getElementById('prd-sku').value = p.sku || '';
+    document.getElementById('prd-name').value = p.name || '';
+    document.getElementById('prd-brand').value = p.brand || '';
+    document.getElementById('prd-series').value = p.series || '';
+    document.getElementById('prd-volume').value = p.volume || '';
+    document.getElementById('prd-sae').value = p.sae || '';
+    document.getElementById('prd-api').value = p.api || '';
+    document.getElementById('prd-buy').value = p.buy_price ?? '';
+    document.getElementById('prd-sell').value = p.sell_price ?? '';
+    document.getElementById('prd-stock').value = p.stock ?? 0;
+    document.getElementById('prd-image-url').value = p.image_url || '';
+    document.getElementById('prd-description').value = p.description || '';
+    calculateProductMargins();
     onProductCategoryFlowChange();
     openModal('product-modal');
 }
@@ -1939,13 +2176,13 @@ function onProductCategoryFlowChange(){
 }
 
 function calculateProductMargins(){
-    const buy = parseInt(document.getElementById('prd-buy').value) || 0;
-    const sell = parseInt(document.getElementById('prd-sell').value) || 0;
+    const buy = parseInt(document.getElementById('prd-buy').value, 10) || 0;
+    const sell = parseInt(document.getElementById('prd-sell').value, 10) || 0;
     const profit = sell - buy;
     const margin = sell > 0 ? Math.round((profit / sell) * 100) : 0;
 
-    document.getElementById('prd-profit-display').innerText = profit > 0 ? faNum(profit.toLocaleString('fa-IR')) + ' تومان' : '—';
-    document.getElementById('prd-margin-display').innerText = margin > 0 ? faNum(margin) + '٪' : '—';
+    document.getElementById('prd-profit-display').innerText = (sell > 0 && profit > 0) ? faNum(profit.toLocaleString('fa-IR')) + ' تومان' : '—';
+    document.getElementById('prd-margin-display').innerText = (sell > 0 && margin > 0) ? faNum(margin) + '٪' : '—';
 }
 
 function handleProductImageUpload(input){
@@ -1959,43 +2196,97 @@ function handleProductImageUpload(input){
 }
 
 async function saveProductAdvanced(){
-    const name = document.getElementById('prd-name').value.trim();
-    const brand = document.getElementById('prd-brand').value.trim();
-    const category = document.getElementById('prd-category-select').value;
-    const sell = parseInt(document.getElementById('prd-sell').value) || 0;
-    const buy = parseInt(document.getElementById('prd-buy').value) || 0;
-    const stock = parseInt(document.getElementById('prd-stock').value) || 0;
-
-    if(!name || !brand || !sell){
-        showToast('⚠️ فیلدهای نام، برند و قیمت فروش الزامی است.', 'error');
+    if(isDemoMode){
+        showToast('حالت دمو فقط خواندنی است. برای ثبت یا ویرایش محصول با حساب ادمین وارد شوید.', 'error');
         return;
     }
 
-    const newPrd = {
-        id: 'PRD-' + Date.now(),
-        sku: document.getElementById('prd-sku').value.trim() || ('SKU-' + Math.floor(Math.random()*10000)),
+    const editId = (document.getElementById('prd-edit-id')?.value || '').trim();
+    const name = document.getElementById('prd-name').value.trim();
+    const brand = document.getElementById('prd-brand').value.trim();
+    const category = document.getElementById('prd-category-select').value;
+    const sellRaw = document.getElementById('prd-sell').value.trim();
+    const buyRaw = document.getElementById('prd-buy').value.trim();
+    const sell = sellRaw === '' ? null : Math.max(0, parseInt(sellRaw, 10) || 0);
+    const buy = buyRaw === '' ? null : Math.max(0, parseInt(buyRaw, 10) || 0);
+    const stock = Math.max(0, parseInt(document.getElementById('prd-stock').value, 10) || 0);
+
+    if(!name || !brand){
+        showToast('⚠️ فیلدهای نام و برند محصول الزامی است.', 'error');
+        return;
+    }
+
+    const imgUrl = document.getElementById('prd-image-url').value.trim() || null;
+    const existing = editId ? allProducts.find(x => String(x.id) === editId) : null;
+    const payload = {
+        id: editId || ('PRD-' + Date.now()),
+        sku: document.getElementById('prd-sku').value.trim() || (existing?.sku || ('SKU-' + Math.floor(Math.random()*10000))),
         name,
         brand,
         category,
-        series: document.getElementById('prd-series').value.trim(),
-        volume: document.getElementById('prd-volume').value.trim(),
-        sae: document.getElementById('prd-sae').value.trim(),
-        api: document.getElementById('prd-api').value.trim(),
+        series: document.getElementById('prd-series').value.trim() || null,
+        volume: document.getElementById('prd-volume').value.trim() || null,
+        sae: document.getElementById('prd-sae').value.trim() || null,
+        api: document.getElementById('prd-api').value.trim() || null,
         buy_price: buy,
         sell_price: sell,
         stock,
-        image_url: document.getElementById('prd-image-url').value.trim() || null,
+        image_url: imgUrl,
+        images: imgUrl ? Array.from(new Set([imgUrl, ...(Array.isArray(existing?.images) ? existing.images : [])])) : (existing?.images || []),
         description: document.getElementById('prd-description').value.trim() || null,
-        created_by: currentAdmin ? currentAdmin.id : 'ADMIN'
+        created_by: existing?.created_by || (currentAdmin ? currentAdmin.id : 'ADMIN')
     };
 
-    allProducts.unshift(newPrd);
-    localStorage.setItem('kome_custom_products', JSON.stringify(allProducts));
-    await sb('products', {method:'POST', body: newPrd});
+    const res = editId
+        ? await sbResult('products', { method:'PATCH', query:`?id=eq.${encodeURIComponent(editId)}`, body: payload })
+        : await sbResult('products', { method:'POST', body: payload });
 
-    showToast('محصول جدید با موفقیت ذخیره شد.');
-    closeModal('product-modal');
+    if(res.ok){
+        const saved = (Array.isArray(res.data) && res.data[0]) ? res.data[0] : payload;
+        if(editId){
+            const idx = allProducts.findIndex(x => String(x.id) === editId);
+            if(idx !== -1) allProducts[idx] = { ...allProducts[idx], ...saved };
+        } else {
+            allProducts.unshift(saved);
+        }
+        try { localStorage.setItem('kome_custom_products', JSON.stringify(allProducts)); } catch(e){}
+        showToast(editId ? 'تغییرات محصول در Supabase ذخیره شد.' : 'محصول جدید در Supabase ذخیره شد.');
+        closeModal('product-modal');
+        renderProducts();
+    } else {
+        showToast(`⚠️ ذخیره محصول در Supabase انجام نشد (${res.error || 'خطا'}). لطفاً جدول و دسترسی products را بررسی کنید.`, 'error');
+    }
+}
+
+async function deleteProduct(id){
+    const idx = allProducts.findIndex(p => String(p.id) === String(id));
+    if(idx === -1) return;
+    if(isDemoMode){
+        showToast('حالت دمو فقط خواندنی است.', 'error');
+        return;
+    }
+    const target = allProducts[idx];
+    const res = await sbResult('products', { method: 'DELETE', query: `?id=eq.${encodeURIComponent(id)}` });
+    if(!res.ok){
+        showToast(`⚠️ حذف محصول در Supabase انجام نشد (${res.error || 'خطا'}).`, 'error');
+        return;
+    }
+    allProducts.splice(idx, 1);
+    try { localStorage.setItem('kome_custom_products', JSON.stringify(allProducts)); } catch(e){}
     renderProducts();
+    showToast(`محصول «${target.name}» حذف شد.`, 'success', {
+        undoLabel: 'بازگردانی',
+        onUndo: async () => {
+            const restoreRes = await sbResult('products', { method: 'POST', body: target });
+            if(restoreRes.ok){
+                allProducts.splice(Math.min(idx, allProducts.length), 0, target);
+                try { localStorage.setItem('kome_custom_products', JSON.stringify(allProducts)); } catch(e){}
+                renderProducts();
+            } else {
+                showToast('بازگردانی محصول انجام نشد.', 'error');
+            }
+        }
+    });
 }
 
 function filterProductCatalog(category){
@@ -2007,53 +2298,115 @@ function renderProducts(){
     const container = document.getElementById('products-list-container');
     if(!container) return;
 
+    const q = (document.getElementById('product-search')?.value || '').trim().toLowerCase();
     let filtered = allProducts;
     if(activeProductCategoryFilter !== 'all'){
-        filtered = allProducts.filter(p => p.category === activeProductCategoryFilter);
+        filtered = filtered.filter(p => p.category === activeProductCategoryFilter);
+    }
+    if(q){
+        filtered = filtered.filter(p =>
+            (p.name || '').toLowerCase().includes(q) ||
+            (p.brand || '').toLowerCase().includes(q) ||
+            (p.sku || '').toLowerCase().includes(q) ||
+            (p.sae || '').toLowerCase().includes(q) ||
+            (p.api || '').toLowerCase().includes(q)
+        );
     }
 
     document.querySelectorAll('#product-category-filters .chip').forEach(ch => {
-        ch.classList.toggle('sel', ch.innerText.includes(activeProductCategoryFilter==='all'?'همه':activeProductCategoryFilter));
+        ch.classList.toggle('sel', (ch.dataset.cat || '') === activeProductCategoryFilter);
     });
 
     if(filtered.length === 0){
-        container.innerHTML = `<div class="text-xs text-slate-500 text-center py-8">محصولی در انبار تعریف نشده است. با زدن «ایجاد محصول جدید» اطلاعات اجناس را وارد نمایید.</div>`;
+        container.innerHTML = `<div class="col-span-full text-xs text-slate-500 text-center py-8">محصولی با این فیلتر یا جستجو یافت نشد.</div>`;
         return;
     }
 
     container.innerHTML = filtered.map(p => {
-        const profit = (p.sell_price && p.buy_price) ? (p.sell_price - p.buy_price) : null;
+        const profit = (p.sell_price && p.buy_price) ? (Number(p.sell_price) - Number(p.buy_price)) : null;
+        const safeImg = (p.image_url && (/^https?:\/\//i.test(p.image_url) || p.image_url.startsWith('data:image/') || p.image_url.startsWith('/'))) ? lgEsc(p.image_url) : '';
+        const pid = lgEsc(p.id);
         return `
-        <div class="glass-card rounded-2xl p-3 flex items-center justify-between">
-            <div class="flex items-center gap-3">
+        <div class="glass-card rounded-2xl p-3 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-3 min-w-0 flex-1">
                 <div class="w-12 h-12 rounded-xl bg-slate-950 border border-slate-800 flex items-center justify-center overflow-hidden shrink-0">
-                    ${p.image_url ? `<img src="${p.image_url}" class="w-full h-full object-cover">` : '<i data-lucide="package" class="w-5 h-5 text-amber-500/60"></i>'}
+                    ${safeImg ? `<img src="${safeImg}" alt="${lgEsc(p.name)}" loading="lazy" class="w-full h-full object-cover">` : '<i data-lucide="package" class="w-5 h-5 text-amber-500/60"></i>'}
                 </div>
-                <div>
+                <div class="min-w-0 flex-1">
                     <div class="flex items-center gap-1.5 flex-wrap">
-                        <span class="text-xs font-bold text-white">${p.brand} ${p.name}</span>
-                        ${p.series ? `<span class="badge-tag bg-amber-500/10 text-amber-400 border border-amber-500/20">${p.series}</span>`:''}
-                        ${p.volume ? `<span class="badge-tag bg-slate-800 text-slate-300">${p.volume} لیتری</span>`:''}
+                        <span class="text-xs font-bold text-white truncate">${lgEsc(p.brand)} ${lgEsc(p.name)}</span>
+                        ${p.series ? `<span class="badge-tag bg-amber-500/10 text-amber-400 border border-amber-500/20">${lgEsc(p.series)}</span>`:''}
+                        ${p.volume ? `<span class="badge-tag bg-slate-800 text-slate-300">${lgEsc(p.volume)}</span>`:''}
                     </div>
-                    <div class="flex items-center gap-2 mt-1 text-[10px] text-slate-400">
-                        ${p.sae ? `<span>SAE: <strong class="text-slate-200">${p.sae}</strong></span> • `:''}
-                        ${p.api ? `<span>API: <strong class="text-amber-400">${p.api}</strong></span> • `:''}
-                        <span>موجودی: ${faNum(p.stock||0)}</span>
+                    <div class="flex items-center gap-2 mt-1 text-[10px] text-slate-400 flex-wrap">
+                        ${p.sae ? `<span>SAE: <strong class="text-slate-200">${lgEsc(p.sae)}</strong></span> • `:''}
+                        ${p.api ? `<span>API: <strong class="text-amber-400">${lgEsc(p.api)}</strong></span> • `:''}
+                        <span>موجودی: <strong class="${Number(p.stock||0)>0?'text-emerald-400':'text-rose-400'}">${faNum(p.stock||0)}</strong></span>
                     </div>
                 </div>
             </div>
-            <div class="text-left shrink-0">
-                <div class="text-xs text-emerald-400 font-black">${faNum(Number(p.sell_price||0).toLocaleString('fa-IR'))} ت</div>
-                ${profit ? `<div class="text-[9px] text-slate-400">سود: +${faNum(profit.toLocaleString('fa-IR'))}</div>`:''}
+            <div class="flex flex-col items-end gap-1.5 shrink-0">
+                <div class="text-left">
+                    <div class="text-xs ${Number(p.sell_price||0)>0?'text-emerald-400':'text-amber-300'} font-black">${Number(p.sell_price||0)>0 ? faNum(Number(p.sell_price).toLocaleString('fa-IR')) + ' ت' : 'بدون قیمت'}</div>
+                    ${profit && profit > 0 ? `<div class="text-[9px] text-slate-400">سود: +${faNum(profit.toLocaleString('fa-IR'))}</div>`:''}
+                </div>
+                <div class="flex items-center gap-1">
+                    <button type="button" data-prd-edit="${pid}" class="lg-stage-btn" title="ویرایش"><i data-lucide="pencil" class="w-3 h-3"></i></button>
+                    <div class="lg-split-confirm">
+                        <button type="button" onclick="armSplitConfirm(this.parentElement)" class="lg-split-trigger lg-stage-btn hover:text-rose-400" title="حذف"><i data-lucide="trash-2" class="w-3 h-3"></i></button>
+                        <div class="lg-split-actions">
+                            <button type="button" data-prd-del="${pid}" class="px-2 py-1 rounded-lg bg-rose-600 text-white text-[9px] font-black">حذف</button>
+                            <button type="button" onclick="cancelSplitConfirm(this.closest('.lg-split-confirm'))" class="px-1.5 py-1 rounded-lg bg-slate-800 text-slate-300 text-[9px]">لغو</button>
+                        </div>
+                    </div>
+                </div>
             </div>
         </div>`;
     }).join('');
+
+    container.querySelectorAll('[data-prd-edit]').forEach(b => {
+        b.addEventListener('click', () => editProduct(b.dataset.prdEdit));
+    });
+    container.querySelectorAll('[data-prd-del]').forEach(b => {
+        b.addEventListener('click', () => {
+            cancelSplitConfirm(b.closest('.lg-split-confirm'));
+            deleteProduct(b.dataset.prdDel);
+        });
+    });
     lucide.createIcons();
 }
 
 function openArticleModal(){
+    const editIdEl = document.getElementById('art-edit-id');
+    if(editIdEl) editIdEl.value = '';
+    const titleEl = document.getElementById('art-modal-title');
+    if(titleEl) titleEl.innerHTML = '<i data-lucide="file-text" class="w-4 h-4 text-amber-500"></i> ثبت و انتشار مقاله جدید';
+    const saveBtn = document.getElementById('art-save-btn');
+    if(saveBtn) saveBtn.innerHTML = '<i data-lucide="check" class="w-4 h-4"></i> انتشار مقاله در سایت';
     ['art-title','art-image-url','art-content'].forEach(id=>document.getElementById(id).value='');
     renderCategoryDropdowns();
+    openModal('article-modal');
+}
+
+function editArticle(id){
+    const a = allArticles.find(x => String(x.id) === String(id));
+    if(!a) return;
+    renderCategoryDropdowns();
+    document.getElementById('art-edit-id').value = a.id;
+    document.getElementById('art-modal-title').innerHTML = '<i data-lucide="pencil" class="w-4 h-4 text-amber-500"></i> ویرایش مقاله';
+    document.getElementById('art-save-btn').innerHTML = '<i data-lucide="check" class="w-4 h-4"></i> ذخیره تغییرات مقاله';
+    document.getElementById('art-title').value = a.title || '';
+    const catSel = document.getElementById('art-category-select');
+    if(catSel && a.category){
+        if(!Array.from(catSel.options).some(o => o.value === a.category)){
+            const opt = document.createElement('option');
+            opt.value = a.category; opt.textContent = a.category;
+            catSel.appendChild(opt);
+        }
+        catSel.value = a.category;
+    }
+    document.getElementById('art-image-url').value = a.imageUrl || a.image_url || '';
+    document.getElementById('art-content').value = a.content || '';
     openModal('article-modal');
 }
 
@@ -2067,25 +2420,72 @@ function handleArticleImageUpload(input){
     reader.readAsDataURL(input.files[0]);
 }
 
-function saveArticle(){
+async function saveArticle(){
+    if(isDemoMode){
+        showToast('حالت دمو فقط خواندنی است.', 'error');
+        return;
+    }
+    const editId = (document.getElementById('art-edit-id')?.value || '').trim();
     const title = document.getElementById('art-title').value.trim();
     const category = document.getElementById('art-category-select').value;
     const content = document.getElementById('art-content').value.trim();
+    const imageUrl = document.getElementById('art-image-url').value.trim() || null;
     if(!title || !content){ showToast('⚠️ عنوان و متن مقاله الزامی است.', 'error'); return; }
 
-    const newArt = {
-        id: Date.now(),
-        title,
-        category,
-        content,
-        imageUrl: document.getElementById('art-image-url').value,
-        date: faToday()
-    };
-    allArticles.unshift(newArt);
-    localStorage.setItem('kome_articles', JSON.stringify(allArticles));
-    showToast('مقاله در وبلاگ منتشر شد.');
-    closeModal('article-modal');
+    const summary = content.replace(/\s+/g, ' ').slice(0, 140) + (content.length > 140 ? '…' : '');
+    const id = editId || ('ART-' + Date.now());
+    const date = faToday();
+    const artObj = { id, title, category, summary, content, imageUrl: imageUrl || '', image_url: imageUrl, date, published: true };
+
+    const dbPayload = { id, title, category, summary, content, image_url: imageUrl, published: true, created_by: currentAdmin ? currentAdmin.id : 'ADMIN' };
+    const res = editId
+        ? await sbResult('articles', { method: 'PATCH', query: `?id=eq.${encodeURIComponent(editId)}`, body: dbPayload })
+        : await sbResult('articles', { method: 'POST', body: dbPayload });
+
+    if(res.ok){
+        if(editId){
+            const idx = allArticles.findIndex(x => String(x.id) === editId);
+            if(idx !== -1) allArticles[idx] = { ...allArticles[idx], ...artObj };
+        } else {
+            allArticles.unshift(artObj);
+        }
+        try { localStorage.setItem('kome_articles', JSON.stringify(allArticles)); } catch(e){}
+        showToast(editId ? 'مقاله در Supabase بروزرسانی شد.' : 'مقاله در Supabase منتشر شد.');
+        closeModal('article-modal');
+        renderArticles();
+    } else {
+        showToast(`⚠️ ذخیره مقاله در Supabase انجام نشد (${res.error || 'خطا'}). لطفاً جدول articles را بررسی کنید.`, 'error');
+    }
+}
+
+async function deleteArticle(id){
+    const idx = allArticles.findIndex(a => String(a.id) === String(id));
+    if(idx === -1) return;
+    if(isDemoMode){
+        showToast('حالت دمو فقط خواندنی است.', 'error');
+        return;
+    }
+    const target = allArticles[idx];
+    const res = await sbResult('articles', { method: 'DELETE', query: `?id=eq.${encodeURIComponent(id)}` });
+    if(!res.ok){
+        showToast(`⚠️ حذف مقاله در Supabase انجام نشد (${res.error || 'خطا'}).`, 'error');
+        return;
+    }
+    allArticles.splice(idx, 1);
+    try { localStorage.setItem('kome_articles', JSON.stringify(allArticles)); } catch(e){}
     renderArticles();
+    showToast(`مقاله «${target.title}» حذف شد.`, 'success', {
+        undoLabel: 'بازگردانی',
+        onUndo: async () => {
+            const restorePayload = { id: target.id, title: target.title, category: target.category, summary: target.summary || '', content: target.content, image_url: target.imageUrl || target.image_url || null, published: true };
+            const restoreRes = await sbResult('articles', { method: 'POST', body: restorePayload });
+            if(restoreRes.ok){
+                allArticles.splice(Math.min(idx, allArticles.length), 0, target);
+                try { localStorage.setItem('kome_articles', JSON.stringify(allArticles)); } catch(e){}
+                renderArticles();
+            }
+        }
+    });
 }
 
 function renderArticles(){
@@ -2095,18 +2495,41 @@ function renderArticles(){
     document.getElementById('stat-articles-cat-count').innerText = faNum(articleCategories.length);
 
     if(allArticles.length === 0){
-        container.innerHTML = '<div class="text-xs text-slate-500 text-center py-6">مقاله‌ای ثبت نشده است.</div>';
+        container.innerHTML = '<div class="col-span-full text-xs text-slate-500 text-center py-6">مقاله‌ای ثبت نشده است.</div>';
         return;
     }
 
-    container.innerHTML = allArticles.map(a => `
-        <div class="glass-card rounded-2xl p-3 flex items-center justify-between">
-            <div>
-                <span class="text-xs font-bold text-white block">${a.title}</span>
-                <span class="text-[9px] text-slate-400 mt-0.5 block">${a.category} • تاریخ: ${a.date}</span>
+    container.innerHTML = allArticles.map(a => {
+        const aid = lgEsc(a.id);
+        return `
+        <div class="glass-card rounded-2xl p-3 flex items-center justify-between gap-2">
+            <div class="min-w-0 flex-1">
+                <span class="text-xs font-bold text-white block truncate">${lgEsc(a.title)}</span>
+                <span class="text-[9px] text-slate-400 mt-0.5 block">${lgEsc(a.category)} • تاریخ: ${lgEsc(a.date || '')}</span>
             </div>
-            <span class="text-[9px] text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-full border border-emerald-500/20">منتشر شده</span>
-        </div>`).join('');
+            <div class="flex items-center gap-1.5 shrink-0">
+                <span class="text-[9px] text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-full border border-emerald-500/20">منتشر شده</span>
+                <button type="button" data-art-edit="${aid}" class="lg-stage-btn" title="ویرایش"><i data-lucide="pencil" class="w-3 h-3"></i></button>
+                <div class="lg-split-confirm">
+                    <button type="button" onclick="armSplitConfirm(this.parentElement)" class="lg-split-trigger lg-stage-btn hover:text-rose-400" title="حذف"><i data-lucide="trash-2" class="w-3 h-3"></i></button>
+                    <div class="lg-split-actions">
+                        <button type="button" data-art-del="${aid}" class="px-2 py-1 rounded-lg bg-rose-600 text-white text-[9px] font-black">حذف</button>
+                        <button type="button" onclick="cancelSplitConfirm(this.closest('.lg-split-confirm'))" class="px-1.5 py-1 rounded-lg bg-slate-800 text-slate-300 text-[9px]">لغو</button>
+                    </div>
+                </div>
+            </div>
+        </div>`;
+    }).join('');
+    container.querySelectorAll('[data-art-edit]').forEach(b => {
+        b.addEventListener('click', () => editArticle(b.dataset.artEdit));
+    });
+    container.querySelectorAll('[data-art-del]').forEach(b => {
+        b.addEventListener('click', () => {
+            cancelSplitConfirm(b.closest('.lg-split-confirm'));
+            deleteArticle(b.dataset.artDel);
+        });
+    });
+    lucide.createIcons();
 }
 
 function openAdminModal(){
@@ -2114,17 +2537,66 @@ function openAdminModal(){
     openModal('admin-modal');
 }
 
-function saveNewAdmin(){
+async function saveNewAdmin(){
+    if(isDemoMode){
+        showToast('حالت دمو فقط خواندنی است.', 'error');
+        return;
+    }
     const name = document.getElementById('new-admin-name').value.trim();
-    const email = document.getElementById('new-admin-email').value.trim();
+    const email = document.getElementById('new-admin-email').value.trim().toLowerCase();
     const role = document.getElementById('new-admin-role').value;
     if(!name || !email){ showToast('⚠️ نام و ایمیل ادمین الزامی است.', 'error'); return; }
 
     const newAd = { id: 'ADM-' + Date.now(), full_name: name, email, role, is_active: true };
-    allAdmins.push(newAd);
-    showToast(`دسترسی برای «${name}» فعال شد.`);
+    const res = await sbResult('admin_profiles', { method: 'POST', body: newAd });
+    if(!res.ok){
+        showToast(`⚠️ ذخیره ادمین در Supabase انجام نشد (${res.error || 'خطا'}).`, 'error');
+        return;
+    }
+    const saved = (Array.isArray(res.data) && res.data[0]) ? res.data[0] : newAd;
+    allAdmins.push(saved);
+    try { localStorage.setItem('kome_admins_local', JSON.stringify(allAdmins)); } catch(e){}
+    showToast(`دسترسی برای «${name}» در Supabase ثبت شد (کاربر باید در Supabase Auth هم ایجاد شود).`);
     closeModal('admin-modal');
     renderAdmins();
+}
+
+async function toggleAdminActive(id){
+    const ad = allAdmins.find(a => String(a.id) === String(id));
+    if(!ad) return;
+    if(isDemoMode){
+        showToast('حالت دمو فقط خواندنی است.', 'error');
+        return;
+    }
+    const nextState = !ad.is_active;
+    const res = await sbResult('admin_profiles', { method: 'PATCH', query: `?id=eq.${encodeURIComponent(id)}`, body: { is_active: nextState } });
+    if(!res.ok){
+        showToast(`⚠️ تغییر وضعیت ادمین انجام نشد (${res.error || 'خطا'}).`, 'error');
+        return;
+    }
+    ad.is_active = nextState;
+    try { localStorage.setItem('kome_admins_local', JSON.stringify(allAdmins)); } catch(e){}
+    renderAdmins();
+    showToast(nextState ? 'ادمین فعال شد.' : 'دسترسی ادمین موقتاً غیرفعال شد.');
+}
+
+async function deleteAdmin(id){
+    const idx = allAdmins.findIndex(a => String(a.id) === String(id));
+    if(idx === -1) return;
+    if(isDemoMode){
+        showToast('حالت دمو فقط خواندنی است.', 'error');
+        return;
+    }
+    const target = allAdmins[idx];
+    const res = await sbResult('admin_profiles', { method: 'DELETE', query: `?id=eq.${encodeURIComponent(id)}` });
+    if(!res.ok){
+        showToast(`⚠️ حذف ادمین انجام نشد (${res.error || 'خطا'}).`, 'error');
+        return;
+    }
+    allAdmins.splice(idx, 1);
+    try { localStorage.setItem('kome_admins_local', JSON.stringify(allAdmins)); } catch(e){}
+    renderAdmins();
+    showToast(`ادمین «${target.full_name}» حذف شد.`);
 }
 
 function renderAdmins(){
@@ -2135,21 +2607,40 @@ function renderAdmins(){
     document.getElementById('stat-admins-super').innerText = faNum(allAdmins.filter(a=>a.role==='ادمین ارشد').length);
     document.getElementById('stat-admins-active').innerText = faNum(allAdmins.filter(a=>a.is_active).length);
 
-    container.innerHTML = allAdmins.map(a => `
-        <div class="glass-card rounded-2xl p-3 flex items-center justify-between">
-            <div class="flex items-center gap-3">
-                <div class="w-10 h-10 rounded-xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-amber-500">
+    container.innerHTML = allAdmins.map(a => {
+        const aid = lgEsc(a.id);
+        return `
+        <div class="glass-card rounded-2xl p-3 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-3 min-w-0">
+                <div class="w-10 h-10 rounded-xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-amber-500 shrink-0">
                     <i data-lucide="shield" class="w-5 h-5"></i>
                 </div>
-                <div>
-                    <span class="text-xs font-bold text-white block">${a.full_name}</span>
-                    <span class="text-[9px] text-amber-400 mt-0.5 block">${a.role}</span>
+                <div class="min-w-0">
+                    <span class="text-xs font-bold text-white block truncate">${lgEsc(a.full_name)}</span>
+                    <span class="text-[9px] text-amber-400 mt-0.5 block">${lgEsc(a.role)}${a.email ? ` • <span dir="ltr" class="text-slate-400">${lgEsc(a.email)}</span>` : ''}</span>
                 </div>
             </div>
-            <div class="flex items-center gap-2">
-                <span class="text-[9px] bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 px-2 py-0.5 rounded-full">فعال</span>
+            <div class="flex items-center gap-1.5 shrink-0">
+                <button type="button" data-adm-toggle="${aid}" class="text-[9px] px-2 py-0.5 rounded-full border ${a.is_active ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20' : 'bg-slate-800 text-slate-400 border-slate-700'}">${a.is_active ? 'فعال' : 'غیرفعال'}</button>
+                <div class="lg-split-confirm">
+                    <button type="button" onclick="armSplitConfirm(this.parentElement)" class="lg-split-trigger lg-stage-btn hover:text-rose-400" title="حذف"><i data-lucide="trash-2" class="w-3 h-3"></i></button>
+                    <div class="lg-split-actions">
+                        <button type="button" data-adm-del="${aid}" class="px-2 py-1 rounded-lg bg-rose-600 text-white text-[9px] font-black">حذف</button>
+                        <button type="button" onclick="cancelSplitConfirm(this.closest('.lg-split-confirm'))" class="px-1.5 py-1 rounded-lg bg-slate-800 text-slate-300 text-[9px]">لغو</button>
+                    </div>
+                </div>
             </div>
-        </div>`).join('');
+        </div>`;
+    }).join('');
+    container.querySelectorAll('[data-adm-toggle]').forEach(b => {
+        b.addEventListener('click', () => toggleAdminActive(b.dataset.admToggle));
+    });
+    container.querySelectorAll('[data-adm-del]').forEach(b => {
+        b.addEventListener('click', () => {
+            cancelSplitConfirm(b.closest('.lg-split-confirm'));
+            deleteAdmin(b.dataset.admDel);
+        });
+    });
     lucide.createIcons();
 }
 
@@ -2181,21 +2672,27 @@ function renderCarsList(){
     const targetList = currentCarSubTab === 'active' ? activeCars : onlineCars;
     const filtered = targetList.filter(car => {
         if(!q) return true;
-        return (car.customer?.full_name||'').toLowerCase().includes(q) || (car.customer?.phone||'').includes(q) || (car.model||'').toLowerCase().includes(q);
+        return (car.customer?.full_name||'').toLowerCase().includes(q) || (car.customer?.phone||'').includes(q) || (car.model||'').toLowerCase().includes(q) || getCarPlate(car).toLowerCase().includes(q);
     });
 
-    if(filtered.length===0){ container.innerHTML = `<div class="text-xs text-slate-500 text-center py-6">پرونده‌ای یافت نشد. می‌توانید با دکمه «مشتری جدید» ثبت نام کنید.</div>`; return; }
+    if(filtered.length===0){ container.innerHTML = `<div class="col-span-full text-xs text-slate-500 text-center py-6">پرونده‌ای یافت نشد. می‌توانید با دکمه «مشتری جدید» ثبت نام کنید.</div>`; return; }
 
-    container.innerHTML = filtered.map(car => `
-        <button onclick="openCarDetail('${car.id}')" class="w-full glass-card rounded-2xl p-3 text-right flex items-center justify-between">
-            <div>
-                <div class="text-xs font-black text-white">${car.model}</div>
-                <div class="text-[10px] text-slate-400 mt-0.5">${car.customer?.full_name||'—'} • ${car.customer?.phone||'—'}</div>
+    container.innerHTML = filtered.map(car => {
+        const pl = getCarPlate(car);
+        return `
+        <button type="button" data-car-detail="${lgEsc(car.id)}" class="w-full glass-card rounded-2xl p-3 text-right flex items-center justify-between gap-2">
+            <div class="min-w-0">
+                <div class="text-xs font-black text-white truncate">${lgEsc(car.model)}${pl ? ` <span class="text-[10px] text-amber-400 font-bold">• ${lgEsc(pl)}</span>` : ''}</div>
+                <div class="text-[10px] text-slate-400 mt-0.5 truncate">${lgEsc(car.customer?.full_name||'—')} • <span dir="ltr">${lgEsc(car.customer?.phone||'—')}</span></div>
             </div>
-            <div class="text-left">
+            <div class="text-left shrink-0">
                 <span class="text-[9px] bg-amber-500/10 text-amber-400 px-2 py-1 rounded-full border border-amber-500/20 block">${faNum(car.current_km)} KM</span>
             </div>
-        </button>`).join('');
+        </button>`;
+    }).join('');
+    container.querySelectorAll('[data-car-detail]').forEach(btn => {
+        btn.addEventListener('click', () => openCarDetail(btn.dataset.carDetail));
+    });
     lucide.createIcons();
 }
 
@@ -2409,67 +2906,134 @@ function openCustomerModal(){
 }
 
 async function saveNewCustomer(){
+    if(isDemoMode){
+        showToast('حالت دمو فقط خواندنی است. برای ثبت مشتری جدید با حساب ادمین وارد شوید.', 'error');
+        return;
+    }
     const name = document.getElementById('new-cust-name').value.trim();
-    const phone = document.getElementById('new-cust-phone').value.trim();
+    const phone = normalizeDigits(document.getElementById('new-cust-phone').value.trim()).replace(/\s+/g, '');
     const model = document.getElementById('new-car-model').value.trim();
-    const km = parseInt(document.getElementById('new-car-km').value) || 0;
+    const km = Math.max(0, parseInt(normalizeDigits(document.getElementById('new-car-km').value), 10) || 0);
     if(!name || !phone || !model){ showToast('⚠️ پر کردن فیلدهای ستاره‌دار الزامی است.', 'error'); return; }
 
-    const cust = await sb('customers', {method:'POST', body:{full_name:name, phone, created_by:currentAdmin?currentAdmin.id:'ADMIN'}});
-    if(cust && cust[0]){
-        await sb('cars', {method:'POST', body:{customer_id:cust[0].id, model, current_km:km, created_by:currentAdmin?currentAdmin.id:'ADMIN'}});
-        showToast('پرونده مشتری با موفقیت ایجاد شد.');
-        closeModal('customer-modal');
-        loadAllData();
-    } else {
-        const fakeCust = { id:'CUST-'+Date.now(), full_name:name, phone, cars:[{id:'CAR-'+Date.now(), model, current_km:km}] };
-        allCustomers.unshift(fakeCust);
-        allCars.unshift({...fakeCust.cars[0], customer: fakeCust});
-        showToast('پرونده مشتری با موفقیت ذخیره گردید.');
-        closeModal('customer-modal');
-        renderCarsList();
-        renderDashboard();
+    const custRes = await sbResult('customers', {method:'POST', body:{full_name:name, phone, created_by:currentAdmin?currentAdmin.id:'ADMIN'}});
+    if(!custRes.ok || !custRes.data || !custRes.data[0]){
+        showToast(`⚠️ ثبت مشتری در Supabase انجام نشد (${custRes.error || 'خطا'}).`, 'error');
+        return;
     }
+    const carRes = await sbResult('cars', {method:'POST', body:{customer_id:custRes.data[0].id, model, current_km:km, created_by:currentAdmin?currentAdmin.id:'ADMIN'}});
+    if(!carRes.ok){
+        showToast(`⚠️ مشتری ثبت شد اما ثبت خودرو ناموفق بود (${carRes.error || 'خطا'}).`, 'error');
+        loadAllData();
+        return;
+    }
+    showToast('پرونده مشتری و خودرو با موفقیت در Supabase ایجاد شد.');
+    closeModal('customer-modal');
+    loadAllData();
 }
 
 async function openCarDetail(carId){
-    const car = allCars.find(c => c.id === carId);
+    const car = allCars.find(c => String(c.id) === String(carId));
     if(!car) return;
-    activeCarId = carId;
-    activeCarToken = car.access_token || 'demo-token';
-    document.getElementById('car-detail-title').innerHTML = `<i data-lucide="car" class="w-4 h-4 text-amber-500"></i> ${car.model} — ${car.customer?.full_name||''}`;
-    document.getElementById('car-detail-link').innerText = `${CUSTOMER_FILE_BASE_URL}/?t=${activeCarToken}`;
+    activeCarId = car.id;
+    activeCarToken = getCarShareToken(car);
+    const shareUrl = buildCarShareUrl(activeCarToken);
+
+    const titleEl = document.getElementById('car-detail-title');
+    if(titleEl){
+        titleEl.innerHTML = `<i data-lucide="car" class="w-4 h-4 text-amber-500"></i> ${lgEsc(car.model)} — ${lgEsc(car.customer?.full_name||'')}`;
+    }
+
+    const linkEl = document.getElementById('car-detail-link');
+    const warnEl = document.getElementById('car-detail-token-warn');
+    const copyBtn = document.getElementById('btn-copy-car-link');
+    const smsBtn = document.getElementById('btn-send-sms');
+
+    if(shareUrl){
+        if(linkEl) linkEl.innerText = shareUrl;
+        if(warnEl) warnEl.classList.add('hidden');
+        if(copyBtn) copyBtn.disabled = false;
+        if(smsBtn) smsBtn.disabled = !car.customer?.phone;
+    } else {
+        if(linkEl) linkEl.innerText = 'توکن اختصاصی پرونده ثبت نشده است';
+        if(warnEl){
+            warnEl.innerText = 'برای این خودرو هنوز access_token در دیتابیس تعریف نشده؛ پس از اجرای schema_complete.sql لینک و پیامک به‌صورت خودکار فعال می‌شود.';
+            warnEl.classList.remove('hidden');
+        }
+        if(copyBtn) copyBtn.disabled = true;
+        if(smsBtn) smsBtn.disabled = true;
+    }
+
     openModal('car-detail-modal');
 
-    const history = await sb('official_services', {query:`?car_id=eq.${carId}&order=created_at.desc`});
     const box = document.getElementById('car-services-history');
-    if(!history || history.length===0){
-        box.innerHTML = '<p class="text-[10px] text-slate-500">سابقه‌ای ثبت نشده.</p>';
-    } else {
-        box.innerHTML = history.map(h => `
-            <div class="bg-slate-950 p-2 rounded-xl border border-slate-800 text-[10px] flex justify-between">
-                <span>${h.service_date} (${h.oil_used||'سرویس'})</span>
-                <span class="text-amber-400 font-bold">${faNum(h.km_at_service)} KM</span>
-            </div>`).join('');
+    if(box) box.innerHTML = '<p class="text-[10px] text-slate-500">در حال بارگذاری...</p>';
+    const history = await sb('official_services', {query:`?car_id=eq.${encodeURIComponent(car.id)}&order=created_at.desc`});
+    if(box){
+        if(!history || history.length===0){
+            box.innerHTML = '<p class="text-[10px] text-slate-500">سابقه‌ای ثبت نشده.</p>';
+        } else {
+            box.innerHTML = history.map(h => `
+                <div class="bg-slate-950 p-2 rounded-xl border border-slate-800 text-[10px] flex justify-between gap-2">
+                    <span class="truncate">${lgEsc(h.service_date)} (${lgEsc(h.oil_used||'سرویس')})</span>
+                    <span class="text-amber-400 font-bold shrink-0">${faNum(h.km_at_service)} KM</span>
+                </div>`).join('');
+        }
     }
     lucide.createIcons();
 }
 
-function copyCarLink(){
-    const linkText = document.getElementById('car-detail-link').innerText;
-    const tempInput = document.createElement('input');
-    tempInput.value = linkText;
-    document.body.appendChild(tempInput);
-    tempInput.select();
-    document.execCommand('copy');
-    document.body.removeChild(tempInput);
-    showToast('لینک پرونده کپی شد ✓');
+async function deleteActiveCar(){
+    if(!activeCarId) return;
+    if(isDemoMode){
+        showToast('حالت دمو فقط خواندنی است.', 'error');
+        return;
+    }
+    const res = await sbResult('cars', { method: 'DELETE', query: `?id=eq.${encodeURIComponent(activeCarId)}` });
+    if(!res.ok){
+        showToast(`⚠️ حذف پرونده خودرو انجام نشد (${res.error || 'خطا'}).`, 'error');
+        return;
+    }
+    showToast('پرونده خودرو با موفقیت حذف شد.');
+    closeModal('car-detail-modal');
+    activeCarId = null;
+    activeCarToken = null;
+    loadAllData();
+}
+
+async function copyCarLink(){
+    const shareUrl = buildCarShareUrl(activeCarToken);
+    if(!shareUrl){
+        showToast('توکن لینک پرونده موجود نیست.', 'error');
+        return;
+    }
+    try {
+        if(navigator.clipboard && navigator.clipboard.writeText){
+            await navigator.clipboard.writeText(shareUrl);
+        } else {
+            const tempInput = document.createElement('input');
+            tempInput.value = shareUrl;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            document.execCommand('copy');
+            document.body.removeChild(tempInput);
+        }
+        showToast('لینک پرونده کپی شد ✓');
+    } catch(e){
+        showToast('کپی لینک انجام نشد.', 'error');
+    }
 }
 
 async function sendCarLinkSms() {
-    const car = allCars.find(c => c.id === activeCarId);
+    const car = allCars.find(c => String(c.id) === String(activeCarId));
     if (!car || !car.customer?.phone) {
-        showToast('شماره موبایل مشتری برای این خودرو ثبت نشده است.');
+        showToast('شماره موبایل مشتری برای این خودرو ثبت نشده است.', 'error');
+        return;
+    }
+    const token = getCarShareToken(car);
+    const shareUrl = buildCarShareUrl(token);
+    if (!shareUrl) {
+        showToast('توکن اختصاصی پرونده برای ساخت لینک پیامک موجود نیست.', 'error');
         return;
     }
 
@@ -2477,38 +3041,27 @@ async function sendCarLinkSms() {
     const originalText = btn ? btn.innerHTML : '';
     if (btn) {
         btn.disabled = true;
-        btn.innerHTML = '<i class="fas fa-spinner fa-spin ml-2"></i> در حال ارسال...';
+        btn.innerHTML = '<span class="spinner-ring"></span> در حال ارسال...';
     }
 
     try {
-        const response = await fetch("https://ujrsgnrrhxzsgjcuzbrj.supabase.co/functions/v1/send-sms", {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-            },
-            body: JSON.stringify({
-                phone: car.customer.phone,
-                bodyId: "523973",
-                text: `${car.customer.full_name || 'مشتری گرامی'};https://komeauto.ir/car/${car.tracking_token || ''}`,
-                type: 'invoice_link'
-            })
+        const smsRes = await sendSmsWithAuth({
+            phone: car.customer.phone,
+            bodyId: '523973',
+            text: `${car.customer.full_name || 'مشتری گرامی'};${shareUrl}`,
+            type: 'invoice_link'
         });
 
-        const result = await response.json();
-
-        if (response.ok && (result.RetStatus === 1 || result.Value > 100)) {
+        if (smsRes.ok) {
             showToast('✅ پیامک لینک فاکتور با موفقیت ارسال شد.');
         } else {
-            console.error('SMS Error:', result);
-            showToast('❌ خطا در ارسال: ' + (result.StrRetStatus || 'خطای پنل پیامک'));
+            showToast('❌ خطا در ارسال پیامک: ' + (smsRes.error || 'خطای پنل پیامک'), 'error');
         }
-    } catch (error) {
-        console.error('Network Error:', error);
-        showToast('❌ خطا در ارتباط با سرور پیامک.');
     } finally {
         if (btn) {
             btn.disabled = false;
             btn.innerHTML = originalText;
+            lucide.createIcons();
         }
     }
 }
