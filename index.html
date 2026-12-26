@@ -979,8 +979,8 @@
     </div>
 
     <!-- مدال کامل رزرو نوبت آنلاین -->
-    <div id="booking-modal" onclick="if(event.target===this) closeModal('booking-modal')" class="lg-booking-backdrop fixed inset-0 bg-slate-950/25 hidden items-center justify-center p-4 z-50">
-        <div class="lg-booking-card border border-amber-500/35 p-6 rounded-3xl max-w-sm w-full space-y-4 max-h-[90vh] overflow-y-auto">
+    <div id="booking-modal" onclick="if(event.target===this) closeModal('booking-modal')" class="lg-home-overlay-modal fixed inset-0 hidden items-center justify-center px-4 pt-16 pb-6 z-[45]">
+        <div class="lg-home-overlay-card p-6 max-w-sm w-full space-y-4 max-h-[calc(100vh-92px)] overflow-y-auto">
             <div class="flex items-center justify-between border-b border-slate-800 pb-3">
                 <h4 class="text-sm font-bold text-white flex items-center gap-2">
                     <i data-lucide="calendar-plus" class="w-4 h-4 text-amber-500"></i>
@@ -1051,8 +1051,8 @@
     </div>
 
     <!-- مدال تماس با ما -->
-    <div id="contact-modal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-md hidden items-center justify-center p-4 z-50">
-        <div class="bg-slate-900 border border-amber-500/30 p-6 rounded-3xl max-w-sm w-full space-y-4">
+    <div id="contact-modal" onclick="if(event.target===this) closeModal('contact-modal')" class="lg-home-overlay-modal fixed inset-0 hidden items-center justify-center px-4 pt-16 pb-6 z-[45]">
+        <div class="lg-home-overlay-card p-6 max-w-sm w-full space-y-4">
             <div class="flex items-center justify-between border-b border-slate-800 pb-3">
                 <h4 class="text-sm font-bold text-white flex items-center gap-2">
                     <i data-lucide="phone" class="w-4 h-4 text-amber-500"></i>
@@ -1097,8 +1097,8 @@
     </div>
 
     <!-- مدال مسیریابی -->
-    <div id="navigation-modal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-md hidden items-center justify-center p-4 z-50">
-        <div class="bg-slate-900 border border-amber-500/30 p-6 rounded-3xl max-w-sm w-full space-y-4">
+    <div id="navigation-modal" onclick="if(event.target===this) closeModal('navigation-modal')" class="lg-home-overlay-modal fixed inset-0 hidden items-center justify-center px-4 pt-16 pb-6 z-[45]">
+        <div class="lg-home-overlay-card p-6 max-w-sm w-full space-y-4">
             <div class="flex items-center justify-between border-b border-slate-800 pb-3">
                 <h4 class="text-sm font-bold text-white flex items-center gap-2">
                     <i data-lucide="map-pin" class="w-4 h-4 text-amber-500"></i>
@@ -1353,11 +1353,17 @@
         function isModalElOpen(el) {
             return !!el && !el.classList.contains('hidden');
         }
+        const KOME_BG_ONLY_MODALS = ['booking-modal', 'contact-modal', 'navigation-modal'];
+        function syncModalBgOnly() {
+            const anyOpen = KOME_BG_ONLY_MODALS.some(id => isModalElOpen(document.getElementById(id)));
+            document.body.classList.toggle('kome-modal-bg-only', anyOpen);
+        }
         function hideModalElById(id) {
             const m = document.getElementById(id);
             if (!m) return;
             m.classList.add('hidden');
             m.classList.remove('flex');
+            syncModalBgOnly();
         }
         function getTopOpenModalId() {
             for (let i = 0; i < KOME_MODAL_STACK_ORDER.length; i++) {
@@ -1377,6 +1383,7 @@
             if (!m) return;
             m.classList.remove('hidden');
             m.classList.add('flex');
+            syncModalBgOnly();
             pushKomeModalHistory(id);
         }
         function closeModal(id) {
@@ -1834,6 +1841,7 @@
             const source = opts.source || (tabName === 'main' ? 'bottom' : 'menu');
             currentTab = tabName;
             currentTabSource = source;
+            if (typeof KOME_BG_ONLY_MODALS !== 'undefined') KOME_BG_ONLY_MODALS.forEach(hideModalElById);
 
             document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
             const target = document.getElementById('tab-' + tabName);
