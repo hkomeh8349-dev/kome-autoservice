@@ -1653,8 +1653,10 @@
             const btn = document.getElementById('btn-submit-survey');
             btn.disabled = true;
             btn.innerText = 'در حال ارسال...';
+            let ok = false;
+            let errMsg = 'خطا در ثبت نظر. لطفاً دوباره امتحان کنید.';
             try {
-                await fetch(SUBMIT_SURVEY_URL, {
+                const res = await fetch(SUBMIT_SURVEY_URL, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({
@@ -1664,10 +1666,20 @@
                         comment: document.getElementById('survey-comment').value.trim() || null
                     })
                 });
+                const data = await res.json().catch(() => ({}));
+                if (res.ok) {
+                    ok = true;
+                } else if (data && data.error) {
+                    errMsg = data.error;
+                }
             } catch (err) {}
-            if (window.flashSavedButton) flashSavedButton(btn, 'ثبت شد ✓', 1000);
-            if (window.KomeToast) KomeToast.show('از ثبت امتیاز شما سپاسگزاریم!');
-            setTimeout(() => closeModal('survey-modal'), 450);
+            if (ok) {
+                if (window.flashSavedButton) flashSavedButton(btn, 'ثبت شد ✓', 1000);
+                if (window.KomeToast) KomeToast.show('از ثبت امتیاز شما سپاسگزاریم!');
+                setTimeout(() => closeModal('survey-modal'), 450);
+            } else {
+                if (window.KomeToast) KomeToast.show(errMsg, { type: 'error' });
+            }
             setTimeout(() => {
                 btn.disabled = false;
                 btn.innerText = 'ارسال نظر';
@@ -2249,7 +2261,7 @@
                 if (fusion) fusion.triggerVerified();
                 if (window.flashSavedButton) flashSavedButton(btn, 'تأیید شد ✓', 1200);
                 setTimeout(() => {
-                    window.location.href = `${window.location.origin}${window.location.pathname}?t=${data.token}`;
+                    window.location.href = `${window.location.origin}/car/${encodeURIComponent(data.token)}`;
                 }, 900);
             } catch (err) {
                 if (fusion) fusion.triggerError();
@@ -2347,7 +2359,7 @@
                 if (fusion) fusion.triggerVerified();
                 if (window.flashSavedButton) flashSavedButton(btn, 'تأیید شد ✓', 1200);
                 setTimeout(() => {
-                    window.location.href = `${window.location.origin}${window.location.pathname}?t=${data.token}`;
+                    window.location.href = `${window.location.origin}/car/${encodeURIComponent(data.token)}`;
                 }, 900);
             } catch (err) {
                 if (fusion) fusion.triggerError();

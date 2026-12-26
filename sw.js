@@ -1,4 +1,4 @@
-const CACHE_NAME = 'kome-pwa-v13';
+const CACHE_NAME = 'kome-pwa-v14';
 const STATIC_ASSETS = [
   '/',
   '/index.html',
@@ -35,8 +35,9 @@ self.addEventListener('fetch', (event) => {
   if (req.method !== 'GET') return;
 
   const url = new URL(req.url);
-  // Skip cross-origin requests (e.g. Supabase API, fonts, CDNs)
+  // Skip cross-origin requests (e.g. Supabase API, fonts, CDNs) and admin panel
   if (url.origin !== self.location.origin) return;
+  if (url.pathname === '/admin' || url.pathname.startsWith('/admin/')) return;
 
   // Network-first for HTML pages so updates show up immediately
   if (req.mode === 'navigate' || url.pathname === '/' || url.pathname.endsWith('.html')) {

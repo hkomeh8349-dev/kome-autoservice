@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="theme-color" content="#05080f">
+<meta name="robots" content="noindex, nofollow">
 <title>پنل مدیریت | اتو سرویس کومه</title>
 <meta name="enamad" content="71752877" />
 <script src="https://cdn.tailwindcss.com"></script>
@@ -2081,8 +2082,8 @@ async function saveQuickService(){
         gearbox_note: qsGearboxStatus,
         filters: filterList,
         technical_summary: technicalParts.length ? technicalParts.join(' | ') : null,
-        final_amount: parseInt(document.getElementById('qs-total').value) || null,
-        discount_amount: parseInt(document.getElementById('qs-discount').value) || null,
+        final_amount: parseInt(normalizeDigits(document.getElementById('qs-total').value), 10) || null,
+        discount_amount: parseInt(normalizeDigits(document.getElementById('qs-discount').value), 10) || null,
         is_featured: true,
         created_by: getAdminUuid()
     }});
@@ -2093,7 +2094,28 @@ async function saveQuickService(){
         return;
     }
 
-    await sbResult('cars', {method:'PATCH', query:`?id=eq.${encodeURIComponent(targetCarId)}`, body:{ current_km: km, next_service_km: nextKm }});
+    const carPatchRes = await sbResult('cars', {method:'PATCH', query:`?id=eq.${encodeURIComponent(targetCarId)}`, body:{ current_km: km, next_service_km: nextKm }});
+    const carWarn = carPatchRes.ok ? '' : ' • بروزرسانی کیلومتر خودرو ناموفق بود';
+
+    // بررسی هوشمند یادآوری‌های دفترچه شخصی و ریست چرخه یادآوری روغن
+    try {
+        const { data: { session } } = await supaClient.auth.getSession();
+        if(session && session.access_token){
+            await fetch(`${SUPABASE_URL}/functions/v1/check-and-notify`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'apikey': SUPABASE_ANON_KEY,
+                    'Authorization': 'Bearer ' + session.access_token
+                },
+                body: JSON.stringify({
+                    car_id: targetCarId,
+                    km_at_service: km,
+                    is_oil: !!qsSelectedOilProduct || filterList.some(f => f.name === 'فیلتر روغن')
+                })
+            }).catch(() => {});
+        }
+    } catch(e){}
 
     // کسر ۱ واحد از موجودی روغن انتخاب‌شده در انبار (در صورت مثبت بودن موجودی)
     let stockNote = '';
@@ -2122,12 +2144,12 @@ async function saveQuickService(){
             type: 'invoice_link'
         });
         if(smsRes.ok){
-            showToast(`✅ سرویس ثبت شد و پیامک لینک سوابق ارسال گردید${stockNote}.`);
+            showToast(`✅ سرویس ثبت شد و پیامک لینک سوابق ارسال گردید${stockNote}${carWarn}.`, carPatchRes.ok ? 'success' : 'error');
         } else {
-            showToast(`سرویس ثبت شد${stockNote}، اما ارسال پیامک انجام نشد: ${smsRes.error}`, 'error');
+            showToast(`سرویس ثبت شد${stockNote}${carWarn}، اما ارسال پیامک انجام نشد: ${smsRes.error}`, 'error');
         }
     } else {
-        showToast((qsSelectedCarId ? 'سرویس با موفقیت ثبت شد' : 'پرونده مشتری جدید ایجاد و سرویس ثبت شد') + stockNote + (!shareUrl ? ' (توکن لینک پیامک هنوز در دیتابیس تعریف نشده).' : '.'));
+        showToast((qsSelectedCarId ? 'سرویس با موفقیت ثبت شد' : 'پرونده مشتری جدید ایجاد و سرویس ثبت شد') + stockNote + carWarn + (!shareUrl ? ' (توکن لینک پیامک هنوز در دیتابیس تعریف نشده).' : '.'), carPatchRes.ok ? 'success' : 'error');
     }
 
     closeModal('quick-service-modal');
