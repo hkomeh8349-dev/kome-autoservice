@@ -1,5 +1,5 @@
 // Edge Function: ai-assistant
-// Proxies vehicle diagnostics/chat requests to GapGPT without exposing GAPGPT_API_KEY.
+// Proxies vehicle diagnostics/chat requests to Google Gemini API without exposing GEMINI_API_KEY.
 // Authenticated by vehicle access_token; reserves rate-limit slot before upstream call.
 import { createClient } from "npm:@supabase/supabase-js@2";
 
@@ -8,7 +8,8 @@ const ALLOWED_ORIGINS = new Set([
   "https://www.komeauto.ir",
 ]);
 
-const GAPGPT_ENDPOINT = "https://api.gapgpt.app/v1/chat/completions";
+const GEMINI_MODEL = "gemini-2.5-flash";
+const GEMINI_ENDPOINT = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent`;
 const MAX_REQUESTS_PER_HOUR = 20;
 
 function buildCorsHeaders(req: Request): Record<string, string> {
@@ -72,7 +73,7 @@ Deno.serve(async (req: Request) => {
 
     const supabaseUrl = Deno.env.get("SUPABASE_URL");
     const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
-    const apiKey = Deno.env.get("GAPGPT_API_KEY");
+    const apiKey = Deno.env.get("GEMINI_API_KEY");
 
     if (!supabaseUrl || !serviceRoleKey) {
       return jsonResponse(req, { error: "تنظیمات سرور کامل نیست." }, 500);
@@ -158,29 +159,43 @@ Deno.serve(async (req: Request) => {
       ].join("\n");
     }
 
-    const aiResponse = await fetch(GAPGPT_ENDPOINT, {
+    const aiResponse = await fetch(GEMINI_ENDPOINT, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        Authorization: `Bearer ${apiKey}`,
+        "x-goog-api-key": apiKey,
       },
       body: JSON.stringify({
-        model: "gpt-4o",
-        messages: [
-          { role: "system", content: systemInstruction },
-          { role: "user", content: userQuery },
+        systemInstruction: {
+          parts: [{ text: systemInstruction }],
+        },
+        contents: [
+          {
+            role: "user",
+            parts: [{ text: userQuery }],
+          },
         ],
-        temperature: 0.7,
+        generationConfig: {
+          temperature: 0.7,
+        },
       }),
       signal: AbortSignal.timeout(25000),
     });
 
     if (!aiResponse.ok) {
+      console.error("Gemini API error:", aiResponse.status);
       return jsonResponse(req, { error: "ارتباط با سرور هوش مصنوعی برقرار نشد. لطفاً دوباره امتحان کنید." }, 502);
     }
 
     const aiData = await aiResponse.json();
-    const resultText = aiData?.choices?.[0]?.message?.content || "پاسخی دریافت نشد.";
+    const parts = aiData?.candidates?.[0]?.content?.parts;
+    const resultText = Array.isArray(parts)
+      ? parts
+          .filter((p: { text?: unknown; thought?: boolean }) => !p?.thought && typeof p?.text === "string")
+          .map((p: { text: string }) => p.text)
+          .join("")
+          .trim() || "پاسخی دریافت نشد."
+      : "پاسخی دریافت نشد.";
 
     return jsonResponse(req, { result: resultText }, 200);
   } catch {
