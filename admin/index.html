@@ -6,6 +6,7 @@
 <meta name="theme-color" content="#05080f">
 <meta name="robots" content="noindex, nofollow">
 <title>پنل مدیریت | اتو سرویس کومه</title>
+<link rel="icon" type="image/png" href="/favicon.png">
 <meta name="enamad" content="71752877" />
 <script src="https://cdn.tailwindcss.com"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1683,7 +1684,7 @@ function faToday(){
 }
 
 function qsAutoNextKm(){
-    const km = parseInt(document.getElementById('qs-km').value) || 0;
+    const km = parseInt(normalizeDigits(document.getElementById('qs-km').value), 10) || 0;
     if(km > 0) {
         document.getElementById('qs-next-km').value = km + 5000;
     } else {
@@ -2237,8 +2238,8 @@ function onProductCategoryFlowChange(){
 }
 
 function calculateProductMargins(){
-    const buy = parseInt(document.getElementById('prd-buy').value, 10) || 0;
-    const sell = parseInt(document.getElementById('prd-sell').value, 10) || 0;
+    const buy = parseInt(normalizeDigits(document.getElementById('prd-buy').value), 10) || 0;
+    const sell = parseInt(normalizeDigits(document.getElementById('prd-sell').value), 10) || 0;
     const profit = sell - buy;
     const margin = sell > 0 ? Math.round((profit / sell) * 100) : 0;
 
