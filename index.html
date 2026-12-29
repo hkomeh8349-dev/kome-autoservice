@@ -395,8 +395,8 @@
                 </button>
             </div>
 
-            <!-- سمت چپ: دکمه‌های ورود/ثبت‌نام (مهمان) یا بنر پروفایل مدرن (داخل هدر، همراه صفحه اسکرول می‌شود) -->
-            <div class="flex items-center gap-1.5 pointer-events-auto min-w-0">
+            <!-- سمت چپ: دکمه‌های ورود/ثبت‌نام (مهمان) یا افزودن/سوئیچ خودرو (کاربر دارای پرونده) -->
+            <div class="flex items-center gap-1.5 pointer-events-auto">
                 <button id="nav-login-btn" onclick="openLoginModal()" class="lg-btn-liquid flex items-center gap-1.5 bg-slate-900/80 backdrop-blur-xl border border-slate-700/80 text-slate-200 hover:text-white px-3 py-1.5 rounded-full text-[11px] font-bold transition-all shadow-md">
                     <i data-lucide="log-in" class="w-3.5 h-3.5"></i>
                     <span>ورود</span>
@@ -415,24 +415,6 @@
                 <button id="nav-switch-car-btn" onclick="switchCarModal()" data-force-hidden="true" class="lg-btn-liquid flex items-center gap-1.5 bg-slate-900/80 backdrop-blur-xl border border-amber-500/35 text-amber-400 hover:text-white px-3 py-1.5 rounded-full text-[11px] font-bold transition-all shadow-md">
                     <i data-lucide="repeat" class="w-3.5 h-3.5"></i>
                     <span>سوئیچ خودرو</span>
-                </button>
-
-                <button id="header-profile-banner" type="button" onclick="openProfileQuickSheet()" aria-label="پروفایل کاربری، سوئیچ سریع خودرو و افزودن خودرو جدید" class="kome-hud-banner">
-                    <span class="khb-avatar">
-                        <span id="khb-avatar-char">ک</span>
-                    </span>
-                    <span class="khb-info">
-                        <span class="khb-top-row">
-                            <span id="khb-name" class="khb-name">مشتری کومه</span>
-                            <span id="khb-cars-count-dot" class="khb-count-pill hidden">۲</span>
-                        </span>
-                        <span class="khb-sub-row">
-                            <span id="khb-car" class="khb-car">خودروی فعال</span>
-                            <span id="khb-sep" class="khb-sep"></span>
-                            <span id="khb-metric-num" class="khb-metric-inline" dir="ltr">—</span>
-                        </span>
-                    </span>
-                    <i data-lucide="chevron-down" class="khb-chev"></i>
                 </button>
             </div>
         </div>
@@ -965,83 +947,125 @@
         </section>
     </div>
 
-    <!-- ==================== صفحه پروفایل کاربری و مدیریت خودروها ==================== -->
-    <div id="tab-profile" class="tab-content relative z-20 w-full max-w-md mx-auto px-4 pt-20 pb-8 space-y-4">
-        <!-- کارت خلاصه پروفایل -->
-        <div class="glass-card rounded-3xl p-4 flex items-center gap-3.5 relative overflow-hidden">
-            <div class="absolute -top-10 -left-10 w-28 h-28 bg-amber-500/15 rounded-full blur-2xl pointer-events-none"></div>
-            <div id="profile-hero-avatar" class="w-14 h-14 rounded-2xl bg-gradient-to-br from-amber-500/30 to-amber-600/10 border border-amber-500/45 flex items-center justify-center text-amber-400 font-black text-xl shrink-0 relative z-10 shadow-lg shadow-amber-500/10">
-                <i data-lucide="user" class="w-7 h-7"></i>
-            </div>
-            <div class="min-w-0 flex-1 relative z-10">
-                <h2 id="profile-hero-name" class="text-base font-black text-white truncate">کاربر گرامی کومه</h2>
-                <p id="profile-hero-phone" class="text-[11px] text-slate-400 mt-0.5 truncate" dir="ltr">شماره همراه ثبت نشده</p>
-                <div class="flex items-center gap-1.5 mt-1.5 flex-wrap">
-                    <span id="profile-cars-count-badge" class="text-[10px] font-bold text-amber-300 bg-amber-500/15 border border-amber-500/30 px-2 py-0.5 rounded-full">۰ خودرو</span>
-                    <span id="profile-active-car-badge" class="hidden text-[10px] font-bold text-emerald-400 bg-emerald-500/10 border border-emerald-500/25 px-2 py-0.5 rounded-full truncate max-w-[140px]"></span>
+    <!-- ==================== صفحه پروفایل کاربری و مدیریت خودروها (Spline Card UI) ==================== -->
+    <div id="tab-profile" class="tab-content relative z-20 w-full max-w-md mx-auto px-4 pt-20 pb-10 space-y-4">
+        <!-- کارت اصلی پروفایل -->
+        <section class="kome-spline-card" aria-label="کارت پروفایل کاربری">
+            <div class="ksc-cover"></div>
+            <div class="ksc-body">
+                <div class="ksc-seam-row">
+                    <div class="ksc-avatar-wrap">
+                        <div id="profile-hero-avatar" class="ksc-avatar">
+                            <i data-lucide="user" class="w-7 h-7"></i>
+                        </div>
+                        <span class="ksc-online-dot" aria-hidden="true"></span>
+                    </div>
+                    <span id="profile-active-car-badge" class="ksc-brand-pill">
+                        <span class="ksc-brand-dot" aria-hidden="true"></span>
+                        <span id="profile-active-car-pill-text" class="truncate">اتوسرویس کومه</span>
+                    </span>
                 </div>
+
+                <div class="ksc-name-row">
+                    <div class="min-w-0 flex-1">
+                        <h2 id="profile-hero-name" class="ksc-name truncate">کاربر گرامی کومه</h2>
+                        <p id="profile-hero-phone" class="ksc-sub truncate" dir="ltr">شماره همراه ثبت نشده</p>
+                    </div>
+                    <button type="button" onclick="const el = document.getElementById('prof-name'); document.getElementById('profile-info-form')?.scrollIntoView({ behavior: 'smooth', block: 'center' }); setTimeout(() => el?.focus(), 350);" aria-label="ویرایش مشخصات پروفایل" title="ویرایش مشخصات" class="ksc-circle-btn">
+                        <i data-lucide="pencil" class="w-4 h-4"></i>
+                    </button>
+                </div>
+
+                <!-- نوار سه‌تایی آمار -->
+                <div class="ksc-stats-strip">
+                    <div class="ksc-stat">
+                        <i data-lucide="car" class="w-4 h-4 text-amber-400 shrink-0 mt-0.5"></i>
+                        <div class="min-w-0">
+                            <div id="profile-cars-count-badge" class="ksc-stat-val">۰</div>
+                            <div class="ksc-stat-lbl">خودرو</div>
+                        </div>
+                    </div>
+                    <div class="ksc-stat">
+                        <i data-lucide="gauge" class="w-4 h-4 text-sky-400 shrink-0 mt-0.5"></i>
+                        <div class="min-w-0">
+                            <div id="profile-stat-km" class="ksc-stat-val">—</div>
+                            <div class="ksc-stat-lbl">کیلومتر</div>
+                        </div>
+                    </div>
+                    <div class="ksc-stat">
+                        <i data-lucide="shield-check" class="w-4 h-4 text-violet-400 shrink-0 mt-0.5"></i>
+                        <div class="min-w-0">
+                            <div id="profile-stat-logs" class="ksc-stat-val">۰</div>
+                            <div class="ksc-stat-lbl">سابقه</div>
+                        </div>
+                    </div>
+                </div>
+
+                <button type="button" onclick="openProfileCarModal()" class="ksc-primary-cta lg-btn-liquid">
+                    <i data-lucide="plus" class="w-4 h-4"></i>
+                    <span>افزودن خودروی جدید</span>
+                </button>
             </div>
-        </div>
+        </section>
+
+        <!-- بخش خودروهای من (کارت‌های مدرن الهام‌گرفته از جفت کارت مرجع) -->
+        <section class="space-y-3" aria-label="خودروها و پلاک‌های من">
+            <div class="flex items-center justify-between px-1">
+                <div>
+                    <h3 class="text-sm font-black text-white flex items-center gap-1.5">
+                        <i data-lucide="car-front" class="w-4 h-4 text-amber-400"></i>
+                        خودروها و پلاک‌های من
+                    </h3>
+                    <p class="text-[10px] text-slate-400 mt-0.5">انتخاب خودروی اصلی، ویرایش پلاک یا ثبت خودروی جدید</p>
+                </div>
+                <button type="button" onclick="openProfileCarModal()" class="ksc-circle-btn !w-9 !h-9" aria-label="افزودن خودرو">
+                    <i data-lucide="plus" class="w-4 h-4"></i>
+                </button>
+            </div>
+
+            <div id="profile-cars-list" class="space-y-3.5"></div>
+        </section>
 
         <!-- فرم ویرایش مشخصات فردی -->
-        <form id="profile-info-form" onsubmit="saveUserProfile(event)" class="glass-card rounded-3xl p-4 space-y-3">
-            <div class="flex items-center justify-between border-b border-white/10 pb-2">
+        <form id="profile-info-form" onsubmit="saveUserProfile(event)" class="kome-spline-form-card space-y-3">
+            <div class="flex items-center justify-between border-b border-white/10 pb-2.5">
                 <h3 class="text-xs font-black text-white flex items-center gap-1.5">
                     <i data-lucide="id-card" class="w-4 h-4 text-amber-400"></i>
                     اطلاعات حساب کاربری
                 </h3>
-                <span class="text-[9px] text-slate-400 font-bold">قابل ویرایش در هر زمان</span>
+                <span class="text-[9.5px] text-slate-400 font-semibold">قابل ویرایش در هر زمان</span>
             </div>
 
             <div class="grid grid-cols-1 gap-2.5">
                 <div>
                     <label for="prof-name" class="block text-[10px] text-slate-400 mb-1 font-bold">نام و نام خانوادگی</label>
-                    <input id="prof-name" type="text" placeholder="مثلاً: علی محمدی" class="w-full bg-slate-950/75 border border-slate-800 rounded-xl px-3 py-2.5 text-xs text-white focus:border-amber-500 focus:outline-none">
+                    <input id="prof-name" type="text" placeholder="مثلاً: علی محمدی" class="w-full px-3 py-2.5 text-xs text-white focus:outline-none">
                 </div>
                 <div class="grid grid-cols-2 gap-2">
                     <div>
                         <label for="prof-phone" class="block text-[10px] text-slate-400 mb-1 font-bold">شماره موبایل</label>
-                        <input id="prof-phone" type="tel" inputmode="numeric" dir="ltr" placeholder="0912..." class="w-full bg-slate-950/75 border border-slate-800 rounded-xl px-3 py-2.5 text-xs text-white text-center font-bold focus:border-amber-500 focus:outline-none">
+                        <input id="prof-phone" type="tel" inputmode="numeric" dir="ltr" placeholder="0912..." class="w-full px-3 py-2.5 text-xs text-white text-center font-bold focus:outline-none">
                     </div>
                     <div>
                         <label for="prof-city" class="block text-[10px] text-slate-400 mb-1 font-bold">شهر / محله</label>
-                        <input id="prof-city" type="text" placeholder="اختیاری" class="w-full bg-slate-950/75 border border-slate-800 rounded-xl px-3 py-2.5 text-xs text-white focus:border-amber-500 focus:outline-none">
+                        <input id="prof-city" type="text" placeholder="اختیاری" class="w-full px-3 py-2.5 text-xs text-white focus:outline-none">
                     </div>
                 </div>
                 <div>
                     <label for="prof-email" class="block text-[10px] text-slate-400 mb-1 font-bold">ایمیل (اختیاری)</label>
-                    <input id="prof-email" type="email" dir="ltr" placeholder="example@mail.com" class="w-full bg-slate-950/75 border border-slate-800 rounded-xl px-3 py-2.5 text-xs text-white text-left focus:border-amber-500 focus:outline-none">
+                    <input id="prof-email" type="email" dir="ltr" placeholder="example@mail.com" class="w-full px-3 py-2.5 text-xs text-white text-left focus:outline-none">
                 </div>
                 <div>
                     <label for="prof-notes" class="block text-[10px] text-slate-400 mb-1 font-bold">توضیحات یا ترجیح شخصی سرویس</label>
-                    <textarea id="prof-notes" rows="2" placeholder="مثلاً: فقط روغن تمام سنتتیک ۵W-30 استفاده شود..." class="w-full bg-slate-950/75 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white focus:border-amber-500 focus:outline-none resize-none"></textarea>
+                    <textarea id="prof-notes" rows="2" placeholder="مثلاً: فقط روغن تمام سنتتیک ۵W-30 استفاده شود..." class="w-full px-3 py-2 text-xs text-white focus:outline-none resize-none"></textarea>
                 </div>
             </div>
 
-            <button id="btn-save-profile" type="submit" class="lg-btn-liquid lg-keep-dark w-full bg-gradient-to-r from-amber-500 to-amber-400 hover:from-amber-400 text-slate-950 font-black py-3 rounded-2xl text-xs flex items-center justify-center gap-2 shadow-lg shadow-amber-500/20">
+            <button id="btn-save-profile" type="submit" class="ksc-primary-cta lg-btn-liquid">
                 <i data-lucide="check" class="w-4 h-4"></i>
-                ذخیره اطلاعات پروفایل
+                <span>ذخیره اطلاعات پروفایل</span>
             </button>
         </form>
-
-        <!-- مدیریت خودروها و پلاک‌ها -->
-        <div class="glass-card rounded-3xl p-4 space-y-3">
-            <div class="flex items-center justify-between gap-2 border-b border-white/10 pb-2">
-                <div>
-                    <h3 class="text-xs font-black text-white flex items-center gap-1.5">
-                        <i data-lucide="car" class="w-4 h-4 text-amber-400"></i>
-                        خودروها و پلاک‌های من
-                    </h3>
-                    <p class="text-[9px] text-slate-400 mt-0.5">ثبت، ویرایش مدل، کیلومتر، روغن دلخواه و شماره پلاک</p>
-                </div>
-                <button type="button" onclick="openProfileCarModal()" class="lg-btn-liquid lg-keep-dark bg-amber-500 hover:bg-amber-400 text-slate-950 font-black px-3 py-2 rounded-xl text-[11px] flex items-center gap-1 shrink-0 shadow-md">
-                    <i data-lucide="plus" class="w-3.5 h-3.5"></i>
-                    افزودن خودرو
-                </button>
-            </div>
-
-            <div id="profile-cars-list" class="space-y-2.5"></div>
-        </div>
     </div>
 
     <!-- ==================== مودال افزودن / ویرایش خودروی کاربر ==================== -->
@@ -1889,7 +1913,6 @@
             if (carsChanged) writeStoredProfileCars(cars);
 
             if (typeof syncSidebarProfileCard === 'function') syncSidebarProfileCard();
-            if (typeof updateHeaderProfileBanner === 'function') updateHeaderProfileBanner();
         }
 
         function getCustomerAuthState() {
@@ -1990,72 +2013,6 @@
             return result;
         }
 
-        function updateHeaderProfileBanner() {
-            const banner = document.getElementById('header-profile-banner');
-            if (!banner) return;
-            const auth = getCustomerAuthState();
-            if (!auth.isAuthenticated) {
-                banner.classList.add('hidden');
-                banner.style.display = 'none';
-                return;
-            }
-
-            const mergedCars = getMergedUserCars();
-            const profActiveCar = auth.profileCars.find(c => c && c.isActive) || auth.profileCars[0] || null;
-            const displayName = (auth.profile.full_name || '').trim()
-                || (activeCarObject && activeCarObject.owner_name ? String(activeCarObject.owner_name).trim() : '')
-                || (auth.profile.phone ? String(auth.profile.phone).trim() : '')
-                || (activeCarObject && activeCarObject.owner_phone ? String(activeCarObject.owner_phone).trim() : '')
-                || 'مشتری کومه';
-            const displayCar = (activeCarObject && activeCarObject.model)
-                || (mergedCars.find(c => c.token && c.token === CAR_TOKEN)?.model)
-                || (profActiveCar && profActiveCar.model)
-                || (mergedCars[0] && mergedCars[0].model)
-                || 'پرونده خودرو';
-
-            const rawKm = (activeCarObject && activeCarObject.current_km != null)
-                ? Number(activeCarObject.current_km)
-                : (profActiveCar && profActiveCar.km ? Number(normAsciiDigits(profActiveCar.km)) : NaN);
-            const svcCount = Array.isArray(currentCarServices) ? currentCarServices.length : 0;
-
-            const avChar = document.getElementById('khb-avatar-char');
-            const nameEl = document.getElementById('khb-name');
-            const carEl = document.getElementById('khb-car');
-            const sepEl = document.getElementById('khb-sep');
-            const metricNum = document.getElementById('khb-metric-num');
-            const countDot = document.getElementById('khb-cars-count-dot');
-
-            if (avChar) avChar.textContent = displayName.charAt(0) || 'ک';
-            if (nameEl) nameEl.textContent = displayName;
-            if (carEl) carEl.textContent = displayCar;
-            if (metricNum) {
-                if (Number.isFinite(rawKm) && rawKm > 0) {
-                    metricNum.textContent = `${rawKm.toLocaleString('fa-IR')} km`;
-                    metricNum.style.display = '';
-                    if (sepEl) sepEl.style.display = '';
-                } else if (svcCount > 0) {
-                    metricNum.textContent = `${svcCount.toLocaleString('fa-IR')} سرویس`;
-                    metricNum.style.display = '';
-                    if (sepEl) sepEl.style.display = '';
-                } else {
-                    metricNum.textContent = '';
-                    metricNum.style.display = 'none';
-                    if (sepEl) sepEl.style.display = 'none';
-                }
-            }
-            if (countDot) {
-                if (mergedCars.length > 1) {
-                    countDot.textContent = mergedCars.length.toLocaleString('fa-IR');
-                    countDot.classList.remove('hidden');
-                } else {
-                    countDot.classList.add('hidden');
-                }
-            }
-
-            banner.classList.remove('hidden');
-            banner.style.display = 'inline-flex';
-        }
-
         function updateHeaderCarButtons() {
             const auth = getCustomerAuthState();
             const isAuthed = auth.isAuthenticated;
@@ -2084,12 +2041,12 @@
                 else signupBtn.removeAttribute('aria-hidden');
             }
             if (addCarBtn) {
-                addCarBtn.classList.add('hidden');
-                addCarBtn.style.setProperty('display', 'none', 'important');
+                addCarBtn.classList.toggle('hidden', !isAuthed);
+                addCarBtn.style.display = isAuthed ? 'flex' : 'none';
             }
             if (switchBtn) {
-                switchBtn.classList.add('hidden');
-                switchBtn.style.setProperty('display', 'none', 'important');
+                switchBtn.classList.toggle('hidden', !showSwitch);
+                switchBtn.style.display = showSwitch ? 'flex' : 'none';
             }
             if (statSwitchBtn) {
                 statSwitchBtn.style.display = showSwitch ? 'inline-flex' : 'none';
@@ -2100,7 +2057,6 @@
                     publicCta.style.setProperty('display', 'none', 'important');
                 }
             }
-            updateHeaderProfileBanner();
             if (isAuthed) renderSwitchCarList(mergedCars);
         }
 
@@ -2835,7 +2791,6 @@
             if (car.owner_name) document.getElementById('booking-name').value = car.owner_name;
             if (car.owner_phone) document.getElementById('booking-phone').value = car.owner_phone;
             if (typeof syncSidebarProfileCard === 'function') syncSidebarProfileCard();
-            if (typeof updateHeaderProfileBanner === 'function') updateHeaderProfileBanner();
         }
 
         function renderOfficialServices(services) {
@@ -4356,22 +4311,33 @@
             const heroPhone = document.getElementById('profile-hero-phone');
             const heroAvatar = document.getElementById('profile-hero-avatar');
             const countBadge = document.getElementById('profile-cars-count-badge');
-            const activeBadge = document.getElementById('profile-active-car-badge');
+            const activePillText = document.getElementById('profile-active-car-pill-text');
+            const statKm = document.getElementById('profile-stat-km');
+            const statLogs = document.getElementById('profile-stat-logs');
 
             if (heroName) heroName.textContent = (prof.full_name || '').trim() || 'کاربر گرامی کومه';
-            if (heroPhone) heroPhone.textContent = (prof.phone || '').trim() || 'شماره همراه ثبت نشده';
+            if (heroPhone) {
+                const subParts = [];
+                if ((prof.phone || '').trim()) subParts.push(prof.phone.trim());
+                if ((prof.city || '').trim()) subParts.push(prof.city.trim());
+                heroPhone.textContent = subParts.length ? subParts.join(' • ') : 'شماره همراه ثبت نشده';
+            }
             if (heroAvatar) {
                 if (prof.full_name && prof.full_name.trim()) heroAvatar.textContent = prof.full_name.trim().charAt(0);
                 else heroAvatar.innerHTML = '<svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>';
             }
-            if (countBadge) countBadge.textContent = `${cars.length.toLocaleString('fa-IR')} خودرو`;
-            if (activeBadge) {
-                if (activeCar && activeCar.model) {
-                    activeBadge.textContent = activeCar.model;
-                    activeBadge.classList.remove('hidden');
-                } else {
-                    activeBadge.classList.add('hidden');
-                }
+            if (countBadge) countBadge.textContent = cars.length.toLocaleString('fa-IR');
+            if (activePillText) activePillText.textContent = (activeCar && activeCar.model) ? activeCar.model : 'اتوسرویس کومه';
+            if (statKm) {
+                const kmVal = (typeof activeCarObject !== 'undefined' && activeCarObject && activeCarObject.current_km != null)
+                    ? Number(activeCarObject.current_km)
+                    : (activeCar && activeCar.km ? Number(profNormDigits(activeCar.km)) : NaN);
+                statKm.textContent = Number.isFinite(kmVal) && kmVal > 0 ? kmVal.toLocaleString('fa-IR') : '—';
+            }
+            if (statLogs) {
+                const svcCnt = (typeof currentCarServices !== 'undefined' && Array.isArray(currentCarServices)) ? currentCarServices.length : 0;
+                const logCnt = (typeof personalLogs !== 'undefined' && Array.isArray(personalLogs)) ? personalLogs.length : 0;
+                statLogs.textContent = (svcCnt + logCnt).toLocaleString('fa-IR');
             }
 
             const fName = document.getElementById('prof-name');
@@ -4389,49 +4355,91 @@
             if (!listEl) return;
             if (cars.length === 0) {
                 listEl.innerHTML = `
-                    <div class="border border-dashed border-white/15 rounded-2xl p-6 text-center space-y-2">
-                        <p class="text-xs font-bold text-slate-400">هنوز خودرویی ثبت نکرده‌اید</p>
-                        <p class="text-[10px] text-slate-500">با زدن «افزودن خودرو»، مدل، کیلومتر و شماره پلاک خودرویتان را همیشه همراه داشته باشید.</p>
+                    <div class="kome-spline-form-card border-dashed text-center space-y-2 py-8">
+                        <p class="text-xs font-bold text-slate-300">هنوز خودرویی ثبت نکرده‌اید</p>
+                        <p class="text-[10.5px] text-slate-500">با دکمه «افزودن خودروی جدید» مدل، کیلومتر و شماره پلاک خودرویتان را ثبت کنید.</p>
                     </div>`;
+                syncSidebarProfileCard();
+                if (window.lucide) lucide.createIcons();
                 return;
             }
+
             listEl.innerHTML = cars.map(c => {
                 const isAct = activeCar && c.id === activeCar.id;
+                const cached = (c.token && typeof loadCarCache === 'function') ? loadCarCache(c.token) : null;
+                const kmNum = c.km ? Number(profNormDigits(c.km)) : (cached?.car?.current_km != null ? Number(cached.car.current_km) : NaN);
+                const kmTxt = Number.isFinite(kmNum) && kmNum > 0 ? kmNum.toLocaleString('fa-IR') : '—';
+                const logsCnt = (Array.isArray(cached?.personalLogs) ? cached.personalLogs.length : 0) + (Array.isArray(cached?.services) ? cached.services.length : 0);
+                const oilTxt = (c.oil || '').trim() || 'ثبت نشده';
+                const metaParts = [];
+                if (c.year) metaParts.push(`سال ${profEsc(c.year)}`);
+                if (c.color) metaParts.push(profEsc(c.color));
+                const metaLine = metaParts.length ? metaParts.join(' • ') : (c.token ? 'متصل به پرونده رسمی' : 'ثبت‌شده در پروفایل');
+                const badgeText = isAct ? 'خودروی اصلی' : (c.token ? 'پرونده رسمی' : 'ثبت محلی');
+
                 return `
-                <div class="rounded-2xl p-3.5 bg-white/5 border ${isAct ? 'border-amber-500/45' : 'border-white/10'} space-y-2.5">
-                    <div class="flex items-start justify-between gap-2">
-                        <div class="min-w-0 flex-1 space-y-1">
-                            <div class="flex items-center gap-2 flex-wrap">
-                                <span class="text-sm font-black text-white">${profEsc(c.model)}</span>
-                                ${isAct ? '<span class="text-[9px] font-black text-emerald-400 bg-emerald-500/15 border border-emerald-500/30 px-2 py-0.5 rounded-full">خودروی اصلی</span>' : ''}
-                            </div>
-                            <div class="flex items-center gap-2 flex-wrap text-[10px] text-slate-400">
-                                ${c.year ? `<span>سال ${profEsc(c.year)}</span>` : ''}
-                                ${c.color ? `<span>• ${profEsc(c.color)}</span>` : ''}
-                                ${c.km ? `<span>• ${Number(profNormDigits(c.km) || 0).toLocaleString('fa-IR')} کیلومتر</span>` : ''}
-                            </div>
+                <article class="kcsc-card ${isAct ? 'is-active' : ''}">
+                    ${isAct ? '' : '<div class="kcsc-mini-cover"></div>'}
+                    <div class="kcsc-seam">
+                        <div class="kcsc-car-avatar">
+                            <i data-lucide="car" class="w-5 h-5"></i>
                         </div>
-                        ${formatPlateBadge(c.plate)}
+                        <span class="kcsc-badge-pill">
+                            <span class="w-1.5 h-1.5 rounded-full ${isAct ? 'bg-emerald-400' : 'bg-amber-400'}"></span>
+                            ${badgeText}
+                        </span>
                     </div>
-                    ${c.oil ? `<div class="text-[10px] text-amber-300/90 bg-amber-500/10 border border-amber-500/20 rounded-xl px-2.5 py-1.5">روغن ترجیحی: <strong>${profEsc(c.oil)}</strong></div>` : ''}
-                    ${c.notes ? `<div class="text-[10px] text-slate-400 bg-black/20 rounded-xl px-2.5 py-1.5">${profEsc(c.notes)}</div>` : ''}
-                    <div class="flex items-center justify-between gap-1.5 pt-2 border-t border-white/10 flex-wrap">
-                        <div class="flex items-center gap-1.5">
-                            ${!isAct ? `<button type="button" onclick="setActiveProfileCar('${profEsc(c.id)}')" class="text-[10px] font-bold text-amber-400 bg-amber-500/10 border border-amber-500/30 px-2.5 py-1.5 rounded-xl hover:bg-amber-500/20">انتخاب اصلی</button>` : ''}
-                            <button type="button" onclick="openProfileCarModal('${profEsc(c.id)}')" class="text-[10px] font-bold text-slate-200 bg-white/5 border border-white/15 px-2.5 py-1.5 rounded-xl hover:border-amber-500/40">ویرایش / پلاک</button>
+
+                    <div class="kcsc-inner">
+                        <div class="kcsc-title-block">
+                            <div class="flex items-center justify-between gap-2 flex-wrap">
+                                <div>
+                                    <div class="kcsc-model">${profEsc(c.model)}</div>
+                                    <div class="kcsc-meta-line">${metaLine}</div>
+                                </div>
+                                ${formatPlateBadge(c.plate)}
+                            </div>
                         </div>
-                        <div class="lg-split-confirm">
-                            <button type="button" onclick="armSplitConfirm(this.parentElement)" class="lg-split-trigger text-[10px] font-bold text-rose-400 bg-rose-500/10 border border-rose-500/25 px-2.5 py-1.5 rounded-xl">حذف</button>
-                            <div class="lg-split-actions">
-                                <button type="button" onclick="deleteProfileCar('${profEsc(c.id)}'); cancelSplitConfirm(this.closest('.lg-split-confirm'));" class="text-[10px] font-black text-white bg-rose-500 px-2.5 py-1.5 rounded-xl">تایید</button>
-                                <button type="button" onclick="cancelSplitConfirm(this.closest('.lg-split-confirm'))" class="text-[10px] font-bold text-slate-300 bg-white/10 px-2 py-1.5 rounded-xl">لغو</button>
+
+                        <div class="kcsc-stats">
+                            <div class="kcsc-stat-item">
+                                <strong>${kmTxt}</strong>
+                                <span>کیلومتر</span>
+                            </div>
+                            <div class="kcsc-stat-item">
+                                <strong>${profEsc(oilTxt)}</strong>
+                                <span>روغن</span>
+                            </div>
+                            <div class="kcsc-stat-item">
+                                <strong>${logsCnt.toLocaleString('fa-IR')}</strong>
+                                <span>سابقه</span>
+                            </div>
+                        </div>
+
+                        ${c.notes ? `<div class="kcsc-note-chip">${profEsc(c.notes)}</div>` : ''}
+
+                        <div class="kcsc-actions">
+                            ${isAct
+                                ? `<button type="button" onclick="switchTab('main', { source: 'bottom' })" class="kcsc-white-btn lg-btn-liquid">مشاهده پرونده خودرو</button>`
+                                : `<button type="button" onclick="setActiveProfileCar('${profEsc(c.id)}')" class="kcsc-white-btn lg-btn-liquid">انتخاب به‌عنوان اصلی</button>`}
+                            <button type="button" onclick="openProfileCarModal('${profEsc(c.id)}')" aria-label="ویرایش خودرو و پلاک" title="ویرایش / پلاک" class="kcsc-icon-action">
+                                <i data-lucide="pencil" class="w-4 h-4"></i>
+                            </button>
+                            <div class="lg-split-confirm">
+                                <button type="button" onclick="armSplitConfirm(this.parentElement)" aria-label="حذف خودرو" title="حذف" class="lg-split-trigger kcsc-icon-action is-danger">
+                                    <i data-lucide="trash-2" class="w-4 h-4"></i>
+                                </button>
+                                <div class="lg-split-actions">
+                                    <button type="button" onclick="deleteProfileCar('${profEsc(c.id)}'); cancelSplitConfirm(this.closest('.lg-split-confirm'));" class="text-[10px] font-black text-white bg-rose-500 px-2.5 py-1.5 rounded-full">تایید</button>
+                                    <button type="button" onclick="cancelSplitConfirm(this.closest('.lg-split-confirm'))" class="text-[10px] font-bold text-slate-200 bg-white/15 px-2 py-1.5 rounded-full">لغو</button>
+                                </div>
                             </div>
                         </div>
                     </div>
-                </div>`;
+                </article>`;
             }).join('');
             syncSidebarProfileCard();
-            updateHeaderProfileBanner();
+            if (window.lucide) lucide.createIcons();
         }
 
         function saveUserProfile(e) {
