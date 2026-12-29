@@ -1656,6 +1656,7 @@ html[data-theme="light"] .plate-letter-chip.active { color: #78350f; }
   display: inline-flex;
   align-items: stretch;
   direction: ltr;
+  unicode-bidi: isolate;
   border-radius: 9px;
   overflow: hidden;
   border: 1px solid var(--glass-border-strong);

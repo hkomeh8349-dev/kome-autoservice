@@ -1856,6 +1856,14 @@ function clearQsPlate(){
     if(ir) ir.value = '';
 }
 
+function formatPlateInlineHtml(plateStr){
+    const parts = parsePlateParts(plateStr);
+    if(parts){
+        return `<span dir="ltr" style="unicode-bidi:isolate;display:inline-flex;align-items:center;gap:3px;direction:ltr;white-space:nowrap;"><span>${lgEsc(parts.p1)}</span><span style="color:#fbbf24;">${lgEsc(parts.letter)}</span><span>${lgEsc(parts.p2)}</span>${parts.ir ? `<span style="opacity:.75;">| ${lgEsc(parts.ir)}</span>` : ''}</span>`;
+    }
+    return `<span dir="ltr" style="unicode-bidi:isolate;display:inline-block;">${lgEsc(plateStr)}</span>`;
+}
+
 function parsePlateParts(plateStr){
     if(!plateStr) return null;
     const normalized = normalizeDigits(plateStr).replace(/\s+/g, ' ').trim();
@@ -1966,7 +1974,7 @@ function searchQuickServiceCustomer(){
         if(matches.length > 0){
             list.innerHTML = matches.map(c => {
                 const pl = getCarPlate(c);
-                return `<div class="ac-item" data-car-id="${lgEsc(c.id)}"><strong>${lgEsc(c.customer?.full_name || 'مشتری')}</strong> (${lgEsc(c.model || 'خودرو')}) — <span dir="ltr">${lgEsc(c.customer?.phone || '')}</span>${pl ? ` <span class="text-amber-400 text-[10px]">• ${lgEsc(pl)}</span>` : ''}</div>`;
+                return `<div class="ac-item" data-car-id="${lgEsc(c.id)}"><strong>${lgEsc(c.customer?.full_name || 'مشتری')}</strong> (${lgEsc(c.model || 'خودرو')}) — <span dir="ltr">${lgEsc(c.customer?.phone || '')}</span>${pl ? ` <span class="text-amber-400 text-[10px]">• ${formatPlateInlineHtml(pl)}</span>` : ''}</div>`;
             }).join('');
             list.querySelectorAll('.ac-item[data-car-id]').forEach(el => {
                 el.addEventListener('click', () => selectQuickCustomer(el.dataset.carId));
@@ -2004,7 +2012,7 @@ function selectQuickCustomer(carId){
     document.getElementById('qs-ac-list').classList.remove('show');
     document.getElementById('qs-new-customer-fields').classList.add('hidden');
     document.getElementById('qs-found-tag').classList.remove('hidden');
-    document.getElementById('qs-found-text').innerText = `${car.customer?.full_name || 'مشتری'} — خودرو: ${car.model || 'نامشخص'}${existingPlate ? ' • پلاک: ' + existingPlate : ''}`;
+    document.getElementById('qs-found-text').innerHTML = `${lgEsc(car.customer?.full_name || 'مشتری')} — خودرو: ${lgEsc(car.model || 'نامشخص')}${existingPlate ? ' • پلاک: ' + formatPlateInlineHtml(existingPlate) : ''}`;
     lucide.createIcons();
 }
 
@@ -2935,7 +2943,7 @@ function renderCarsList(){
         return `
         <button type="button" data-car-detail="${lgEsc(car.id)}" class="w-full glass-card rounded-2xl p-3 text-right flex items-center justify-between gap-2">
             <div class="min-w-0">
-                <div class="text-xs font-black text-white truncate">${lgEsc(car.model)}${pl ? ` <span class="text-[10px] text-amber-400 font-bold">• ${lgEsc(pl)}</span>` : ''}</div>
+                <div class="text-xs font-black text-white truncate">${lgEsc(car.model)}${pl ? ` <span class="text-[10px] text-amber-400 font-bold">• ${formatPlateInlineHtml(pl)}</span>` : ''}</div>
                 <div class="text-[10px] text-slate-400 mt-0.5 truncate">${lgEsc(car.customer?.full_name||'—')} • <span dir="ltr">${lgEsc(car.customer?.phone||'—')}</span></div>
             </div>
             <div class="text-left shrink-0">

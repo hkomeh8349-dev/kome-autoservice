@@ -971,7 +971,7 @@
                         <h2 id="profile-hero-name" class="ksc-name truncate">کاربر گرامی کومه</h2>
                         <p id="profile-hero-phone" class="ksc-sub truncate" dir="ltr">شماره همراه ثبت نشده</p>
                     </div>
-                    <button type="button" onclick="const el = document.getElementById('prof-name'); document.getElementById('profile-info-form')?.scrollIntoView({ behavior: 'smooth', block: 'center' }); setTimeout(() => el?.focus(), 350);" aria-label="ویرایش مشخصات پروفایل" title="ویرایش مشخصات" class="ksc-circle-btn">
+                    <button type="button" onclick="openProfileEditModal()" aria-label="ویرایش اطلاعات حساب کاربری" title="ویرایش اطلاعات حساب" class="ksc-circle-btn">
                         <i data-lucide="pencil" class="w-4 h-4"></i>
                     </button>
                 </div>
@@ -1025,15 +1025,19 @@
 
             <div id="profile-cars-list" class="space-y-3.5"></div>
         </section>
+    </div>
 
-        <!-- فرم ویرایش مشخصات فردی -->
-        <form id="profile-info-form" onsubmit="saveUserProfile(event)" class="kome-spline-form-card space-y-3">
+    <!-- ==================== مودال ویرایش اطلاعات حساب کاربری (با کلیک روی آیکون مداد پروفایل) ==================== -->
+    <div id="profile-edit-modal" class="hidden fixed inset-0 z-[85] bg-black/75 backdrop-blur-md flex items-end sm:items-center justify-center p-3" onclick="if(event.target===this) closeProfileEditModal()">
+        <form id="profile-info-form" onsubmit="saveUserProfile(event)" class="kome-spline-form-card max-w-md w-full max-h-[92vh] overflow-y-auto space-y-3 shadow-2xl">
             <div class="flex items-center justify-between border-b border-white/10 pb-2.5">
-                <h3 class="text-xs font-black text-white flex items-center gap-1.5">
+                <h3 class="text-sm font-black text-white flex items-center gap-1.5">
                     <i data-lucide="id-card" class="w-4 h-4 text-amber-400"></i>
                     اطلاعات حساب کاربری
                 </h3>
-                <span class="text-[9.5px] text-slate-400 font-semibold">قابل ویرایش در هر زمان</span>
+                <button type="button" onclick="closeProfileEditModal()" aria-label="بستن ویرایش حساب کاربری" class="w-8 h-8 rounded-full bg-slate-900/80 border border-slate-800 text-slate-400 hover:text-white flex items-center justify-center">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
             </div>
 
             <div class="grid grid-cols-1 gap-2.5">
@@ -2093,6 +2097,7 @@
         const KOME_MODAL_STACK_ORDER = [
             'profile-plate-letter-modal',
             'profile-car-modal',
+            'profile-edit-modal',
             'calendar-modal',
             'time-modal',
             'article-detail-modal',
@@ -2675,11 +2680,28 @@
                 currentCarServices = [];
                 personalLogs = [];
                 const mergedMatch = getMergedUserCars().find(c => c.token === cleanToken);
-                if (mergedMatch) {
-                    const cm = document.getElementById('car-model');
-                    if (cm) cm.innerText = mergedMatch.model;
+                const cm = document.getElementById('car-model');
+                const curKm = document.getElementById('current-km');
+                const nxtKm = document.getElementById('next-service-km');
+                const stEl = document.getElementById('car-status-text');
+                const pctEl = document.getElementById('oil-efficiency-percent');
+                const barEl = document.getElementById('oil-efficiency-bar');
+                const heroImg = document.getElementById('hero-bg-image');
+                const bCar = document.getElementById('booking-car');
+                if (cm) cm.innerText = mergedMatch?.model || 'در حال بارگذاری...';
+                if (curKm) curKm.innerText = '—';
+                if (nxtKm) nxtKm.innerText = '—';
+                if (stEl) stEl.innerText = 'در حال دریافت پرونده...';
+                if (pctEl) pctEl.innerText = '—';
+                if (barEl) barEl.style.width = '0%';
+                if (heroImg) heroImg.src = '/hero-bg.jpg';
+                if (bCar) bCar.value = mergedMatch?.model || '';
+                const featBox = document.getElementById('featured-service-container');
+                if (featBox) {
+                    featBox.innerHTML = `<div class="glass-card rounded-3xl p-6 text-center"><div class="spinner-ring mx-auto mb-3"></div><p class="text-xs text-slate-400">در حال دریافت پرونده خودروی انتخاب‌شده...</p></div>`;
                 }
-                renderOfficialServices([]);
+                const tlBox = document.getElementById('timeline-cards-container');
+                if (tlBox) tlBox.innerHTML = '';
                 renderPersonalHistory();
                 updateHeaderCarButtons();
             }
@@ -2886,7 +2908,7 @@
                                 ${s.oil_used ? `<div class="flex items-center justify-between text-[11px]"><span class="text-slate-400">روغن موتور:</span><span class="font-bold text-white">${komeEsc(s.oil_used)}</span></div>` : ''}
                                 ${partsHtml ? `<div class="flex flex-wrap gap-1.5">${partsHtml}</div>` : ''}
                                 ${s.gearbox_note ? `<div class="flex items-center justify-between text-[11px]"><span class="text-slate-400">گیربکس:</span><span class="font-bold text-slate-200">${komeEsc(s.gearbox_note)}</span></div>` : ''}
-                                ${s.technical_summary ? `<p class="text-[11px] text-slate-300 bg-slate-950/80 p-2.5 rounded-xl border border-slate-800/80 leading-relaxed">${komeEsc(s.technical_summary)}</p>` : ''}
+                                ${s.technical_summary ? `<div class="text-[11px] text-slate-300 bg-slate-950/80 p-2.5 rounded-xl border border-slate-800/80 leading-relaxed flex flex-col gap-1.5">${formatTechnicalSummaryHtml(s.technical_summary)}</div>` : ''}
                             </div>
                         </div>
                     </div>
@@ -4288,10 +4310,35 @@
             if (activeCar?.model && bCar && !bCar.value) bCar.value = activeCar.model;
         }
 
+        function parsePlateString(raw) {
+            if (!raw) return null;
+            const norm = profNormDigits(String(raw)).replace(/\s+/g, ' ').trim();
+            const m = norm.match(/^(\d{1,2})\s*([^\s\d-]+)\s*(\d{1,3})(?:\s*[-–|]?\s*(?:ایران\s*)?(\d{1,2}))?$/);
+            if (!m) return null;
+            return { p1: m[1], letter: m[2], p2: m[3], ir: m[4] || '' };
+        }
+
+        function formatTechnicalSummaryHtml(summary) {
+            if (!summary) return '';
+            const segments = String(summary).split('|').map(x => x.trim()).filter(Boolean);
+            return segments.map(seg => {
+                const pm = seg.match(/^پلاک\s*[:：]\s*(.+)$/);
+                if (pm) {
+                    const plateRaw = pm[1].trim();
+                    const parsed = parsePlateString(plateRaw);
+                    if (parsed) {
+                        return `<div class="inline-flex items-center gap-2 flex-wrap"><span class="text-slate-400">پلاک:</span>${formatPlateBadge(parsed)}</div>`;
+                    }
+                    return `<div class="inline-flex items-center gap-2 flex-wrap"><span class="text-slate-400">پلاک:</span><span dir="ltr" style="unicode-bidi:isolate;display:inline-block;" class="font-bold text-amber-300">${komeEsc(plateRaw)}</span></div>`;
+                }
+                return `<p>${komeEsc(seg)}</p>`;
+            }).join('');
+        }
+
         function formatPlateBadge(plate) {
             if (!plate || (!plate.p1 && !plate.p2 && !plate.ir)) return '';
             return `
-                <span class="plate-display-badge" title="شماره پلاک">
+                <span class="plate-display-badge" dir="ltr" title="شماره پلاک">
                     <span class="pdb-strip"></span>
                     <span class="pdb-body">
                         <span>${profEsc(plate.p1 || '--')}</span>
@@ -4442,6 +4489,31 @@
             if (window.lucide) lucide.createIcons();
         }
 
+        function openProfileEditModal() {
+            const prof = loadUserProfile();
+            const fName = document.getElementById('prof-name');
+            const fPhone = document.getElementById('prof-phone');
+            const fCity = document.getElementById('prof-city');
+            const fEmail = document.getElementById('prof-email');
+            const fNotes = document.getElementById('prof-notes');
+            if (fName) fName.value = prof.full_name || '';
+            if (fPhone) fPhone.value = prof.phone || '';
+            if (fCity) fCity.value = prof.city || '';
+            if (fEmail) fEmail.value = prof.email || '';
+            if (fNotes) fNotes.value = prof.notes || '';
+            const modal = document.getElementById('profile-edit-modal');
+            if (modal) {
+                modal.classList.remove('hidden');
+                if (typeof pushKomeModalHistory === 'function') pushKomeModalHistory('profile-edit-modal');
+            }
+            if (window.KomeSound) KomeSound.menu(true);
+            if (window.lucide) lucide.createIcons();
+            setTimeout(() => fName?.focus(), 100);
+        }
+        function closeProfileEditModal() {
+            document.getElementById('profile-edit-modal')?.classList.add('hidden');
+        }
+
         function saveUserProfile(e) {
             if (e) e.preventDefault();
             const prev = loadUserProfile();
@@ -4454,6 +4526,7 @@
                 updated_at: new Date().toISOString()
             };
             persistUserProfile(next);
+            closeProfileEditModal();
             renderUserProfilePage();
             updateHeaderCarButtons();
             const btn = document.getElementById('btn-save-profile');
@@ -4565,6 +4638,7 @@
             const idx = cars.findIndex(c => c.id === editId);
             if (idx >= 0) {
                 carObj.isActive = cars[idx].isActive;
+                if (cars[idx].token) carObj.token = cars[idx].token;
                 cars[idx] = carObj;
             } else {
                 if (cars.length === 0) carObj.isActive = true;
@@ -4581,15 +4655,48 @@
         function setActiveProfileCar(carId) {
             const cars = loadProfileCars().map(c => ({ ...c, isActive: c.id === carId }));
             persistProfileCars(cars);
-            renderUserProfilePage();
-            const chosen = cars.find(c => c.id === carId);
-            if (chosen && isValidCarToken(chosen.token) && chosen.token !== CAR_TOKEN) {
-                switchToCarToken(chosen.token, { updateUrl: true });
+            const chosen = cars.find(c => c.id === carId) || null;
+            let targetToken = (chosen && isValidCarToken(chosen.token)) ? chosen.token.trim() : null;
+
+            // Recover token from merged server list if this profile entry lost its token earlier
+            if (!targetToken && chosen && chosen.model) {
+                const normM = (m) => String(m || '').replace(/\s+/g, ' ').trim().toLowerCase();
+                const matches = getMergedUserCars().filter(mc => mc && isValidCarToken(mc.token) && (mc.id === chosen.id || normM(mc.model) === normM(chosen.model)));
+                if (matches.length === 1) {
+                    targetToken = matches[0].token.trim();
+                    const repaired = cars.map(c => c.id === carId ? { ...c, token: targetToken } : c);
+                    persistProfileCars(repaired);
+                }
+            }
+
+            if (targetToken) {
+                if (targetToken !== CAR_TOKEN || !activeCarObject) {
+                    switchToCarToken(targetToken, { updateUrl: true, silentToast: true }).then(() => {
+                        renderUserProfilePage();
+                        if (window.KomeSound) KomeSound.tab();
+                        if (window.KomeToast) KomeToast.show(`پرونده «${chosen?.model || 'خودرو'}» فعال شد.`);
+                    });
+                    return;
+                }
+                renderUserProfilePage();
+                updateHeaderCarButtons();
+                if (window.KomeSound) KomeSound.tab();
+                if (window.KomeToast) KomeToast.show(`پرونده «${chosen?.model || 'خودرو'}» فعال است.`);
                 return;
             }
+
+            // Local-only car with no server token: clear previous car's record immediately!
+            CAR_TOKEN = null;
+            activeCarObject = null;
+            currentCarServices = [];
+            personalLogs = [];
+            try { localStorage.removeItem(ACTIVE_CAR_TOKEN_KEY); } catch (e) {}
+            try { history.replaceState({ komeView: 'tab', tab: currentTab, source: currentTabSource }, '', '/'); } catch (e) {}
+            showAuthenticatedNoTokenMode();
+            renderUserProfilePage();
             updateHeaderCarButtons();
             if (window.KomeSound) KomeSound.tab();
-            if (window.KomeToast) KomeToast.show('خودروی اصلی پروفایل تغییر کرد.');
+            if (window.KomeToast) KomeToast.show(`خودروی «${chosen?.model || 'خودرو'}» انتخاب شد (برای سوابق آنلاین، همگام‌سازی کنید).`);
         }
 
         function deleteProfileCar(carIdOrToken) {
