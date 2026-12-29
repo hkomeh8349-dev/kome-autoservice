@@ -1687,7 +1687,7 @@ html[data-theme="light"] .plate-letter-chip.active { color: #78350f; }
   background: rgba(245, 158, 11, 0.08);
 }
 
-/* ==================== بنر پروفایل ثابت بالای هدر (KOME HUD Banner) ==================== */
+/* ==================== بنر پروفایل مدرن و مینیمال داخل هدر ==================== */
 body.kome-auth-active #nav-login-btn,
 body.kome-auth-active #nav-signup-btn,
 body.kome-auth-active #nav-add-car-btn,
@@ -1696,113 +1696,61 @@ body.kome-auth-active #public-visitor-cta {
   display: none !important;
 }
 
-.kome-hud-banner-wrap {
-  position: fixed;
-  top: 9px;
-  left: 0;
-  right: 0;
-  z-index: 42;
-  pointer-events: none;
-  padding: 0 12px;
-}
-
-.kome-hud-banner-inner {
-  max-width: 28rem; /* matches Tailwind max-w-md */
-  margin: 0 auto;
-  display: flex;
-  justify-content: flex-end; /* RTL: flex-end aligns to LEFT side */
-  align-items: center;
-}
-
 .kome-hud-banner {
-  pointer-events: auto;
   position: relative;
   display: none;
   align-items: center;
-  gap: 7px;
-  max-width: min(252px, calc(100vw - 112px));
-  min-height: 44px;
-  padding: 4px 5px 4px 8px;
-  border-radius: 14px;
-  border: 1.5px solid rgba(245, 158, 11, 0.85);
-  background: linear-gradient(135deg, rgba(17, 24, 39, 0.96) 0%, rgba(10, 14, 24, 0.97) 58%, rgba(30, 24, 14, 0.95) 100%);
+  gap: 8px;
+  max-width: min(244px, calc(100vw - 118px));
+  height: 40px;
+  padding: 4px 5px 4px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.13);
+  background: linear-gradient(180deg, rgba(17, 24, 39, 0.78) 0%, rgba(9, 13, 22, 0.86) 100%);
   box-shadow:
-    0 10px 26px rgba(0, 0, 0, 0.58),
-    0 0 0 1px rgba(250, 204, 21, 0.18),
-    inset 0 1px 0 rgba(254, 243, 199, 0.28),
-    inset 0 -1px 0 rgba(180, 83, 9, 0.35);
-  backdrop-filter: blur(18px) saturate(140%);
-  -webkit-backdrop-filter: blur(18px) saturate(140%);
+    0 10px 24px rgba(0, 0, 0, 0.36),
+    inset 0 1px 0 rgba(253, 230, 138, 0.24),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.32);
+  backdrop-filter: blur(22px) saturate(160%);
+  -webkit-backdrop-filter: blur(22px) saturate(160%);
   overflow: hidden;
   text-align: right;
   cursor: pointer;
-  transition: transform 0.22s var(--spring-snappy), border-color 0.22s ease, box-shadow 0.22s ease;
-  animation: kome-hud-pop 0.42s var(--spring-snappy) both;
+  transition: transform 0.2s var(--spring-snappy), border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+  animation: kome-hud-pop 0.36s var(--spring-smooth) both;
 }
 
 body.kome-auth-active .kome-hud-banner {
   display: inline-flex;
 }
 
-.kome-hud-banner::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(108deg, transparent 35%, rgba(250, 204, 21, 0.16) 50%, transparent 65%);
-  transform: translateX(-140%);
-  animation: kome-hud-sheen 6.5s ease-in-out infinite;
-  pointer-events: none;
-}
-
 .kome-hud-banner:hover {
-  border-color: #facc15;
+  border-color: rgba(245, 158, 11, 0.42);
   box-shadow:
-    0 12px 30px rgba(0, 0, 0, 0.65),
-    0 0 16px rgba(245, 158, 11, 0.26),
-    inset 0 1px 0 rgba(254, 243, 199, 0.38);
+    0 12px 28px rgba(0, 0, 0, 0.44),
+    inset 0 1px 0 rgba(253, 230, 138, 0.34);
 }
 
 .kome-hud-banner:active {
-  transform: scale(0.96);
+  transform: scale(0.97);
 }
 
 .khb-avatar {
   position: relative;
-  width: 34px;
-  height: 34px;
-  border-radius: 10px;
+  width: 30px;
+  height: 30px;
+  border-radius: 999px;
   flex-shrink: 0;
   display: flex;
   align-items: center;
   justify-content: center;
-  background: linear-gradient(145deg, #27272a 0%, #090d16 100%);
-  border: 1.5px solid #facc15;
-  box-shadow:
-    0 2px 10px rgba(245, 158, 11, 0.35),
-    inset 0 1px 0 rgba(254, 249, 195, 0.35);
-  color: #facc15;
-  font-size: 13px;
-  font-weight: 900;
+  background: linear-gradient(145deg, rgba(245, 158, 11, 0.22) 0%, rgba(217, 119, 6, 0.08) 100%);
+  border: 1px solid rgba(251, 191, 36, 0.5);
+  box-shadow: inset 0 1px 0 rgba(254, 243, 199, 0.26);
+  color: #fde68a !important;
+  font-size: 12px;
+  font-weight: 800;
   line-height: 1;
-}
-
-.khb-count-dot {
-  position: absolute;
-  top: -4px;
-  left: -4px;
-  min-width: 15px;
-  height: 15px;
-  padding: 0 3px;
-  border-radius: 999px;
-  background: linear-gradient(135deg, #facc15, #f59e0b);
-  color: #0b0f19 !important;
-  font-size: 8.5px;
-  font-weight: 900;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  border: 1.5px solid #0b1120;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
 }
 
 .khb-info {
@@ -1814,10 +1762,17 @@ body.kome-auth-active .kome-hud-banner {
   gap: 1px;
 }
 
+.khb-top-row {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+}
+
 .khb-name {
   font-size: 11px;
-  font-weight: 900;
-  color: #facc15 !important;
+  font-weight: 700;
+  color: #f8fafc !important;
   line-height: 1.25;
   white-space: nowrap;
   overflow: hidden;
@@ -1825,77 +1780,108 @@ body.kome-auth-active .kome-hud-banner {
   letter-spacing: -0.01em;
 }
 
-.khb-car {
-  font-size: 9.5px;
-  font-weight: 600;
-  color: #e2e8f0 !important;
-  line-height: 1.2;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.khb-metric {
+.khb-count-pill {
   flex-shrink: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: 3px 6px;
-  border-radius: 9px;
-  background: linear-gradient(180deg, rgba(245, 158, 11, 0.2) 0%, rgba(180, 83, 9, 0.14) 100%);
-  border: 1px solid rgba(250, 204, 21, 0.4);
-  min-width: 44px;
-}
-
-.khb-metric-val {
   display: inline-flex;
   align-items: center;
-  gap: 2px;
-  font-size: 9.5px;
-  font-weight: 900;
-  color: #fde047 !important;
-  line-height: 1.1;
+  justify-content: center;
+  min-width: 15px;
+  height: 14px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: rgba(245, 158, 11, 0.16);
+  border: 1px solid rgba(245, 158, 11, 0.32);
+  color: #fbbf24 !important;
+  font-size: 8.5px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.khb-sub-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  font-size: 9px;
+  line-height: 1.15;
   white-space: nowrap;
 }
 
-.khb-metric-lbl {
-  font-size: 7.5px;
-  font-weight: 700;
+.khb-car {
+  font-weight: 600;
+  color: #fbbf24 !important;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 96px;
+}
+
+.khb-sep {
+  width: 2.5px;
+  height: 2.5px;
+  border-radius: 999px;
+  background: rgba(148, 163, 184, 0.65);
+  flex-shrink: 0;
+}
+
+.khb-metric-inline {
+  font-weight: 600;
   color: #cbd5e1 !important;
-  line-height: 1.1;
-  margin-top: 1px;
+  font-variant-numeric: tabular-nums;
+  flex-shrink: 0;
 }
 
 .khb-chev {
   flex-shrink: 0;
-  color: #fbbf24 !important;
+  color: rgba(203, 213, 225, 0.72) !important;
   width: 13px;
   height: 13px;
-  opacity: 0.85;
+  transition: transform 0.2s ease, color 0.2s ease;
 }
 
-html[data-theme="light"] .kome-hud-banner {
-  background: linear-gradient(135deg, rgba(15, 23, 42, 0.96) 0%, rgba(10, 14, 24, 0.98) 65%, rgba(40, 29, 10, 0.96) 100%) !important;
-  border-color: #f59e0b !important;
-  box-shadow:
-    0 10px 24px rgba(15, 23, 42, 0.34),
-    0 0 0 1px rgba(250, 204, 21, 0.28),
-    inset 0 1px 0 rgba(254, 243, 199, 0.3) !important;
+.kome-hud-banner:hover .khb-chev {
+  color: #fbbf24 !important;
 }
+
+/* هماهنگی کامل با نوار هدر حالت روز */
+html[data-theme="light"] .kome-hud-banner {
+  background: rgba(255, 255, 255, 0.88) !important;
+  border: 1px solid rgba(15, 23, 42, 0.14) !important;
+  box-shadow:
+    0 8px 20px rgba(15, 23, 42, 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 0.96) !important;
+}
+html[data-theme="light"] .khb-avatar {
+  background: linear-gradient(145deg, rgba(245, 158, 11, 0.18), rgba(217, 119, 6, 0.08)) !important;
+  border-color: rgba(217, 119, 6, 0.45) !important;
+  color: #b45309 !important;
+}
+html[data-theme="light"] .khb-name { color: #0f172a !important; }
+html[data-theme="light"] .khb-car { color: #b45309 !important; }
+html[data-theme="light"] .khb-metric-inline { color: #475569 !important; }
+html[data-theme="light"] .khb-count-pill {
+  background: rgba(217, 119, 6, 0.12) !important;
+  border-color: rgba(217, 119, 6, 0.3) !important;
+  color: #92400e !important;
+}
+html[data-theme="light"] .khb-chev { color: #64748b !important; }
+
+/* کارت‌های مودال سوئیچ خودرو بدون بریدگی پلاک */
+.switch-car-plate-row .plate-display-badge {
+  height: 22px;
+  font-size: 9.5px;
+  border-radius: 6px;
+}
+.switch-car-plate-row .plate-display-badge .pdb-strip { width: 6px; }
+.switch-car-plate-row .plate-display-badge .pdb-body { padding: 0 5px; gap: 4px; }
+.switch-car-plate-row .plate-display-badge .pdb-ir { padding: 0 5px; font-size: 9px; }
 
 @keyframes kome-hud-pop {
-  0% { opacity: 0; transform: translateY(-6px) scale(0.92); }
+  0% { opacity: 0; transform: translateY(-4px) scale(0.96); }
   100% { opacity: 1; transform: translateY(0) scale(1); }
-}
-
-@keyframes kome-hud-sheen {
-  0%, 72% { transform: translateX(-140%); }
-  100% { transform: translateX(180%); }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .kome-hud-banner { animation: none; }
-  .kome-hud-banner::after { animation: none; display: none; }
 }
+
 

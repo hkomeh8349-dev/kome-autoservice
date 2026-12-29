@@ -395,8 +395,8 @@
                 </button>
             </div>
 
-            <!-- سمت چپ: دکمه‌های ورود، ثبت‌نام، افزودن خودرو و سوئیچ خودرو -->
-            <div class="flex items-center gap-1.5 pointer-events-auto">
+            <!-- سمت چپ: دکمه‌های ورود/ثبت‌نام (مهمان) یا بنر پروفایل مدرن (داخل هدر، همراه صفحه اسکرول می‌شود) -->
+            <div class="flex items-center gap-1.5 pointer-events-auto min-w-0">
                 <button id="nav-login-btn" onclick="openLoginModal()" class="lg-btn-liquid flex items-center gap-1.5 bg-slate-900/80 backdrop-blur-xl border border-slate-700/80 text-slate-200 hover:text-white px-3 py-1.5 rounded-full text-[11px] font-bold transition-all shadow-md">
                     <i data-lucide="log-in" class="w-3.5 h-3.5"></i>
                     <span>ورود</span>
@@ -416,33 +416,27 @@
                     <i data-lucide="repeat" class="w-3.5 h-3.5"></i>
                     <span>سوئیچ خودرو</span>
                 </button>
+
+                <button id="header-profile-banner" type="button" onclick="openProfileQuickSheet()" aria-label="پروفایل کاربری، سوئیچ سریع خودرو و افزودن خودرو جدید" class="kome-hud-banner">
+                    <span class="khb-avatar">
+                        <span id="khb-avatar-char">ک</span>
+                    </span>
+                    <span class="khb-info">
+                        <span class="khb-top-row">
+                            <span id="khb-name" class="khb-name">مشتری کومه</span>
+                            <span id="khb-cars-count-dot" class="khb-count-pill hidden">۲</span>
+                        </span>
+                        <span class="khb-sub-row">
+                            <span id="khb-car" class="khb-car">خودروی فعال</span>
+                            <span id="khb-sep" class="khb-sep"></span>
+                            <span id="khb-metric-num" class="khb-metric-inline" dir="ltr">—</span>
+                        </span>
+                    </span>
+                    <i data-lucide="chevron-down" class="khb-chev"></i>
+                </button>
             </div>
         </div>
     </nav>
-
-    <!-- بنر پروفایل ثابت در سمت چپ بالای هدر (الهام‌گرفته از HUD با پالت ذغالی و طلایی KOME) -->
-    <div id="header-profile-banner-wrap" class="kome-hud-banner-wrap lg-desktop-shift">
-        <div class="kome-hud-banner-inner">
-            <button id="header-profile-banner" type="button" onclick="openProfileQuickSheet()" aria-label="پروفایل کاربری، سوئیچ سریع خودرو و افزودن خودرو جدید" class="kome-hud-banner">
-                <span class="khb-avatar">
-                    <span id="khb-avatar-char">ک</span>
-                    <span id="khb-cars-count-dot" class="khb-count-dot hidden">۱</span>
-                </span>
-                <span class="khb-info">
-                    <span id="khb-name" class="khb-name">مشتری کومه</span>
-                    <span id="khb-car" class="khb-car">خودروی فعال</span>
-                </span>
-                <span class="khb-metric">
-                    <span class="khb-metric-val">
-                        <i data-lucide="gauge" class="w-2.5 h-2.5"></i>
-                        <span id="khb-metric-num">—</span>
-                    </span>
-                    <span id="khb-metric-lbl" class="khb-metric-lbl">کیلومتر</span>
-                </span>
-                <i data-lucide="chevron-down" class="khb-chev"></i>
-            </button>
-        </div>
-    </div>
 
     <!-- پس‌زمینه تیره و سایدبار شناور شیشه‌ای باز و بسته (Collapsible Glassy Sidebar) -->
     <div id="hamburger-backdrop" class="lg-sidebar-backdrop" onclick="closeHamburgerMenu()"></div>
@@ -776,7 +770,7 @@
                         </div>
                         <div>
                             <label class="block text-[10px] text-slate-400 mb-1">کیلومتر فعلی *</label>
-                            <input id="personal-km" type="number" placeholder="124500" required class="w-full bg-slate-950 border border-slate-800 text-xs rounded-xl p-2.5 text-slate-100 focus:border-amber-500 focus:outline-none">
+                            <input id="personal-km" type="text" inputmode="numeric" placeholder="۱۲۴۵۰۰" required class="w-full bg-slate-950 border border-slate-800 text-xs rounded-xl p-2.5 text-slate-100 focus:border-amber-500 focus:outline-none">
                         </div>
                     </div>
 
@@ -787,7 +781,7 @@
                                 کیلومتر تعویض بعدی *
                             </label>
                         </div>
-                        <input id="personal-next-km" type="number" required placeholder="مثلاً: ۱۶۴۰۰۰" class="w-full bg-slate-950 border border-amber-500/40 text-xs rounded-xl p-2.5 text-white focus:border-amber-400 focus:outline-none placeholder-slate-600 font-bold">
+                        <input id="personal-next-km" type="text" inputmode="numeric" required placeholder="مثلاً: ۱۶۴۰۰۰" class="w-full bg-slate-950 border border-amber-500/40 text-xs rounded-xl p-2.5 text-white focus:border-amber-400 focus:outline-none placeholder-slate-600 font-bold">
                     </div>
 
                     <div class="grid grid-cols-2 gap-2.5">
@@ -818,7 +812,7 @@
                         </div>
                         <div>
                             <label class="block text-[10px] text-slate-400 mb-1">هزینه (تومان - اختیاری)</label>
-                            <input id="personal-cost" type="number" placeholder="مثلاً: 2500000" class="w-full bg-slate-950 border border-slate-800 text-xs rounded-xl p-2.5 text-slate-100 focus:border-amber-500 focus:outline-none">
+                            <input id="personal-cost" type="text" inputmode="numeric" placeholder="مثلاً: ۲۵۰۰۰۰۰" class="w-full bg-slate-950 border border-slate-800 text-xs rounded-xl p-2.5 text-slate-100 focus:border-amber-500 focus:outline-none">
                         </div>
                     </div>
 
@@ -1636,6 +1630,60 @@
         const ACTIVE_CAR_TOKEN_KEY = 'kome_active_car_token_v1';
         const USER_PROFILE_KEY = 'kome_user_profile';
         const USER_CARS_KEY = 'kome_user_cars';
+        const DISMISSED_CAR_TOKENS_KEY = 'kome_dismissed_car_tokens_v1';
+        const DISMISSED_CAR_IDS_KEY = 'kome_dismissed_car_ids_v1';
+
+        function getDismissedCarTokens() {
+            try {
+                const raw = JSON.parse(localStorage.getItem(DISMISSED_CAR_TOKENS_KEY) || '[]');
+                return Array.isArray(raw) ? raw.filter(Boolean).map(String) : [];
+            } catch (e) { return []; }
+        }
+        function dismissCarToken(token) {
+            if (!isValidCarToken(token)) return;
+            const tok = token.trim();
+            try {
+                const set = new Set(getDismissedCarTokens());
+                set.add(tok);
+                localStorage.setItem(DISMISSED_CAR_TOKENS_KEY, JSON.stringify(Array.from(set)));
+                const saved = getSavedCarTokens().filter(x => x && x.token !== tok);
+                localStorage.setItem(SAVED_CAR_TOKENS_KEY, JSON.stringify(saved));
+                localStorage.removeItem(CAR_CACHE_PREFIX + tok);
+                if ((localStorage.getItem(ACTIVE_CAR_TOKEN_KEY) || '').trim() === tok) {
+                    localStorage.removeItem(ACTIVE_CAR_TOKEN_KEY);
+                }
+            } catch (e) {}
+            userCars = (userCars || []).filter(c => !c || c.token !== tok);
+        }
+        function restoreCarToken(token) {
+            if (!isValidCarToken(token)) return;
+            const tok = token.trim();
+            try {
+                const next = getDismissedCarTokens().filter(t => t !== tok);
+                localStorage.setItem(DISMISSED_CAR_TOKENS_KEY, JSON.stringify(next));
+            } catch (e) {}
+        }
+        function getDismissedCarIds() {
+            try {
+                const raw = JSON.parse(localStorage.getItem(DISMISSED_CAR_IDS_KEY) || '[]');
+                return Array.isArray(raw) ? raw.filter(Boolean).map(String) : [];
+            } catch (e) { return []; }
+        }
+        function dismissCarId(id) {
+            if (!id) return;
+            try {
+                const set = new Set(getDismissedCarIds());
+                set.add(String(id));
+                localStorage.setItem(DISMISSED_CAR_IDS_KEY, JSON.stringify(Array.from(set)));
+            } catch (e) {}
+        }
+        function restoreCarId(id) {
+            if (!id) return;
+            try {
+                const next = getDismissedCarIds().filter(x => x !== String(id));
+                localStorage.setItem(DISMISSED_CAR_IDS_KEY, JSON.stringify(next));
+            } catch (e) {}
+        }
 
         let CAR_TOKEN = getCarToken();
         let activeCarObject = null;
@@ -1683,6 +1731,7 @@
         function upsertSavedCarToken(entry) {
             if (!entry || !isValidCarToken(entry.token)) return;
             const token = String(entry.token).trim();
+            if (getDismissedCarTokens().includes(token)) return;
             try {
                 const list = getSavedCarTokens();
                 const idx = list.findIndex(x => x.token === token);
@@ -1700,18 +1749,20 @@
 
         function getLastActiveSavedToken() {
             try {
+                const dismissed = new Set(getDismissedCarTokens());
+                const okTok = (t) => isValidCarToken(t) && !dismissed.has(String(t).trim());
                 const active = (localStorage.getItem(ACTIVE_CAR_TOKEN_KEY) || '').trim();
-                if (isValidCarToken(active) && loadCarCache(active)) return active;
-                const saved = getSavedCarTokens();
+                if (okTok(active) && loadCarCache(active)) return active;
+                const saved = getSavedCarTokens().filter(x => x && okTok(x.token));
                 for (let i = 0; i < saved.length; i++) {
                     if (loadCarCache(saved[i].token)) return saved[i].token;
                 }
                 const profCars = readStoredProfileCars();
-                const activeProfCar = profCars.find(c => c && c.isActive && isValidCarToken(c.token));
+                const activeProfCar = profCars.find(c => c && c.isActive && okTok(c.token));
                 if (activeProfCar) return activeProfCar.token.trim();
-                const anyProfTokenCar = profCars.find(c => c && isValidCarToken(c.token));
+                const anyProfTokenCar = profCars.find(c => c && okTok(c.token));
                 if (anyProfTokenCar) return anyProfTokenCar.token.trim();
-                if (isValidCarToken(active)) return active;
+                if (okTok(active)) return active;
                 return saved[0]?.token || null;
             } catch (e) { return null; }
         }
@@ -1765,15 +1816,25 @@
             }
             if (profChanged) writeStoredProfile(prof);
 
-            const cars = readStoredProfileCars();
+            const dismissedToks = new Set(getDismissedCarTokens());
+            const dismissedIds = new Set(getDismissedCarIds());
+            const cars = readStoredProfileCars().filter(c => {
+                if (!c) return false;
+                if (c.token && dismissedToks.has(String(c.token).trim())) return false;
+                if (c.id && dismissedIds.has(String(c.id))) return false;
+                return true;
+            });
+            const origCarsLen = readStoredProfileCars().length;
             const normModel = (m) => String(m || '').replace(/\s+/g, ' ').trim().toLowerCase();
-            let carsChanged = false;
+            let carsChanged = (cars.length !== origCarsLen);
 
             const mergeEntry = (entry, isCurrentActive) => {
                 if (!entry) return;
                 const eToken = isValidCarToken(entry.token) ? entry.token.trim() : '';
+                if (eToken && dismissedToks.has(eToken)) return;
                 const eModel = String(entry.model || '').trim();
                 const srvId = entry.id ? ('SRV-' + entry.id) : '';
+                if (srvId && dismissedIds.has(srvId)) return;
                 let idx = -1;
                 if (eToken) idx = cars.findIndex(c => c && c.token === eToken);
                 if (idx === -1 && srvId) idx = cars.findIndex(c => c && c.id === srvId);
@@ -1833,11 +1894,14 @@
 
         function getCustomerAuthState() {
             const profile = readStoredProfile();
-            const savedTokens = getSavedCarTokens();
-            const profileCars = readStoredProfileCars();
-            const hasActiveToken = isValidCarToken(CAR_TOKEN);
+            const dismissedToks = new Set(getDismissedCarTokens());
+            const dismissedIds = new Set(getDismissedCarIds());
+            const savedTokens = getSavedCarTokens().filter(x => x && !dismissedToks.has(x.token));
+            const profileCars = readStoredProfileCars().filter(c => c && !(c.token && dismissedToks.has(c.token)) && !(c.id && dismissedIds.has(String(c.id))));
+            const hasActiveToken = isValidCarToken(CAR_TOKEN) && !dismissedToks.has(CAR_TOKEN.trim());
             const hasPhone = !!(profile.phone && normAsciiDigits(profile.phone).replace(/\D/g, '').length >= 9);
-            const hasLoggedInCustomer = hasPhone || savedTokens.length > 0 || !!activeCarObject || (Array.isArray(userCars) && userCars.length > 0) || profileCars.some(c => c && isValidCarToken(c.token));
+            const activeUserCars = (Array.isArray(userCars) ? userCars : []).filter(c => c && isValidCarToken(c.token) && !dismissedToks.has(c.token.trim()));
+            const hasLoggedInCustomer = hasPhone || savedTokens.length > 0 || !!activeCarObject || activeUserCars.length > 0 || profileCars.some(c => c && isValidCarToken(c.token));
             const hasLocalCars = profileCars.length > 0;
             return {
                 profile,
@@ -1853,7 +1917,9 @@
         function getMergedUserCars() {
             const byToken = new Map();
             const result = [];
-            const profCars = readStoredProfileCars();
+            const dismissedToks = new Set(getDismissedCarTokens());
+            const dismissedIds = new Set(getDismissedCarIds());
+            const profCars = readStoredProfileCars().filter(c => c && !(c.token && dismissedToks.has(String(c.token).trim())) && !(c.id && dismissedIds.has(String(c.id))));
             const normModel = (m) => String(m || '').replace(/\s+/g, ' ').trim().toLowerCase();
 
             const findProfByTokenOrModel = (tok, model) => {
@@ -1870,6 +1936,7 @@
             const addTokenCar = (raw) => {
                 if (!raw || !isValidCarToken(raw.token)) return;
                 const tok = raw.token.trim();
+                if (dismissedToks.has(tok)) return;
                 const cached = loadCarCache(tok);
                 const profMatch = findProfByTokenOrModel(tok, raw.model || cached?.car?.model);
                 const kmVal = (tok === CAR_TOKEN && activeCarObject && activeCarObject.current_km != null)
@@ -1883,6 +1950,8 @@
                         model: modelVal,
                         plate: profMatch?.plate || cached?.car?.plate || null,
                         km: Number.isFinite(kmVal) ? kmVal : null,
+                        logsCount: Array.isArray(cached?.personalLogs) ? cached.personalLogs.length : 0,
+                        svcsCount: Array.isArray(cached?.services) ? cached.services.length : 0,
                         isLocalOnly: false
                     };
                     byToken.set(tok, item);
@@ -1952,23 +2021,26 @@
             const avChar = document.getElementById('khb-avatar-char');
             const nameEl = document.getElementById('khb-name');
             const carEl = document.getElementById('khb-car');
+            const sepEl = document.getElementById('khb-sep');
             const metricNum = document.getElementById('khb-metric-num');
-            const metricLbl = document.getElementById('khb-metric-lbl');
             const countDot = document.getElementById('khb-cars-count-dot');
 
             if (avChar) avChar.textContent = displayName.charAt(0) || 'ک';
             if (nameEl) nameEl.textContent = displayName;
             if (carEl) carEl.textContent = displayCar;
-            if (metricNum && metricLbl) {
+            if (metricNum) {
                 if (Number.isFinite(rawKm) && rawKm > 0) {
-                    metricNum.textContent = rawKm.toLocaleString('fa-IR');
-                    metricLbl.textContent = 'کیلومتر';
+                    metricNum.textContent = `${rawKm.toLocaleString('fa-IR')} km`;
+                    metricNum.style.display = '';
+                    if (sepEl) sepEl.style.display = '';
                 } else if (svcCount > 0) {
-                    metricNum.textContent = svcCount.toLocaleString('fa-IR');
-                    metricLbl.textContent = 'سرویس';
+                    metricNum.textContent = `${svcCount.toLocaleString('fa-IR')} سرویس`;
+                    metricNum.style.display = '';
+                    if (sepEl) sepEl.style.display = '';
                 } else {
-                    metricNum.textContent = '۰';
-                    metricLbl.textContent = 'کیلومتر';
+                    metricNum.textContent = '';
+                    metricNum.style.display = 'none';
+                    if (sepEl) sepEl.style.display = 'none';
                 }
             }
             if (countDot) {
@@ -2676,28 +2748,47 @@
             const profCars = readStoredProfileCars();
             const activeLocal = profCars.find(c => c && c.isActive);
 
+            const modelCounts = {};
+            list.forEach(c => {
+                const k = String(c.model || '').replace(/\s+/g, ' ').trim().toLowerCase();
+                modelCounts[k] = (modelCounts[k] || 0) + 1;
+            });
+
             container.innerHTML = list.map((c, idx) => {
                 const isAct = c.token ? (c.token === CAR_TOKEN) : (!CAR_TOKEN && activeLocal && activeLocal.id === c.id);
-                const kmTxt = (c.km != null && Number.isFinite(Number(c.km)) && Number(c.km) > 0)
-                    ? `${Number(c.km).toLocaleString('fa-IR')} کیلومتر`
-                    : (c.isLocalOnly ? 'ثبت محلی (بدون لینک سرور)' : 'مشاهده پرونده');
+                const k = String(c.model || '').replace(/\s+/g, ' ').trim().toLowerCase();
+                const isDup = modelCounts[k] > 1;
+                const shortCode = c.token ? c.token.slice(-4).toUpperCase() : '';
+                const parts = [];
+                if (c.km != null && Number.isFinite(Number(c.km)) && Number(c.km) > 0) parts.push(`${Number(c.km).toLocaleString('fa-IR')} کیلومتر`);
+                else if (c.isLocalOnly) parts.push('ثبت محلی');
+                else parts.push(c.svcsCount > 0 ? `${c.svcsCount.toLocaleString('fa-IR')} سرویس` : 'بدون سرویس');
+                if (c.logsCount > 0) parts.push(`${c.logsCount.toLocaleString('fa-IR')} یادداشت`);
+                if (isDup && shortCode) parts.push(`#${shortCode}`);
+                const metaTxt = parts.join(' • ');
                 const plateHtml = (c.plate && typeof formatPlateBadge === 'function') ? formatPlateBadge(c.plate) : '';
+
                 return `
-                <button type="button" data-switch-idx="${idx}" class="w-full flex items-center justify-between gap-2 bg-slate-950 border p-3 rounded-2xl hover:border-amber-500/60 transition-all text-right ${isAct ? 'border-amber-400 bg-amber-500/10 shadow-md shadow-amber-500/10' : 'border-slate-800'}">
-                    <div class="flex items-center gap-2.5 min-w-0 flex-1">
-                        <div class="w-8 h-8 rounded-xl ${isAct ? 'bg-amber-500 text-slate-950' : 'bg-amber-500/10 text-amber-400 border border-amber-500/25'} flex items-center justify-center shrink-0">
-                            <i data-lucide="car" class="w-4 h-4"></i>
-                        </div>
-                        <div class="min-w-0 flex-1">
-                            <div class="text-xs font-black text-white truncate">${komeEsc(c.model || 'خودرو')}</div>
-                            <div class="text-[10px] text-slate-400 truncate mt-0.5">${komeEsc(kmTxt)}</div>
+                <div class="w-full bg-slate-950/95 border p-2.5 rounded-2xl transition-all ${isAct ? 'border-amber-400/75 bg-amber-500/8 shadow-md shadow-amber-500/10' : 'border-slate-800 hover:border-slate-700'}">
+                    <div class="flex items-center gap-2">
+                        <button type="button" data-switch-idx="${idx}" class="flex-1 min-w-0 flex items-center gap-2.5 text-right">
+                            <div class="w-8 h-8 rounded-xl ${isAct ? 'bg-amber-500 text-slate-950' : 'bg-white/5 text-amber-400 border border-white/10'} flex items-center justify-center shrink-0">
+                                <i data-lucide="car" class="w-4 h-4"></i>
+                            </div>
+                            <div class="min-w-0 flex-1">
+                                <div class="text-xs font-bold text-white truncate">${komeEsc(c.model || 'خودرو')}</div>
+                                <div class="text-[10px] text-slate-400 truncate mt-0.5">${komeEsc(metaTxt)}</div>
+                            </div>
+                        </button>
+                        <div class="flex items-center gap-1.5 shrink-0">
+                            <button type="button" data-switch-idx="${idx}" class="text-[9.5px] font-bold px-2 py-1 rounded-full ${isAct ? 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/35' : 'bg-amber-500/10 text-amber-300 border border-amber-500/25 hover:bg-amber-500/20'}">${isAct ? 'فعال ✓' : 'انتخاب'}</button>
+                            <button type="button" data-delete-idx="${idx}" aria-label="حذف خودرو" title="حذف از لیست" class="w-7 h-7 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/20 text-rose-400 flex items-center justify-center transition-colors">
+                                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                            </button>
                         </div>
                     </div>
-                    <div class="flex items-center gap-1.5 shrink-0">
-                        ${plateHtml}
-                        <span class="text-[9.5px] font-black px-2 py-1 rounded-full ${isAct ? 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/35' : 'bg-amber-500/10 text-amber-300 border border-amber-500/25'}">${isAct ? 'فعال ✓' : 'انتخاب'}</span>
-                    </div>
-                </button>`;
+                    ${plateHtml ? `<div class="switch-car-plate-row mt-2 pr-10 flex items-center">${plateHtml}</div>` : ''}
+                </div>`;
             }).join('');
 
             container.querySelectorAll('[data-switch-idx]').forEach(btn => {
@@ -2709,6 +2800,16 @@
                     } else if (picked.id && typeof setActiveProfileCar === 'function') {
                         setActiveProfileCar(picked.id);
                         closeModal('switch-car-modal');
+                    }
+                });
+            });
+            container.querySelectorAll('[data-delete-idx]').forEach(btn => {
+                btn.addEventListener('click', (ev) => {
+                    ev.stopPropagation();
+                    const picked = list[Number(btn.dataset.deleteIdx)];
+                    if (!picked) return;
+                    if (typeof deleteProfileCar === 'function') {
+                        deleteProfileCar(picked.token || picked.id);
                     }
                 });
             });
@@ -2910,6 +3011,8 @@
                 ensureCatalogLoaded().then(() => renderCategoriesPage());
             } else if (tabName === 'articles' && typeof renderSiteArticles === 'function') {
                 renderSiteArticles();
+            } else if (tabName === 'notebook' && typeof renderPersonalHistory === 'function') {
+                renderPersonalHistory();
             } else if (tabName === 'services' && typeof renderServicesPage === 'function') {
                 renderServicesPage();
             } else if (tabName === 'profile' && typeof renderUserProfilePage === 'function') {
@@ -3020,12 +3123,30 @@
                 });
                 const data = await res.json();
                 if (!res.ok) throw new Error(data.error || 'خطا در ثبت اطلاعات');
-                personalLogs.unshift(data.log);
-                if (CAR_TOKEN && activeCarObject) {
-                    saveCarCache(CAR_TOKEN, { car: activeCarObject, services: currentCarServices, personalLogs, userCars });
+                const savedEntry = (data && data.log && typeof data.log === 'object') ? data.log : {
+                    id: 'PLOG-' + Date.now(),
+                    part_name: payload.part_name,
+                    log_date: payload.log_date,
+                    km_at_log: Number(payload.km_at_log) || 0,
+                    next_km: Number(payload.next_km) || 0,
+                    status: payload.status,
+                    cost: payload.cost ? Number(payload.cost) : null,
+                    notes: payload.notes
+                };
+                personalLogs.unshift(savedEntry);
+                if (CAR_TOKEN) {
+                    const carSnap = activeCarObject || { id: 'TEMP', model: document.getElementById('car-model')?.innerText || 'خودرو', current_km: Number(payload.km_at_log) || 0 };
+                    saveCarCache(CAR_TOKEN, { car: carSnap, services: currentCarServices, personalLogs, userCars });
                 }
                 renderPersonalHistory();
                 document.getElementById('personal-service-form').reset();
+                const trigLabel = document.getElementById('status-trigger-label');
+                const hiddenStatus = document.getElementById('personal-status');
+                if (hiddenStatus) hiddenStatus.value = '🟢 تعویض شد';
+                if (trigLabel) trigLabel.innerHTML = '<span class="status-dot" style="background:#10b981;color:#10b981"></span> تعویض شد';
+                if (window.KomeSound) KomeSound.save();
+                komeNotify(`«${savedEntry.part_name}» در دفترچه شخصی ثبت شد ✓`, 'success');
+                document.getElementById('personal-history-container')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
             } catch (err) {
                 errText.innerText = err.message;
                 errBox.classList.remove('hidden');
@@ -3039,7 +3160,16 @@
             if (badge) badge.innerText = `${personalLogs.length.toLocaleString('fa-IR')} مورد`;
             if (!container) return;
             if (!Array.isArray(personalLogs) || personalLogs.length === 0) {
-                container.innerHTML = `<p class="text-center text-[11px] text-slate-500 py-6">هنوز موردی در دفترچه شخصی ثبت نکرده‌اید.</p>`;
+                const otherWithLogs = getMergedUserCars().filter(c => c && c.token && c.token !== CAR_TOKEN && c.logsCount > 0);
+                const hintHtml = otherWithLogs.length > 0
+                    ? `<div class="mt-3 bg-amber-500/10 border border-amber-500/30 rounded-xl p-3 space-y-2 text-center">
+                        <p class="text-[11px] text-amber-300 font-bold">در خودروی دیگری از پرونده شما یادداشت ثبت شده است:</p>
+                        <div class="flex flex-wrap justify-center gap-1.5">
+                            ${otherWithLogs.map(o => `<button type="button" onclick="switchToCarToken('${komeEsc(o.token)}', { updateUrl: true })" class="bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 text-amber-200 px-3 py-1 rounded-lg text-[10px] font-black">${komeEsc(o.model)} (${o.logsCount.toLocaleString('fa-IR')} مورد)</button>`).join('')}
+                        </div>
+                    </div>`
+                    : '';
+                container.innerHTML = `<p class="text-center text-[11px] text-slate-500 py-6">هنوز موردی برای خودروی فعال در دفترچه شخصی ثبت نشده است.</p>${hintHtml}`;
                 return;
             }
             container.innerHTML = personalLogs.map((log, idx) => {
@@ -4156,7 +4286,13 @@
             try { localStorage.setItem(USER_PROFILE_KEY, JSON.stringify(p)); } catch (e) {}
         }
         function loadProfileCars() {
-            try { const arr = JSON.parse(localStorage.getItem(USER_CARS_KEY)); return Array.isArray(arr) ? arr : []; } catch (e) { return []; }
+            try {
+                const arr = JSON.parse(localStorage.getItem(USER_CARS_KEY));
+                if (!Array.isArray(arr)) return [];
+                const dTok = new Set(getDismissedCarTokens());
+                const dId = new Set(getDismissedCarIds());
+                return arr.filter(c => c && !(c.token && dTok.has(String(c.token).trim())) && !(c.id && dId.has(String(c.id))));
+            } catch (e) { return []; }
         }
         function persistProfileCars(cars) {
             try { localStorage.setItem(USER_CARS_KEY, JSON.stringify(cars)); } catch (e) {}
@@ -4448,23 +4584,78 @@
             if (window.KomeToast) KomeToast.show('خودروی اصلی پروفایل تغییر کرد.');
         }
 
-        function deleteProfileCar(carId) {
+        function deleteProfileCar(carIdOrToken) {
             const cars = loadProfileCars();
-            const idx = cars.findIndex(c => c.id === carId);
-            if (idx < 0) return;
-            const [removed] = cars.splice(idx, 1);
-            if (removed.isActive && cars.length > 0) cars[0].isActive = true;
-            persistProfileCars(cars);
+            const merged = getMergedUserCars();
+            let idx = cars.findIndex(c => c && (c.id === carIdOrToken || (c.token && c.token === carIdOrToken)));
+            let removed = idx >= 0 ? cars[idx] : null;
+            const mergedMatch = merged.find(c => c && (c.id === carIdOrToken || (c.token && c.token === carIdOrToken))) || null;
+
+            const removedToken = (removed && isValidCarToken(removed.token))
+                ? removed.token.trim()
+                : ((mergedMatch && isValidCarToken(mergedMatch.token)) ? mergedMatch.token.trim() : null);
+            const removedId = removed?.id || mergedMatch?.id || String(carIdOrToken);
+            const removedModel = removed?.model || mergedMatch?.model || 'خودرو';
+            if (!removed && !removedToken) return;
+
+            const cachedBackup = removedToken ? loadCarCache(removedToken) : null;
+            const savedBackup = removedToken ? getSavedCarTokens().find(x => x.token === removedToken) : null;
+            const wasActiveToken = !!(removedToken && removedToken === CAR_TOKEN);
+
+            if (idx >= 0) {
+                cars.splice(idx, 1);
+                if (removed.isActive && cars.length > 0) cars[0].isActive = true;
+                persistProfileCars(cars);
+            }
+            if (removedToken) dismissCarToken(removedToken);
+            if (removedId) dismissCarId(removedId);
+
+            if (wasActiveToken) {
+                CAR_TOKEN = null;
+                activeCarObject = null;
+                currentCarServices = [];
+                personalLogs = [];
+                const nextCar = getMergedUserCars().find(c => c && isValidCarToken(c.token));
+                if (nextCar) {
+                    switchToCarToken(nextCar.token, { updateUrl: true, closeSwitcher: false, silentToast: true });
+                } else {
+                    try { history.replaceState({ komeView: 'tab', tab: currentTab, source: currentTabSource }, '', '/'); } catch (e) {}
+                    if (getCustomerAuthState().isAuthenticated) showAuthenticatedNoTokenMode();
+                    else showPublicVisitorMode();
+                }
+            }
+
             renderUserProfilePage();
             updateHeaderCarButtons();
+            if (typeof openProfileQuickSheet === 'function' && !document.getElementById('switch-car-modal')?.classList.contains('hidden')) {
+                const rem = getMergedUserCars();
+                if (rem.length === 0) closeModal('switch-car-modal');
+                else openProfileQuickSheet();
+            }
+
             if (window.KomeToast) {
-                KomeToast.show(`خودروی «${removed.model}» حذف شد.`, {
+                KomeToast.show(`خودروی «${removedModel}» حذف شد.`, {
                     undoLabel: 'بازگردانی',
                     onUndo: () => {
-                        const curr = loadProfileCars();
-                        curr.splice(Math.min(idx, curr.length), 0, removed);
-                        persistProfileCars(curr);
+                        if (removedToken) {
+                            restoreCarToken(removedToken);
+                            if (cachedBackup) saveCarCache(removedToken, cachedBackup);
+                            else if (savedBackup) upsertSavedCarToken(savedBackup);
+                            if (!userCars.some(c => c && c.token === removedToken)) {
+                                userCars.push({ token: removedToken, model: removedModel });
+                            }
+                        }
+                        if (removedId) restoreCarId(removedId);
+                        if (removed) {
+                            const curr = loadProfileCars();
+                            curr.splice(Math.min(Math.max(idx, 0), curr.length), 0, removed);
+                            persistProfileCars(curr);
+                        }
                         renderUserProfilePage();
+                        updateHeaderCarButtons();
+                        if (wasActiveToken && removedToken) {
+                            switchToCarToken(removedToken, { updateUrl: true, closeSwitcher: false, silentToast: true });
+                        }
                     }
                 });
             }
