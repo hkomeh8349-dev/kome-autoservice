@@ -954,13 +954,19 @@
 
             <!-- تصویر محصول -->
             <div>
-                <label class="block text-[9px] text-slate-400 mb-1">تصویر شاخص محصول</label>
-                <div class="img-upload-box" onclick="document.getElementById('prd-img-file').click()">
+                <label class="block text-[9px] text-slate-400 mb-1">تصویر شاخص محصول (آپلود در Supabase Storage)</label>
+                <div id="prd-img-upload-box" class="img-upload-box" onclick="if(!isUploadingProductImage) document.getElementById('prd-img-file').click()">
                     <i data-lucide="upload-cloud" class="w-5 h-5 text-amber-500 mx-auto mb-1"></i>
-                    <span class="text-[11px] text-amber-400 font-bold block">انتخاب و آپلود تصویر</span>
+                    <span id="prd-img-upload-label" class="text-[11px] text-amber-400 font-bold block">انتخاب و آپلود تصویر</span>
+                    <span class="text-[9px] text-slate-500 block mt-0.5">JPG, PNG, WebP یا GIF — حداکثر ۵ مگابایت</span>
                 </div>
-                <input type="file" id="prd-img-file" accept="image/*" class="hidden" onchange="handleProductImageUpload(this)">
-                <input id="prd-image-url" placeholder="یا آدرس اینترنتی تصویر..." class="mt-1.5 w-full bg-slate-950 border border-slate-800 text-[10px] rounded-lg p-2 text-slate-400 focus:outline-none">
+                <input type="file" id="prd-img-file" accept="image/jpeg,image/png,image/webp,image/gif" class="hidden" onchange="handleProductImageUpload(this)">
+                <div id="prd-image-preview-wrap" class="hidden mt-2 flex items-center gap-2 bg-slate-950/70 border border-slate-800 rounded-xl p-1.5">
+                    <img id="prd-image-preview" src="" alt="پیش‌نمایش تصویر محصول" class="w-12 h-12 rounded-lg object-contain bg-white shrink-0">
+                    <span class="text-[9px] text-emerald-400 font-bold truncate flex-1">تصویر آماده ذخیره است</span>
+                    <button type="button" onclick="clearProductImageField()" class="text-[9px] text-rose-400 hover:text-rose-300 font-bold px-2 py-1 rounded-lg bg-rose-500/10">حذف</button>
+                </div>
+                <input id="prd-image-url" dir="ltr" oninput="syncProductImagePreview()" placeholder="یا لینک عمومی تصویر (https://...)..." class="mt-1.5 w-full bg-slate-950 border border-slate-800 text-[10px] rounded-lg p-2 text-slate-400 focus:outline-none">
             </div>
 
             <!-- مارکت‌پلیس‌ها -->
@@ -1018,13 +1024,19 @@
         </div>
 
         <div>
-            <label class="block text-[10px] text-slate-400 mb-1">تصویر شاخص یا اسلاید NotebookLM</label>
-            <div class="img-upload-box" onclick="document.getElementById('art-img-file').click()">
+            <label class="block text-[10px] text-slate-400 mb-1">تصویر شاخص یا اسلاید NotebookLM (آپلود در Supabase Storage)</label>
+            <div id="art-img-upload-box" class="img-upload-box" onclick="if(!isUploadingArticleImage) document.getElementById('art-img-file').click()">
                 <i data-lucide="image" class="w-5 h-5 text-amber-500 mx-auto mb-1"></i>
-                <span class="text-[11px] text-amber-400 font-bold block">انتخاب تصویر مقاله</span>
+                <span id="art-img-upload-label" class="text-[11px] text-amber-400 font-bold block">انتخاب و آپلود تصویر مقاله</span>
+                <span class="text-[9px] text-slate-500 block mt-0.5">JPG, PNG, WebP یا GIF — حداکثر ۵ مگابایت</span>
             </div>
-            <input type="file" id="art-img-file" accept="image/*" class="hidden" onchange="handleArticleImageUpload(this)">
-            <input id="art-image-url" placeholder="آدرس تصویر..." class="mt-1.5 w-full bg-slate-950 border border-slate-800 text-[10px] rounded-lg p-2 text-slate-400 focus:outline-none">
+            <input type="file" id="art-img-file" accept="image/jpeg,image/png,image/webp,image/gif" class="hidden" onchange="handleArticleImageUpload(this)">
+            <div id="art-image-preview-wrap" class="hidden mt-2 flex items-center gap-2 bg-slate-950/70 border border-slate-800 rounded-xl p-1.5">
+                <img id="art-image-preview" src="" alt="پیش‌نمایش تصویر مقاله" class="w-12 h-12 rounded-lg object-cover bg-slate-900 shrink-0">
+                <span class="text-[9px] text-emerald-400 font-bold truncate flex-1">تصویر آماده انتشار است</span>
+                <button type="button" onclick="clearArticleImageField()" class="text-[9px] text-rose-400 hover:text-rose-300 font-bold px-2 py-1 rounded-lg bg-rose-500/10">حذف</button>
+            </div>
+            <input id="art-image-url" dir="ltr" oninput="syncArticleImagePreview()" placeholder="یا لینک عمومی تصویر (https://...)..." class="mt-1.5 w-full bg-slate-950 border border-slate-800 text-[10px] rounded-lg p-2 text-slate-400 focus:outline-none">
         </div>
         <div>
             <label class="block text-[10px] text-slate-400 mb-1">متن مقاله و نکات کلیدی *</label>
@@ -2174,6 +2186,7 @@ function startProductCreationFlow(){
     if(stockEl) stockEl.value = '0';
     document.getElementById('prd-profit-display').innerText = '۰ تومان';
     document.getElementById('prd-margin-display').innerText = '۰٪';
+    syncProductImagePreview();
     onProductCategoryFlowChange();
     openModal('product-modal');
 }
@@ -2207,6 +2220,7 @@ function editProduct(id){
     document.getElementById('prd-stock').value = p.stock ?? 0;
     document.getElementById('prd-image-url').value = p.image_url || '';
     document.getElementById('prd-description').value = p.description || '';
+    syncProductImagePreview();
     calculateProductMargins();
     onProductCategoryFlowChange();
     openModal('product-modal');
@@ -2232,19 +2246,173 @@ function calculateProductMargins(){
     document.getElementById('prd-margin-display').innerText = (sell > 0 && margin > 0) ? faNum(margin) + '٪' : '—';
 }
 
-function handleProductImageUpload(input){
-    if(!input.files || !input.files[0]) return;
-    const reader = new FileReader();
-    reader.onload = function(e){
-        document.getElementById('prd-image-url').value = e.target.result;
-        showToast('تصویر شاخص بارگذاری شد.');
-    };
-    reader.readAsDataURL(input.files[0]);
+const KOME_MEDIA_BUCKET = 'kome-media';
+const KOME_IMAGE_MAX_BYTES = 5 * 1024 * 1024;
+const KOME_IMAGE_MIME_EXT = {
+    'image/jpeg': 'jpg',
+    'image/png': 'png',
+    'image/webp': 'webp',
+    'image/gif': 'gif'
+};
+let isUploadingProductImage = false;
+let isUploadingArticleImage = false;
+
+function syncMediaImagePreview(urlInputId, wrapId, imgId){
+    const urlInput = document.getElementById(urlInputId);
+    const wrap = document.getElementById(wrapId);
+    const img = document.getElementById(imgId);
+    if(!wrap || !img || !urlInput) return;
+    const url = urlInput.value.trim();
+    const isValid = /^https?:\/\//i.test(url) || url.startsWith('/');
+    if(isValid){
+        img.src = url;
+        wrap.classList.remove('hidden');
+    } else {
+        img.removeAttribute('src');
+        wrap.classList.add('hidden');
+    }
+}
+
+function clearMediaImageField(urlInputId, fileInputId, wrapId, imgId){
+    const urlInput = document.getElementById(urlInputId);
+    const fileInput = document.getElementById(fileInputId);
+    if(urlInput) urlInput.value = '';
+    if(fileInput) fileInput.value = '';
+    syncMediaImagePreview(urlInputId, wrapId, imgId);
+}
+
+function syncProductImagePreview(){
+    syncMediaImagePreview('prd-image-url', 'prd-image-preview-wrap', 'prd-image-preview');
+}
+
+function clearProductImageField(){
+    clearMediaImageField('prd-image-url', 'prd-img-file', 'prd-image-preview-wrap', 'prd-image-preview');
+}
+
+function syncArticleImagePreview(){
+    syncMediaImagePreview('art-image-url', 'art-image-preview-wrap', 'art-image-preview');
+}
+
+function clearArticleImageField(){
+    clearMediaImageField('art-image-url', 'art-img-file', 'art-image-preview-wrap', 'art-image-preview');
+}
+
+function generateUploadSuffix(){
+    try {
+        const bytes = new Uint8Array(4);
+        crypto.getRandomValues(bytes);
+        return Array.from(bytes, b => b.toString(16).padStart(2, '0')).join('');
+    } catch(e){
+        return Math.random().toString(16).slice(2, 10);
+    }
+}
+
+async function uploadKomeMediaImage(input, opts){
+    const file = input && input.files && input.files[0];
+    if(!file) return;
+
+    if(isDemoMode){
+        showToast('حالت دمو فقط خواندنی است. برای آپلود تصویر با حساب ادمین وارد شوید.', 'error');
+        input.value = '';
+        return;
+    }
+
+    const ext = KOME_IMAGE_MIME_EXT[file.type];
+    if(!ext){
+        showToast('⚠️ فرمت تصویر مجاز نیست. فقط JPG، PNG، WebP یا GIF مجاز است.', 'error');
+        input.value = '';
+        return;
+    }
+    if(file.size > KOME_IMAGE_MAX_BYTES){
+        showToast('⚠️ حجم تصویر نباید بیشتر از ۵ مگابایت باشد.', 'error');
+        input.value = '';
+        return;
+    }
+
+    const { data: { session } } = await supaClient.auth.getSession();
+    if(!session){
+        showToast('نشست ادمین معتبر نیست. لطفاً دوباره وارد شوید.', 'error');
+        input.value = '';
+        return;
+    }
+
+    const safeSlug = String(opts.rawId || 'new').trim().toLowerCase().replace(/[^a-z0-9_-]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40) || opts.defaultSlug;
+    const filePath = `${opts.folder}/${safeSlug}-${Date.now()}-${generateUploadSuffix()}.${ext}`;
+
+    const uploadBox = document.getElementById(opts.uploadBoxId);
+    const uploadLabel = document.getElementById(opts.uploadLabelId);
+    const saveBtn = document.getElementById(opts.saveBtnId);
+    const prevLabel = uploadLabel ? uploadLabel.innerHTML : 'انتخاب و آپلود تصویر';
+
+    opts.setBusy(true);
+    input.disabled = true;
+    if(saveBtn) saveBtn.disabled = true;
+    if(uploadBox) uploadBox.classList.add('opacity-70', 'pointer-events-none');
+    if(uploadLabel) uploadLabel.innerHTML = '<span class="spinner-ring align-middle ml-1"></span> در حال آپلود تصویر...';
+
+    try {
+        const { error: uploadError } = await supaClient.storage
+            .from(KOME_MEDIA_BUCKET)
+            .upload(filePath, file, {
+                contentType: file.type,
+                cacheControl: '31536000',
+                upsert: false
+            });
+
+        if(uploadError){
+            showToast(`⚠️ خطا در آپلود تصویر در Storage: ${uploadError.message || 'دسترسی مجاز نیست'}`, 'error');
+            return;
+        }
+
+        const { data: pubData } = supaClient.storage
+            .from(KOME_MEDIA_BUCKET)
+            .getPublicUrl(filePath);
+
+        const publicUrl = pubData && pubData.publicUrl ? pubData.publicUrl.trim() : '';
+        if(!publicUrl){
+            showToast('⚠️ تصویر آپلود شد اما دریافت لینک عمومی ناموفق بود.', 'error');
+            return;
+        }
+
+        document.getElementById(opts.urlInputId).value = publicUrl;
+        opts.onPreview();
+        showToast(opts.successMsg);
+    } catch(e){
+        showToast(`⚠️ خطا در ارتباط با Supabase Storage: ${e.message || 'خطای نامشخص'}`, 'error');
+    } finally {
+        opts.setBusy(false);
+        input.disabled = false;
+        input.value = '';
+        if(saveBtn) saveBtn.disabled = false;
+        if(uploadBox) uploadBox.classList.remove('opacity-70', 'pointer-events-none');
+        if(uploadLabel) uploadLabel.innerHTML = prevLabel;
+        if(window.lucide) lucide.createIcons();
+    }
+}
+
+async function handleProductImageUpload(input){
+    const rawId = document.getElementById('prd-edit-id')?.value || document.getElementById('prd-sku')?.value || 'new';
+    await uploadKomeMediaImage(input, {
+        folder: 'products',
+        defaultSlug: 'product',
+        rawId,
+        urlInputId: 'prd-image-url',
+        uploadBoxId: 'prd-img-upload-box',
+        uploadLabelId: 'prd-img-upload-label',
+        saveBtnId: 'prd-save-btn',
+        onPreview: syncProductImagePreview,
+        setBusy: (busy) => { isUploadingProductImage = busy; },
+        successMsg: 'تصویر محصول در Supabase Storage آپلود شد. برای ثبت نهایی، ذخیره محصول را بزنید.'
+    });
 }
 
 async function saveProductAdvanced(){
     if(isDemoMode){
         showToast('حالت دمو فقط خواندنی است. برای ثبت یا ویرایش محصول با حساب ادمین وارد شوید.', 'error');
+        return;
+    }
+    if(isUploadingProductImage){
+        showToast('لطفاً تا پایان آپلود تصویر صبر کنید.', 'error');
         return;
     }
 
@@ -2264,7 +2432,14 @@ async function saveProductAdvanced(){
     }
 
     const imgUrl = document.getElementById('prd-image-url').value.trim() || null;
+    if(imgUrl && /^data:/i.test(imgUrl)){
+        showToast('⚠️ ذخیره تصویر به‌صورت Data URL مجاز نیست. لطفاً فایل را آپلود کنید یا لینک https:// وارد نمایید.', 'error');
+        return;
+    }
     const existing = editId ? allProducts.find(x => String(x.id) === editId) : null;
+    const existingImages = Array.isArray(existing?.images)
+        ? existing.images.filter(u => typeof u === 'string' && !/^data:/i.test(u))
+        : [];
     const payload = {
         id: editId || ('PRD-' + Date.now()),
         sku: document.getElementById('prd-sku').value.trim() || (existing?.sku || ('SKU-' + Math.floor(Math.random()*10000))),
@@ -2279,7 +2454,7 @@ async function saveProductAdvanced(){
         sell_price: sell,
         stock,
         image_url: imgUrl,
-        images: imgUrl ? Array.from(new Set([imgUrl, ...(Array.isArray(existing?.images) ? existing.images : [])])) : (existing?.images || []),
+        images: imgUrl ? Array.from(new Set([imgUrl, ...existingImages])) : existingImages,
         description: document.getElementById('prd-description').value.trim() || null,
         created_by: existing?.created_by || getAdminUuid()
     };
@@ -2431,6 +2606,7 @@ function openArticleModal(){
     const saveBtn = document.getElementById('art-save-btn');
     if(saveBtn) saveBtn.innerHTML = '<i data-lucide="check" class="w-4 h-4"></i> انتشار مقاله در سایت';
     ['art-title','art-image-url','art-content'].forEach(id=>document.getElementById(id).value='');
+    syncArticleImagePreview();
     renderCategoryDropdowns();
     openModal('article-modal');
 }
@@ -2454,17 +2630,24 @@ function editArticle(id){
     }
     document.getElementById('art-image-url').value = a.imageUrl || a.image_url || '';
     document.getElementById('art-content').value = a.content || '';
+    syncArticleImagePreview();
     openModal('article-modal');
 }
 
-function handleArticleImageUpload(input){
-    if(!input.files || !input.files[0]) return;
-    const reader = new FileReader();
-    reader.onload = function(e){
-        document.getElementById('art-image-url').value = e.target.result;
-        showToast('تصویر مقاله الصاق شد.');
-    };
-    reader.readAsDataURL(input.files[0]);
+async function handleArticleImageUpload(input){
+    const rawId = document.getElementById('art-edit-id')?.value || 'new';
+    await uploadKomeMediaImage(input, {
+        folder: 'articles',
+        defaultSlug: 'article',
+        rawId,
+        urlInputId: 'art-image-url',
+        uploadBoxId: 'art-img-upload-box',
+        uploadLabelId: 'art-img-upload-label',
+        saveBtnId: 'art-save-btn',
+        onPreview: syncArticleImagePreview,
+        setBusy: (busy) => { isUploadingArticleImage = busy; },
+        successMsg: 'تصویر مقاله در Supabase Storage آپلود شد. برای ثبت نهایی، انتشار مقاله را بزنید.'
+    });
 }
 
 async function saveArticle(){
@@ -2472,11 +2655,19 @@ async function saveArticle(){
         showToast('حالت دمو فقط خواندنی است.', 'error');
         return;
     }
+    if(isUploadingArticleImage){
+        showToast('لطفاً تا پایان آپلود تصویر مقاله صبر کنید.', 'error');
+        return;
+    }
     const editId = (document.getElementById('art-edit-id')?.value || '').trim();
     const title = document.getElementById('art-title').value.trim();
     const category = document.getElementById('art-category-select').value;
     const content = document.getElementById('art-content').value.trim();
     const imageUrl = document.getElementById('art-image-url').value.trim() || null;
+    if(imageUrl && /^data:/i.test(imageUrl)){
+        showToast('⚠️ ذخیره تصویر به‌صورت Data URL مجاز نیست. لطفاً فایل را آپلود کنید یا لینک https:// وارد نمایید.', 'error');
+        return;
+    }
     if(!title || !content){ showToast('⚠️ عنوان و متن مقاله الزامی است.', 'error'); return; }
 
     const summary = content.replace(/\s+/g, ' ').slice(0, 140) + (content.length > 140 ? '…' : '');
