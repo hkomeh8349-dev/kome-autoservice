@@ -242,6 +242,7 @@ html[data-theme="light"] .lg-hero-panel .lg-hero-badge {
   color: #fde68a !important;
   text-shadow: none !important;
 }
+html[data-theme="light"] .lg-hero-panel h1,
 html[data-theme="light"] .lg-hero-panel h2 {
   color: #ffffff !important;
   text-shadow: none !important;
